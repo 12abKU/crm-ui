@@ -270,7 +270,7 @@ export default function PlatformPlanCatalogPanel() {
                       onChange={(val) => setGstDraft((prev) => ({ ...prev, stateCode: val || '27' }))}
                       options={
                         !INDIAN_STATES.some(([c]) => c === gstDraft.stateCode) && gstDraft.stateCode
-                          ? [{ id: gstDraft.stateCode, label: `${gstDraft.stateCode} · Custom State` }, ...INDIAN_STATE_OPTIONS]
+                          ? [{ id: gstDraft.stateCode, label: gstDraft.stateCode }, ...INDIAN_STATE_OPTIONS]
                           : INDIAN_STATE_OPTIONS
                       }
                       maxItems={50}
