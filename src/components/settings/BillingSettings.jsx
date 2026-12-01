@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { T } from '../../constants/theme'
+import { INDIAN_STATE_OPTIONS } from '../../constants/indianStates'
+import SearchableSelect from '../SearchableSelect'
 import PlanCheckoutModal from './PlanCheckoutModal'
 import {
   getBillingPlans,
@@ -22,19 +24,6 @@ const STATUS_BADGE = {
   PAUSED: { bg: 'rgba(100,116,139,0.16)', color: '#64748B', label: 'Paused' },
   CANCELLED: { bg: 'rgba(100,116,139,0.16)', color: '#64748B', label: 'Cancelled' },
 }
-
-const INDIAN_STATES = [
-  ['27', '27 - Maharashtra'],
-  ['29', '29 - Karnataka'],
-  ['07', '07 - Delhi'],
-  ['33', '33 - Tamil Nadu'],
-  ['24', '24 - Gujarat'],
-  ['36', '36 - Telangana'],
-  ['09', '09 - Uttar Pradesh'],
-  ['19', '19 - West Bengal'],
-  ['06', '06 - Haryana'],
-  ['08', '08 - Rajasthan'],
-]
 
 const formatLimit = (val, unit = '') =>
   val >= 999999 ? 'Unlimited' : `${Number(val || 0).toLocaleString('en-IN')}${unit ? ` ${unit}` : ''}`
@@ -509,15 +498,24 @@ export default function BillingSettings() {
             <div>
               <label className="block text-xs font-bold mb-1" style={{ color: T.textMuted }}>15-Digit GSTIN</label>
               <input value={gstin} maxLength={15} placeholder="27AAPFU0939F1ZT"
-                onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                  setGstin(val)
+                  if (/^[0-9]{2}/.test(val)) setBillingStateCode(val.slice(0, 2))
+                }}
                 className="w-full px-3 py-2 rounded-xl border text-sm font-mono" style={{ borderColor: T.border, background: T.surfaceHigh, color: T.textPrimary }} />
             </div>
             <div>
               <label className="block text-xs font-bold mb-1" style={{ color: T.textMuted }}>Place of Supply State</label>
-              <select value={billingStateCode} onChange={(e) => setBillingStateCode(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border text-sm" style={{ borderColor: T.border, background: T.surfaceHigh, color: T.textPrimary }}>
-                {INDIAN_STATES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-              </select>
+              <SearchableSelect
+                value={billingStateCode}
+                onChange={(val) => setBillingStateCode(val || '27')}
+                options={INDIAN_STATE_OPTIONS}
+                maxItems={50}
+                clearable={false}
+                fullWidth
+                placeholder="Search state or code..."
+              />
             </div>
           </div>
           <div>

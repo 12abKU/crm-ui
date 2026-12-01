@@ -17,6 +17,9 @@ export default function SearchableSelect({
     minSearchLength = 0,
     menuPlacement = 'bottom',
     creatable = false,
+    maxItems = 7,
+    clearable = true,
+    fullWidth = false,
 }) {
     const [open, setOpen] = useState(false)
     const [search, setSearch] = useState('')
@@ -86,7 +89,6 @@ export default function SearchableSelect({
     }, [open, search, onSearch, searchDelay, minSearchLength])
 
     const displayOptions = onSearch ? remoteOptions : options
-    const maxItems = 7
     let filtered = onSearch
         ? displayOptions.slice(0, maxItems)
         : options.filter(o => o.label.toLowerCase().includes(search.toLowerCase())).slice(0, maxItems)
@@ -114,13 +116,13 @@ export default function SearchableSelect({
                     cursor: disabled ? 'not-allowed' : 'pointer', 
                     color: selectedLabel ? T.textPrimary : T.textMuted, 
                     paddingRight: 10, 
-                    minWidth: isToolbar ? 200 : undefined,
+                    minWidth: (isToolbar && !fullWidth) ? 200 : undefined,
                     borderColor: error ? T.error : undefined,
                     boxShadow: error ? `0 0 0 3px ${T.error}15` : undefined
                 }}>
                 <span className="truncate text-sm">{selectedLabel || placeholder}</span>
                 <div className="flex items-center gap-1 shrink-0">
-                    {selectedLabel && !disabled && (
+                    {clearable && selectedLabel && !disabled && (
                         <span onClick={e => { e.stopPropagation(); onChange(''); setSearch('') }}
                             className="material-symbols-outlined text-[15px]" style={{ color: T.textMuted }}>close</span>
                     )}
@@ -138,7 +140,7 @@ export default function SearchableSelect({
                         background: T.surface,
                         border: `1px solid ${T.border}`,
                         boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
-                        ...(isToolbar
+                        ...(isToolbar && !fullWidth
                             ? { right: 0, left: 'auto', minWidth: 240 }
                             : { left: 0, right: 0 }
                         ),

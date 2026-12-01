@@ -1,26 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
+import { INDIAN_STATES, INDIAN_STATE_OPTIONS } from '../../constants/indianStates'
+import SearchableSelect from '../SearchableSelect'
 import {
   getPlatformBillingPlans,
   updatePlatformBillingPlan,
   getPlatformGstConfig,
   updatePlatformGstConfig,
 } from '../../api/billing'
-
-const INDIAN_STATES = [
-  ['07', '07 · Delhi'],
-  ['27', '27 · Maharashtra'],
-  ['29', '29 · Karnataka'],
-  ['33', '33 · Tamil Nadu'],
-  ['24', '24 · Gujarat'],
-  ['36', '36 · Telangana'],
-  ['09', '09 · Uttar Pradesh'],
-  ['19', '19 · West Bengal'],
-  ['06', '06 · Haryana'],
-  ['08', '08 · Rajasthan'],
-  ['23', '23 · Madhya Pradesh'],
-  ['21', '21 · Odisha'],
-]
 
 export default function PlatformPlanCatalogPanel() {
   const [expanded, setExpanded] = useState(false)
@@ -278,19 +265,19 @@ export default function PlatformPlanCatalogPanel() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold mb-1" style={{ color: T.textMuted }}>Seller State Code</label>
-                    <select
+                    <SearchableSelect
                       value={gstDraft.stateCode}
-                      onChange={(e) => setGstDraft((prev) => ({ ...prev, stateCode: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 rounded-lg border text-xs"
-                      style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                    >
-                      {!INDIAN_STATES.some(([c]) => c === gstDraft.stateCode) && gstDraft.stateCode && (
-                        <option value={gstDraft.stateCode}>{gstDraft.stateCode} · Custom State</option>
-                      )}
-                      {INDIAN_STATES.map(([code, lbl]) => (
-                        <option key={code} value={code}>{lbl}</option>
-                      ))}
-                    </select>
+                      onChange={(val) => setGstDraft((prev) => ({ ...prev, stateCode: val || '27' }))}
+                      options={
+                        !INDIAN_STATES.some(([c]) => c === gstDraft.stateCode) && gstDraft.stateCode
+                          ? [{ id: gstDraft.stateCode, label: `${gstDraft.stateCode} · Custom State` }, ...INDIAN_STATE_OPTIONS]
+                          : INDIAN_STATE_OPTIONS
+                      }
+                      maxItems={50}
+                      clearable={false}
+                      fullWidth
+                      placeholder="Search state or code..."
+                    />
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold mb-1" style={{ color: T.textMuted }}>Registered Office Address</label>
