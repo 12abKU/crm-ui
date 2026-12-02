@@ -61,12 +61,12 @@ export default function PageHeroBanner({
             />
 
             {/* Content Container */}
-            <div className="relative z-10 px-5 py-5 sm:px-8 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="relative z-10 px-4 py-4 sm:px-8 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
                 {/* Left: Icon, Title, Subtitle, Badge */}
-                <div className="flex items-start sm:items-center gap-4 min-w-0">
+                <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
                     {icon && (
                         <div
-                            className="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200"
+                            className="w-10 h-10 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200"
                             style={{
                                 background: 'rgba(255, 255, 255, 0.12)',
                                 backdropFilter: 'blur(12px)',
@@ -75,7 +75,7 @@ export default function PageHeroBanner({
                             }}
                         >
                             <span
-                                className="material-symbols-outlined filled text-[24px] sm:text-[26px]"
+                                className="material-symbols-outlined filled text-[20px] sm:text-[26px]"
                                 style={{ color: '#FFFFFF' }}
                             >
                                 {icon}
@@ -83,10 +83,10 @@ export default function PageHeroBanner({
                         </div>
                     )}
 
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2.5 flex-wrap">
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
                             <h1
-                                className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-white leading-tight truncate"
+                                className="text-lg sm:text-2xl lg:text-[26px] font-black tracking-tight text-white leading-tight break-words"
                                 style={{ letterSpacing: '-0.025em' }}
                             >
                                 {title}

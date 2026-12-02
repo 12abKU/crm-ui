@@ -192,7 +192,7 @@ const CrmLayout = ({ children }) => {
   return (
     <div className="flex h-dvh overflow-hidden" style={{ background: T.bg }}>
       <Sidebar />
-      <div className="pl-0 md:pl-64 flex-1 flex flex-col min-h-0 overflow-auto">
+      <div className="pl-0 md:pl-64 flex-1 flex flex-col min-w-0 min-h-0 overflow-x-hidden overflow-y-auto">
         {children}
         <TrialUpgradePopup />
       </div>
@@ -208,7 +208,7 @@ const PlatformLayout = ({ children }) => {
   return (
     <div className="flex h-dvh overflow-hidden" style={{ background: T.bg }}>
       <Sidebar />
-      <div className="pl-0 md:pl-64 flex-1 flex flex-col min-h-0 overflow-auto">{children}</div>
+      <div className="pl-0 md:pl-64 flex-1 flex flex-col min-w-0 min-h-0 overflow-x-hidden overflow-y-auto">{children}</div>
     </div>
   )
 }

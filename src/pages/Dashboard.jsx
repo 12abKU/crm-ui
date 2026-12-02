@@ -35,9 +35,9 @@ function AgentDashboard() {
     const fmt = (value) => Number(value || 0).toLocaleString('en-IN')
 
     return (
-        <div className="min-h-screen" style={{ background: 'var(--crm-bg)' }}>
+        <div className="min-h-screen min-w-0" style={{ background: 'var(--crm-bg)' }}>
             <TopBar />
-            <main className="p-4 md:p-8">
+            <main className="p-3 sm:p-4 md:p-8 min-w-0">
                 {/* ── Ultra-Premium Hero Welcome Banner ────────────── */}
                 <PageHeroBanner
                     icon="waving_hand"

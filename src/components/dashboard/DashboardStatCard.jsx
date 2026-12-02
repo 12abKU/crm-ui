@@ -28,10 +28,10 @@ export default function DashboardStatCard({ icon, label, value, sub, loading }) 
 
     return (
         <div
-            className="p-4 sm:p-4.5 flex flex-col justify-between transition-all duration-200 relative overflow-hidden group cursor-default"
+            className="p-3.5 sm:p-4.5 flex flex-col justify-between transition-all duration-200 relative overflow-hidden group cursor-default min-w-0"
             style={{
                 borderRadius: 16,
-                minHeight: 118,
+                minHeight: 112,
                 ...luxeSurface(accent.color),
             }}
             onMouseEnter={e => {
@@ -62,34 +62,26 @@ export default function DashboardStatCard({ icon, label, value, sub, loading }) 
                 }}
             />
 
-            {/* Header: Icon + Label + Sub badge */}
-            <div className="flex items-center justify-between gap-2 relative z-10">
-                <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105"
-                        style={{
-                            background: accent.bg,
-                            border: `1px solid ${accent.color}30`,
-                        }}
-                    >
-                        <span
-                            className="material-symbols-outlined filled text-[18px]"
-                            style={{ color: accent.color }}
-                        >
-                            {icon}
-                        </span>
-                    </div>
+            {/* Top Row: Icon + Status Badge */}
+            <div className="flex items-center justify-between gap-2 relative z-10 min-w-0">
+                <div
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105"
+                    style={{
+                        background: accent.bg,
+                        border: `1px solid ${accent.color}30`,
+                    }}
+                >
                     <span
-                        className="text-[11px] font-bold uppercase tracking-wider truncate"
-                        style={{ color: T.textMuted, letterSpacing: '0.06em' }}
+                        className="material-symbols-outlined filled text-[16px] sm:text-[18px]"
+                        style={{ color: accent.color }}
                     >
-                        {label}
+                        {icon}
                     </span>
                 </div>
 
                 {sub && (
                     <span
-                        className="text-[9.5px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0"
+                        className="text-[9px] sm:text-[9.5px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 max-w-[95px]"
                         style={{
                             background: `${accent.color}14`,
                             color: accent.color,
@@ -97,18 +89,24 @@ export default function DashboardStatCard({ icon, label, value, sub, loading }) 
                         }}
                     >
                         <span className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse" style={{ background: accent.color }} />
-                        <span className="truncate max-w-[85px]">{sub}</span>
+                        <span className="truncate">{sub}</span>
                     </span>
                 )}
             </div>
 
-            {/* Metric Value */}
-            <div className="mt-3 relative z-10">
+            {/* Label & Metric Value */}
+            <div className="mt-2.5 relative z-10 min-w-0">
+                <p
+                    className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider truncate mb-1"
+                    style={{ color: T.textMuted, letterSpacing: '0.06em' }}
+                >
+                    {label}
+                </p>
                 {loading ? (
-                    <Skeleton height={28} width={90} borderRadius={6} />
+                    <Skeleton height={26} width={86} borderRadius={6} />
                 ) : (
                     <h3
-                        className="text-2xl sm:text-[26px] font-black leading-none tracking-tight truncate"
+                        className="text-lg sm:text-2xl lg:text-[26px] font-black leading-none tracking-tight truncate tabular-nums"
                         style={{ color: T.textPrimary }}
                     >
                         {value}

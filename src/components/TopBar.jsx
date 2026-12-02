@@ -157,7 +157,7 @@ export default function TopBar() {
     const typeColors = { CALL: T.primary, EMAIL: T.activityEmail, MEETING: T.activityMeeting, NOTE: T.activityNote }
 
     return (
-        <header className="flex items-center justify-between px-4 md:px-8 sticky top-0 z-40 gap-3 shrink-0"
+        <header className="flex items-center justify-between px-2.5 sm:px-4 md:px-8 sticky top-0 z-40 gap-1.5 sm:gap-3 shrink-0 w-full max-w-full"
             style={{
                 background: T.bg,
                 borderBottom: `1px solid ${T.border}`,
@@ -168,23 +168,23 @@ export default function TopBar() {
             {/* Hamburger Menu Toggle Button on Mobile */}
             <button 
                 onClick={() => window.dispatchEvent(new CustomEvent('crm-toggle-sidebar'))}
-                className="md:hidden flex items-center justify-center p-2 rounded-xl text-orange-600 transition-colors cursor-pointer shrink-0"
+                className="md:hidden flex items-center justify-center p-1.5 sm:p-2 rounded-xl text-orange-600 transition-colors cursor-pointer shrink-0"
                 style={{ color: T.primary }}
                 onMouseEnter={e => e.currentTarget.style.background = T.primaryDim}
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
-                <span className="material-symbols-outlined text-[24px]">menu</span>
+                <span className="material-symbols-outlined text-[22px] sm:text-[24px]">menu</span>
             </button>
 
             {/* ── Search bar — hidden for SUPER_ADMIN ─────── */}
             {!isSuperAdmin && (
-            <div className="relative flex-1 min-w-[140px] max-w-[230px] sm:max-w-xs md:max-w-md lg:max-w-lg" ref={ref}>
-                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[17px] pointer-events-none"
+            <div className="relative flex-1 min-w-0 max-w-none sm:max-w-xs md:max-w-md lg:max-w-lg" ref={ref}>
+                <span aria-hidden="true" className="material-symbols-outlined absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-[16px] sm:text-[17px] pointer-events-none"
                     style={{ color: open ? T.primary : T.textMuted }}>search</span>
                 <input
                     ref={inputRef}
                     aria-label="Global search"
-                    className="w-full pl-9 pr-4 sm:pr-10 py-2 text-xs sm:text-[13px] font-medium outline-none rounded-xl"
+                    className="w-full pl-8 sm:pl-9 pr-3 sm:pr-10 py-1.5 sm:py-2 text-xs sm:text-[13px] font-medium outline-none rounded-xl"
                     style={{
                         background: T.surface,
                         color: T.textPrimary,
@@ -215,7 +215,7 @@ export default function TopBar() {
 
                 {/* ── Dropdown ─────────────────────────── */}
                 {open && (
-                    <div className="absolute -left-10 min-[400px]:-left-16 sm:left-0 mt-2 rounded-2xl overflow-hidden z-50 w-[280px] min-[400px]:w-[320px] sm:w-[380px] md:w-full md:left-0 md:right-0"
+                    <div className="fixed left-3 right-3 top-[4.25rem] sm:top-auto sm:absolute sm:left-0 sm:right-0 sm:w-full sm:mt-2 rounded-2xl overflow-hidden z-50"
                         style={{
                             background: T.surface,
                             border: `1.5px solid ${T.border}`,
@@ -338,7 +338,7 @@ export default function TopBar() {
             )}
 
             {/* ── Right actions ─────────────────────────── */}
-            <div className="flex items-center gap-1 ml-auto shrink-0">
+            <div className="flex items-center gap-0.5 sm:gap-1 ml-auto shrink-0">
 
                 {!isSuperAdmin && companyStatus === 'TRIAL' && (
                     <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl mr-2 font-bold text-xs"
@@ -382,18 +382,18 @@ export default function TopBar() {
                 {/* ── Theme & Palette Popover ── */}
                 <div className="relative" ref={paletteRef}>
                     <button onClick={() => setPaletteOpen(v => !v)}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative"
                         style={{ color: T.textMuted }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                         onMouseLeave={e => { e.currentTarget.style.background = paletteOpen ? T.surfaceHigh : 'transparent'; e.currentTarget.style.color = paletteOpen ? T.textPrimary : T.textMuted }}
                         title="Theme & Color Palette">
-                        <span className="material-symbols-outlined text-[20px]">palette</span>
-                        <span className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full border border-white"
+                        <span className="material-symbols-outlined text-[19px] sm:text-[20px]">palette</span>
+                        <span className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-2 h-2 rounded-full border border-white"
                             style={{ background: T.primary, boxShadow: `0 0 6px ${T.primary}` }} />
                     </button>
 
                     {paletteOpen && (
-                        <div className="absolute right-0 mt-2 w-64 rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150"
+                        <div className="fixed right-3 top-[4.25rem] sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-[calc(100vw-24px)] sm:w-64 max-w-[260px] rounded-2xl shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-150"
                             style={{
                                 background: T.surface,
                                 border: `1px solid ${T.border}`,
@@ -504,12 +504,12 @@ export default function TopBar() {
 
                 {/* Dark Mode Quick Toggle */}
                 <button onClick={toggleTheme}
-                    className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer"
                     style={{ color: T.textMuted }}
                     onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}
                     title={getThemeName() === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}>
-                    <span className="material-symbols-outlined text-[20px]">
+                    <span className="material-symbols-outlined text-[19px] sm:text-[20px]">
                         {getThemeName() === 'light' ? 'dark_mode' : 'light_mode'}
                     </span>
                 </button>
@@ -518,7 +518,7 @@ export default function TopBar() {
                     // Super admin: notification bell only (no search, no support link)
                     <>
                         <NotificationBell isSuperAdmin={true} />
-                        <div className="w-px h-6 mx-2" style={{ background: T.border }} />
+                        <div className="hidden sm:block w-px h-6 mx-2" style={{ background: T.border }} />
                     </>
                 ) : (
                     // Regular CRM users: notification bell + support icon
@@ -536,7 +536,7 @@ export default function TopBar() {
                         </button>
 
                         {/* Divider */}
-                        <div className="w-px h-6 mx-2" style={{ background: T.border }} />
+                        <div className="hidden sm:block w-px h-6 mx-2" style={{ background: T.border }} />
                     </>
                 )}
 

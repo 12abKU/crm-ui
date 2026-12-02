@@ -62,7 +62,7 @@ export default function UserMenu() {
                 {/* ── Trigger button ───────────────────────── */}
                 <button
                     onClick={() => setOpen(o => !o)}
-                    className="flex items-center gap-2.5 pl-1 pr-2.5 py-1 rounded-xl transition-all duration-150"
+                    className="flex items-center gap-2 pl-0.5 pr-0.5 sm:pl-1 sm:pr-2.5 py-1 rounded-xl transition-all duration-150 shrink-0"
                     style={{
                         background: open ? T.primaryFaint : 'transparent',
                         border: `1.5px solid ${open ? T.primary + '40' : 'transparent'}`,
@@ -109,7 +109,7 @@ export default function UserMenu() {
                 {/* ── Dropdown ─────────────────────────────── */}
                 {open && (
                     <div
-                        className="absolute right-0 mt-2 w-60 rounded-2xl overflow-hidden z-50"
+                        className="fixed right-3 top-[4.25rem] sm:top-auto sm:absolute sm:right-0 sm:mt-2 w-[calc(100vw-24px)] sm:w-60 max-w-[260px] rounded-2xl overflow-hidden z-50"
                         style={{
                             background: T.surface,
                             border: `1.5px solid ${T.border}`,

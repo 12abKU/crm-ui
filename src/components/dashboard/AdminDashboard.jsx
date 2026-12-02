@@ -129,9 +129,9 @@ export default function AdminDashboard() {
     const fmt = (val) => Number(val || 0).toLocaleString('en-IN')
 
     return (
-        <div className="min-h-screen" style={{ background: 'var(--crm-bg)' }}>
+        <div className="min-h-screen min-w-0" style={{ background: 'var(--crm-bg)' }}>
             <TopBar />
-            <main className="p-4 md:p-8">
+            <main className="p-3 sm:p-4 md:p-8 min-w-0">
                 {/* ── Ultra-Premium Executive Header ─────────────── */}
                 <PageHeroBanner
                     icon="analytics"
@@ -146,21 +146,21 @@ export default function AdminDashboard() {
 
                 {/* ── Sleek Floating Tab Navigation ─────────────── */}
                 <div
-                    className="flex items-center justify-between gap-3 mb-7 flex-wrap p-1.5 sm:p-2 rounded-2xl border"
+                    className="flex items-center justify-between gap-2 sm:gap-3 mb-6 sm:mb-7 flex-wrap p-1.5 sm:p-2 rounded-2xl border min-w-0"
                     style={{
                         background: T.surface,
                         borderColor: T.border,
                         boxShadow: '0 4px 20px -4px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
                     }}
                 >
-                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <div className="flex items-center gap-1 sm:gap-2 flex-wrap min-w-0">
                         {TABS.map(tab => {
                             const active = activeTab === tab.key
                             return (
                                 <button
                                     key={tab.key}
                                     onClick={() => handleTab(tab.key)}
-                                    className={`flex items-center gap-2 px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm font-black rounded-xl transition-all duration-200 cursor-pointer ${
+                                    className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm font-black rounded-xl transition-all duration-200 cursor-pointer ${
                                         active ? 'shadow-md scale-[1.01]' : 'hover:opacity-90'
                                     }`}
                                     style={{

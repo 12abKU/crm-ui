@@ -145,12 +145,12 @@ export default function NotificationBell({ isSuperAdmin }) {
             {/* Bell button */}
             <button
                 onClick={handleOpen}
-                className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-150 relative"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all duration-150 relative"
                 style={{ color: open ? T.primary : T.textMuted, background: open ? T.primaryFaint : 'transparent' }}
                 onMouseEnter={e => { if (!open) { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary } }}
                 onMouseLeave={e => { if (!open) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted } }}
             >
-                <span className="material-symbols-outlined text-[20px]">
+                <span className="material-symbols-outlined text-[19px] sm:text-[20px]">
                     {open ? 'notifications' : (unread > 0 ? 'notifications_active' : 'notifications')}
                 </span>
             </button>
@@ -168,7 +168,7 @@ export default function NotificationBell({ isSuperAdmin }) {
             {/* Dropdown */}
             {open && (
                 <div
-                    className="absolute top-[calc(100%+10px)] z-50 flex flex-col overflow-hidden -right-16 min-[400px]:-right-24 sm:right-0 w-[280px] min-[400px]:w-[320px] sm:w-[360px]"
+                    className="fixed left-3 right-3 top-[4.25rem] sm:left-auto sm:top-[calc(100%+10px)] sm:right-0 sm:w-[360px] z-50 flex flex-col overflow-hidden"
                     style={{
                         maxHeight: 480,
                         background: T.surface,
