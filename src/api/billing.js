@@ -21,6 +21,7 @@ export function loadRazorpayScript() {
 }
 
 export const getBillingPlans = () => api.get('/api/billing/plans').then((r) => r.data)
+export const getTenantEntitlements = () => api.get('/api/billing/entitlements', { suppressErrorToast: true }).then((r) => r.data)
 export const getBillingStatus = () => api.get('/api/billing/status').then((r) => r.data)
 export const calculateBillingQuote = (payload) =>
   api.post('/api/billing/quote', payload).then((r) => r.data)
@@ -40,11 +41,26 @@ export const updateGstProfile = (payload) =>
   api.put('/api/billing/gst-profile', payload).then((r) => r.data)
 export const getBillingInvoices = () => api.get('/api/billing/invoices').then((r) => r.data)
 export const getPlatformBillingPlans = () => api.get('/api/platform/billing/plans').then((r) => r.data)
+export const createPlatformBillingPlan = (payload) =>
+  api.post('/api/platform/billing/plans', payload).then((r) => r.data)
 export const updatePlatformBillingPlan = (code, payload) =>
   api.put(`/api/platform/billing/plans/${encodeURIComponent(code)}`, payload).then((r) => r.data)
+export const deletePlatformBillingPlan = (code) =>
+  api.delete(`/api/platform/billing/plans/${encodeURIComponent(code)}`).then((r) => r.data)
 export const getPlatformGstConfig = () => api.get('/api/platform/billing/gst-config').then((r) => r.data)
 export const updatePlatformGstConfig = (payload) =>
   api.put('/api/platform/billing/gst-config', payload).then((r) => r.data)
+export const getPlatformLicensingConfig = () => api.get('/api/platform/licensing/config').then((r) => r.data)
+export const updatePlatformLicensingPolicy = (payload) =>
+  api.put('/api/platform/licensing/policy', payload).then((r) => r.data)
+export const addPlatformFeature = (payload) =>
+  api.post('/api/platform/licensing/features', payload).then((r) => r.data)
+export const deletePlatformFeature = (key) =>
+  api.delete(`/api/platform/licensing/features/${encodeURIComponent(key)}`).then((r) => r.data)
+export const getPlatformCompanyLicense = (companyId) =>
+  api.get(`/api/platform/companies/${companyId}/license`).then((r) => r.data)
+export const updatePlatformCompanyLicense = (companyId, payload) =>
+  api.put(`/api/platform/companies/${companyId}/license`, payload).then((r) => r.data)
 
 export const downloadGstInvoicePdf = async (invoiceId, invoiceNumber) => {
   const res = await api.get(`/api/billing/invoices/${invoiceId}/pdf`, { responseType: 'blob' })

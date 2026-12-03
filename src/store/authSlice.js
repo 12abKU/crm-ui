@@ -12,6 +12,7 @@ const readSession = () => ({
     companyName: localStorage.getItem('companyName') || '',
     companyStatus: localStorage.getItem('companyStatus') || '',
     trialEndsAt: localStorage.getItem('trialEndsAt') || '',
+    entitlements: null,
 })
 
 const persistSession = (session) => {
@@ -48,6 +49,9 @@ const authSlice = createSlice({
         setPermissions: (state, action) => {
             state.permissions = action.payload
             localStorage.setItem('permissions', JSON.stringify(action.payload))
+        },
+        setEntitlements: (state, action) => {
+            state.entitlements = action.payload || null
         },
         updateCompanyStatus: (state, action) => {
             state.companyStatus = action.payload.companyStatus || ''
@@ -87,10 +91,11 @@ const authSlice = createSlice({
                 userId: '', email: '', permissions: [],
                 companyId: '', companyName: '',
                 companyStatus: '', trialEndsAt: '',
+                entitlements: null,
             })
         },
     },
 })
 
-export const { setCredentials, setPermissions, updateProfileSession, updateCompanyStatus, signOut } = authSlice.actions
+export const { setCredentials, setPermissions, setEntitlements, updateProfileSession, updateCompanyStatus, signOut } = authSlice.actions
 export default authSlice.reducer

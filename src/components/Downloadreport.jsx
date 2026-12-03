@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { downloadPdfAsync, openPdfAsync, savePdfBlob } from '../utils/downloadPdfAsync'
 import { downloadExcelReport } from '../utils/downloadExcelAsync'
 import { T } from '../constants/theme'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 import { useFloating, autoUpdate, offset, flip, shift, FloatingPortal } from '@floating-ui/react'
 
 // ─── CSV ─────────────────────────────────────────────────────────────────────
@@ -87,6 +88,17 @@ export default function DownloadReport({ stats }) {
     const [excelDownloading, setExcelDownloading] = useState(false)
     const ref = useRef(null)
     const name = useSelector(state => state.auth.name)
+    const entitlements = useSelector(state => state.auth.entitlements)
+
+    const guardReportFeature = () => {
+        if (!isFeatureEnabled(entitlements, 'pdfReports')) {
+            setOpen(false)
+            const meta = resolveFeatureMeta(entitlements, 'pdfReports', 'PDF & Excel Reports')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return false
+        }
+        return true
+    }
 
     const { refs, floatingStyles } = useFloating({
         open,
@@ -120,6 +132,7 @@ export default function DownloadReport({ stats }) {
     }
 
     const handlePdfDownload = async () => {
+        if (!guardReportFeature()) return
         setOpen(false)
         setPdfDownloading(true)
         try {
@@ -136,6 +149,7 @@ export default function DownloadReport({ stats }) {
     }
 
     const handlePdfView = async () => {
+        if (!guardReportFeature()) return
         setOpen(false)
         setPdfDownloading(true)
         try {
@@ -150,6 +164,7 @@ export default function DownloadReport({ stats }) {
     }
 
     const handleExcelDownload = async () => {
+        if (!guardReportFeature()) return
         setOpen(false)
         setExcelDownloading(true)
         try {

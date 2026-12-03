@@ -16,6 +16,7 @@ import ThemeAppearanceSettings from '../components/settings/ThemeAppearanceSetti
 import BillingSettings from '../components/settings/BillingSettings'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import { T } from '../constants/theme'
+import { SETTINGS_TAB_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 
 // -- Role metadata (unchanged) ---------------------------------
 const ROLE_META = {
@@ -62,6 +63,7 @@ const ROLE_BADGE = {
 
 export default function Settings() {
     const role = useSelector(state => state.auth.role)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const meta = ROLE_META[role] || ROLE_META.AGENT
     const badge = ROLE_BADGE[role] || ROLE_BADGE.AGENT
     const navigate = useNavigate()
@@ -82,11 +84,34 @@ export default function Settings() {
     }, [tabParam, navigate])
 
     const handleTabClick = (tabId) => {
+        const mapped = role !== 'SUPER_ADMIN' ? SETTINGS_TAB_FEATURE_MAP[tabId] : null
+        if (mapped && !isFeatureEnabled(entitlements, mapped.key)) {
+            const meta = resolveFeatureMeta(entitlements, mapped.key, mapped.label)
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
         setActiveTab(tabId)
         setSearchParams({ tab: tabId }, { replace: true })
     }
 
     const renderPanel = () => {
+        const mappedTab = role !== 'SUPER_ADMIN' ? SETTINGS_TAB_FEATURE_MAP[activeTab] : null
+        if (mappedTab && !isFeatureEnabled(entitlements, mappedTab.key)) {
+            const meta = resolveFeatureMeta(entitlements, mappedTab.key, mappedTab.label)
+            return (
+                <div className="p-8 text-center rounded-2xl border space-y-3" style={{ background: T.surface, borderColor: T.border }}>
+                    <h3 className="text-base font-black" style={{ color: T.textPrimary }}>Upgrade Required to Use {meta.label}</h3>
+                    <p className="text-xs" style={{ color: T.textSecondary }}>
+                        You have to upgrade your subscription plan to use {meta.label}.
+                    </p>
+                    {(role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') && (
+                        <button type="button" onClick={() => handleTabClick('billing')} className="px-4 py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer" style={{ background: T.primary }}>
+                            Upgrade Plan in Billing
+                        </button>
+                    )}
+                </div>
+            )
+        }
         if (activeTab === 'appearance') {
             return <ThemeAppearanceSettings />
         }

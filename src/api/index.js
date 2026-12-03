@@ -70,14 +70,25 @@ api.interceptors.response.use(
             return Promise.reject(err) // ← return early, no toast
         }
 
-        // 402 — billing read-only lock or Pro/Enterprise feature gate (keep user signed in so they can pay in Billing Settings)
+        // 402 — billing read-only lock or feature gate (open Upgrade modal directly!)
         if (status === 402 && !isAuthEndpoint) {
             if (!err.config?.suppressErrorToast && typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('crm-api-error', {
-                    detail: { message, status }
+                window.dispatchEvent(new CustomEvent('crm-upgrade-required', {
+                    detail: { message, status, reason: 'feature' }
                 }))
             }
             return Promise.reject(err)
+        }
+
+        // 400 — plan user/resource limit reached -> open Upgrade modal
+        if (status === 400 && !isAuthEndpoint && !err.config?.suppressErrorToast && typeof window !== 'undefined') {
+            const lower = (message || '').toLowerCase()
+            if (lower.includes('maximum user limit') || lower.includes('maximum contact') || lower.includes('maximum account') || lower.includes('maximum deal') || lower.includes('storage limit')) {
+                window.dispatchEvent(new CustomEvent('crm-upgrade-required', {
+                    detail: { message, status, reason: 'quota' }
+                }))
+                return Promise.reject(err)
+            }
         }
 
         // 403 — company suspended/trial expired → sign out with reason shown on login page

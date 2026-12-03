@@ -18,7 +18,7 @@ import Skeleton from 'react-loading-skeleton'
 
 const TABS = [
     { id: 'overview', label: 'Overview', Icon: IconUsers },
-    { id: 'plan-limits', label: 'Plan Limits', Icon: IconGauge },
+    { id: 'plan-limits', label: 'License & Quotas', Icon: IconGauge },
     { id: 'integrations', label: 'Integrations', Icon: IconPlug },
     { id: 'tickets', label: 'Tickets', Icon: IconTicket },
 ]

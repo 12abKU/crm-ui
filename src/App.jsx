@@ -4,7 +4,9 @@ import { T, getThemeName, getPaletteName, applyAppearanceConfig } from './consta
 import ApiErrorToast from './components/ui/ApiErrorToast'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { setPermissions, updateCompanyStatus } from './store/authSlice'
+import { setPermissions, updateCompanyStatus, setEntitlements } from './store/authSlice'
+import { getTenantEntitlements } from './api/billing'
+import { ROUTE_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta } from './utils/licensing'
 import api from './api'
 const Login = lazy(() => import('./pages/Login'))
 const SsoCallback = lazy(() => import('./pages/SsoCallback'))
@@ -39,6 +41,8 @@ import { useWebSocket } from './hooks/useWebSocket'
 import WebSocketToast from './components/ui/WebSocketToast'
 import ImportProgressToast from './components/ui/ImportProgressToast'
 import TrialUpgradePopup from './components/ui/TrialUpgradePopup'
+import UpgradeModal from './components/ui/UpgradeModal'
+import LicenseBanner from './components/ui/LicenseBanner'
 import PwaManager from './components/ui/PwaManager'
 import { DialogProvider } from './contexts/DialogContext'
 
@@ -137,21 +141,28 @@ function PermissionLoader() {
 function CompanyStatusLoader() {
   const token = useSelector(state => state.auth.token)
   const role = useSelector(state => state.auth.role)
-  const { pathname } = useLocation()
   const dispatch = useDispatch()
 
   useEffect(() => {
     if (!token || role === 'SUPER_ADMIN') return
-    api.get('/api/user/profile')
-      .then(r => {
-        if (r.data) {
-          dispatch(updateCompanyStatus({
-            companyStatus: r.data.companyStatus,
-            trialEndsAt: r.data.trialEndsAt
-          }))
-        }
-      })
-      .catch(() => { })
+    const load = () => {
+      api.get('/api/user/profile')
+        .then(r => {
+          if (r.data) {
+            dispatch(updateCompanyStatus({
+              companyStatus: r.data.companyStatus,
+              trialEndsAt: r.data.trialEndsAt
+            }))
+          }
+        })
+        .catch(() => { })
+      getTenantEntitlements()
+        .then(data => dispatch(setEntitlements(data)))
+        .catch(() => { })
+    }
+    load()
+    window.addEventListener('crm-entitlements-updated', load)
+    return () => window.removeEventListener('crm-entitlements-updated', load)
   }, [token, role, dispatch])
 
   return null
@@ -184,16 +195,55 @@ function PipelineStagesLoader() {
   return null
 }
 
+const FeatureRouteGate = ({ featureKey, children }) => {
+  const entitlements = useSelector(state => state.auth.entitlements)
+  const role = useSelector(state => state.auth.role)
+  const navigate = useNavigate()
+  const isAdmin = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN'
+  if (!featureKey || role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, featureKey)) {
+    return children
+  }
+  const meta = resolveFeatureMeta(entitlements, featureKey)
+  return (
+    <div className="p-6 sm:p-10 flex items-center justify-center flex-1">
+      <div className="w-full max-w-md rounded-2xl p-6 border text-center space-y-4" style={{ background: T.surface, borderColor: T.border }}>
+        <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style={{ background: T.primaryDim, color: T.primary }}>
+          <span className="material-symbols-outlined text-[26px]">workspace_premium</span>
+        </div>
+        <h2 className="text-lg font-black" style={{ color: T.textPrimary }}>Upgrade Required to Use {meta.label}</h2>
+        <p className="text-xs leading-relaxed" style={{ color: T.textSecondary }}>
+          You have to upgrade your subscription plan ({entitlements?.planName || 'Current Plan'}) to use {meta.label}.
+        </p>
+        {isAdmin ? (
+          <button type="button" onClick={() => navigate('/settings?tab=billing')} className="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold text-white cursor-pointer" style={{ background: T.primary }}>
+            Upgrade Plan in Billing
+          </button>
+        ) : (
+          <p className="text-xs font-semibold" style={{ color: T.textMuted }}>
+            Please ask your Company Administrator to upgrade your plan.
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 const CrmLayout = ({ children }) => {
   const token = useSelector(state => state.auth.token)
   const role = useSelector(state => state.auth.role)
+  const { pathname } = useLocation()
   if (!token) return <Navigate to="/login" />
   if (role === 'SUPER_ADMIN') return <Navigate to="/platform" />
+  const matchedKey = Object.keys(ROUTE_FEATURE_MAP).find(p => pathname === p || pathname.startsWith(p + '/'))
+  const featureKey = matchedKey ? ROUTE_FEATURE_MAP[matchedKey].key : null
   return (
     <div className="flex h-dvh overflow-hidden" style={{ background: T.bg }}>
       <Sidebar />
       <div className="pl-0 md:pl-64 flex-1 flex flex-col min-w-0 min-h-0 overflow-x-hidden overflow-y-auto">
-        {children}
+        <LicenseBanner />
+        <FeatureRouteGate featureKey={featureKey}>
+          {children}
+        </FeatureRouteGate>
         <TrialUpgradePopup />
       </div>
     </div>
@@ -283,6 +333,7 @@ export default function App() {
       <BrowserRouter>
         <PwaManager />
         <ApiErrorToast />
+        <UpgradeModal />
       <WebSocketToast />
       <ImportProgressToast />
       <PermissionLoader />

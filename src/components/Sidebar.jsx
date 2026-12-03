@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { T, NAV_GROUPS, getThemeName } from '../constants/theme'
 import { usePermissions } from '../hooks/usePermission'
+import { ROUTE_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 import api from '../api'
 
 export default function Sidebar() {
@@ -62,7 +63,7 @@ export default function Sidebar() {
         }
     }, [pathname])
 
-    const { userId, name, role, companyName } = useSelector(state => state.auth)
+    const { userId, name, role, companyName, entitlements } = useSelector(state => state.auth)
     const isSuperAdmin = role === 'SUPER_ADMIN'
     const displayRole = isSuperAdmin
         ? 'Super Admin'
@@ -146,13 +147,24 @@ export default function Sidebar() {
         }
     }, [isSuperAdmin])
 
-    // Shared navigation item renderer for clean consistency
+    // Shared navigation item renderer for clean consistency (never hides gated features; prompts upgrade on click)
     const renderNavItem = (to, icon, label, badgeCount = 0, badgeColor = 'rose', end = false) => {
+        const mapped = ROUTE_FEATURE_MAP[to]
+        const locked = !isSuperAdmin && mapped && !isFeatureEnabled(entitlements, mapped.key)
+        const handleClick = (e) => {
+            if (locked) {
+                e.preventDefault()
+                setIsOpen(false)
+                const meta = resolveFeatureMeta(entitlements, mapped.key, mapped.label)
+                triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            }
+        }
         return (
             <NavLink
                 key={to}
                 to={to}
                 end={end}
+                onClick={handleClick}
                 className={({ isActive }) =>
                     `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition-all duration-200 select-none ${
                         isActive
@@ -211,6 +223,20 @@ export default function Sidebar() {
 
                         {/* Label */}
                         <span className="flex-1 truncate tracking-tight">{label}</span>
+
+                        {/* Upgrade Lock Pill (keeps feature visible, non-hidden) */}
+                        {locked && (
+                            <span
+                                className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full shrink-0"
+                                style={{
+                                    background: isDark ? 'rgba(245,158,11,0.16)' : 'rgba(245,158,11,0.14)',
+                                    color: '#D97706',
+                                }}
+                            >
+                                <span className="material-symbols-outlined text-[10px]">lock</span>
+                                Pro
+                            </span>
+                        )}
 
                         {/* Notification Badge */}
                         {badgeCount > 0 && (

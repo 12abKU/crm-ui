@@ -156,6 +156,7 @@ export default function BillingSettings() {
             setSelectedPlanForModal(null)
             setFeedback({ type: 'success', text: msg })
             await loadAll()
+            window.dispatchEvent(new Event('crm-entitlements-updated'))
           }}
         />
       )}
