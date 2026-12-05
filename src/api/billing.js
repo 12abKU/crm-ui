@@ -62,6 +62,23 @@ export const getPlatformCompanyLicense = (companyId) =>
 export const updatePlatformCompanyLicense = (companyId, payload) =>
   api.put(`/api/platform/companies/${companyId}/license`, payload).then((r) => r.data)
 
+export const getPlatformOnPremStatus = () => api.get('/api/platform/onprem/status').then((r) => r.data)
+export const listPlatformOnPremLicenses = () => api.get('/api/platform/onprem/licenses').then((r) => r.data)
+export const issuePlatformOnPremLicense = (payload) =>
+  api.post('/api/platform/onprem/licenses', payload).then((r) => r.data)
+export const reissuePlatformOnPremLicense = (licenseId, payload) =>
+  api.post(`/api/platform/onprem/licenses/${encodeURIComponent(licenseId)}/reissue`, payload).then((r) => r.data)
+export const revokePlatformOnPremLicense = (licenseId, reason = '') =>
+  api.post(`/api/platform/onprem/licenses/${encodeURIComponent(licenseId)}/revoke`, { reason }).then((r) => r.data)
+export const unrevokePlatformOnPremLicense = (licenseId) =>
+  api.post(`/api/platform/onprem/licenses/${encodeURIComponent(licenseId)}/unrevoke`).then((r) => r.data)
+
+export const getOnPremInfo = () => api.get('/api/billing/onprem/info').then((r) => r.data)
+export const activateOnPremLicense = (license) =>
+  api.post('/api/billing/onprem/activate', { license }).then((r) => r.data)
+export const syncOnPremLease = () =>
+  api.post('/api/billing/onprem/sync').then((r) => r.data)
+
 export const downloadGstInvoicePdf = async (invoiceId, invoiceNumber) => {
   const res = await api.get(`/api/billing/invoices/${invoiceId}/pdf`, { responseType: 'blob' })
   const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))

@@ -4,6 +4,7 @@ import { T } from '../../constants/theme'
 import { INDIAN_STATE_OPTIONS } from '../../constants/indianStates'
 import SearchableSelect from '../SearchableSelect'
 import PlanCheckoutModal from './PlanCheckoutModal'
+import OnPremActivationPanel from './OnPremActivationPanel'
 import {
   getBillingPlans,
   getBillingStatus,
@@ -364,8 +365,20 @@ export default function BillingSettings() {
         </div>
       </div>
 
-      {/* Self-Serve Plan Upgrade / Downgrade Catalog */}
-      {isAdmin && (
+      {/* On-Premise License Activation OR Cloud Self-Serve Plans & GST */}
+      {status?.deploymentMode === 'ON_PREM' ? (
+        isAdmin && (
+          <OnPremActivationPanel
+            status={status}
+            onActivated={async () => {
+              await loadAll()
+              window.dispatchEvent(new Event('crm-entitlements-updated'))
+            }}
+          />
+        )
+      ) : (
+        <>
+          {isAdmin && (
         <div className="p-6 rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
@@ -566,6 +579,8 @@ export default function BillingSettings() {
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   )
 }

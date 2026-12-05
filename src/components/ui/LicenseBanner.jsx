@@ -17,6 +17,8 @@ export default function LicenseBanner() {
     renewalDaysLeft,
     currentEnd,
     planName,
+    deploymentMode,
+    lockReason,
   } = entitlements
 
   if (!isReadOnlyLocked && !inGracePeriod && !renewalReminder) {
@@ -42,8 +44,18 @@ export default function LicenseBanner() {
     border = 'rgba(239,68,68,0.40)'
     color = '#DC2626'
     icon = 'lock'
-    text = 'Subscription expired past its grace period. CRM is in read-only mode until renewed.'
+    text =
+      deploymentMode === 'ON_PREM' && lockReason
+        ? lockReason
+        : 'Subscription expired past its grace period. CRM is in read-only mode until renewed.'
   }
+
+  const ctaLabel =
+    deploymentMode === 'ON_PREM'
+      ? 'Activate / Renew .lic'
+      : isReadOnlyLocked || inGracePeriod
+        ? 'Renew Now'
+        : 'Manage Billing'
 
   return (
     <div
@@ -61,7 +73,7 @@ export default function LicenseBanner() {
           className="px-3 py-1 rounded-lg text-[11px] font-extrabold text-white shrink-0 cursor-pointer"
           style={{ background: isReadOnlyLocked ? '#DC2626' : inGracePeriod ? '#D97706' : T.primary }}
         >
-          {isReadOnlyLocked || inGracePeriod ? 'Renew Now' : 'Manage Billing'}
+          {ctaLabel}
         </button>
       )}
     </div>

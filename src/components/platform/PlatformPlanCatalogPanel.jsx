@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import { INDIAN_STATES, INDIAN_STATE_OPTIONS } from '../../constants/indianStates'
 import SearchableSelect from '../SearchableSelect'
+import OnPremLicenseIssuerPanel from './OnPremLicenseIssuerPanel'
 import {
   getPlatformBillingPlans,
   createPlatformBillingPlan,
@@ -19,6 +20,7 @@ const SUB_TABS = [
   { id: 'plans', label: 'Plans, Quotas & Features' },
   { id: 'features', label: 'Feature Catalog (Add/Remove)' },
   { id: 'policy', label: 'Time Limits & Grace Policy' },
+  { id: 'onprem', label: 'On-Premise .lic Issuer' },
   { id: 'gst', label: 'Seller GST Profile' },
 ]
 
@@ -775,6 +777,10 @@ export default function PlatformPlanCatalogPanel() {
                     </div>
                   </div>
                 </form>
+              )}
+
+              {subTab === 'onprem' && (
+                <OnPremLicenseIssuerPanel plans={plans} featureCatalog={featureCatalog} />
               )}
 
               {subTab === 'gst' && (
