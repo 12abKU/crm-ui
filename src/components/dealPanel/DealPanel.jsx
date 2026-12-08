@@ -21,7 +21,7 @@ import TallySyncBadge from '../deals/TallySyncBadge'
 import BusySyncBadge from '../deals/BusySyncBadge'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
-import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import { isFeatureEnabled, isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 // ── Tab config ──────────────────────────────────────────────────
 const TABS = [
@@ -53,6 +53,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
     const role = useSelector(state => state.auth.role)
     const userId = useSelector(state => state.auth.userId)
     const entitlements = useSelector(state => state.auth.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const activeErp = useSelector(state => state.deals?.activeErp || 'NONE')
     const reduxSync = useSelector(state => state.deals?.syncStatuses?.[deal.id])
     const { isConfigured } = useSelector(state => state.deals?.tallyConnection || {})
@@ -132,8 +133,12 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
         const currentTabInUrl = new URLSearchParams(window.location.search).get('tab')
         setActiveTab(initialTab || currentTabInUrl || 'overview')
         loadProfile(deal.id)
+    }, [deal?.id])
 
-        // Fetch fresh sync status on open to bypass any stale cache
+    useEffect(() => {
+        if (!deal?.id || !erpUnlocked) return
+
+        // Fetch fresh sync status on open only when ERP Sync is licensed
         tallyAPI.getDealSyncStatus(deal.id)
             .then(res => {
                 if (res?.data) {
@@ -163,7 +168,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                 }
             })
             .catch(() => {})
-    }, [deal?.id])
+    }, [deal?.id, erpUnlocked, dispatch])
 
     const activities = profile?.activities ?? []
     const accountDeals = profile?.accountDeals ?? []
@@ -195,14 +200,14 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
     const liveDN = reduxSync?.tallyDeliveryNoteNo ?? activeDeal.tallyDeliveryNoteNo
     const liveINV = reduxSync?.tallySalesInvoiceNo ?? activeDeal.tallySalesInvoiceNo
     const liveErr = reduxSync?.tallyLastSyncError ?? activeDeal.tallyLastSyncError
-    const showHeaderBadge = isTallyActive && isConfigured && liveSyncStatus && liveSyncStatus !== 'NONE'
+    const showHeaderBadge = erpUnlocked && isTallyActive && isConfigured && liveSyncStatus && liveSyncStatus !== 'NONE'
 
     const liveBusySyncStatus = reduxSync?.busySyncStatus !== undefined ? reduxSync.busySyncStatus : activeDeal.busySyncStatus
     const liveBusySO = reduxSync?.busySalesOrderNo ?? activeDeal.busySalesOrderNo
     const liveBusyDN = reduxSync?.busyDeliveryNoteNo ?? activeDeal.busyDeliveryNoteNo
     const liveBusyINV = reduxSync?.busySalesInvoiceNo ?? activeDeal.busySalesInvoiceNo
     const liveBusyErr = reduxSync?.busyLastSyncError ?? activeDeal.busyLastSyncError
-    const showBusyHeaderBadge = isBusyActive && liveBusySyncStatus && liveBusySyncStatus !== 'NONE'
+    const showBusyHeaderBadge = erpUnlocked && isBusyActive && liveBusySyncStatus && liveBusySyncStatus !== 'NONE'
 
     // ── Tab content renderer (unchanged) ────────────────────
     const renderContent = () => {

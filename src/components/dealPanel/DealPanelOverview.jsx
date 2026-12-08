@@ -12,7 +12,7 @@ import CustomFieldsDisplay from '../CustomFieldsDisplay'
 import TallyFulfillmentStepper from '../deals/TallyFulfillmentStepper'
 import BusyFulfillmentStepper from '../deals/BusyFulfillmentStepper'
 import DealQuoteSummaryCard from '../deals/DealQuoteSummaryCard'
-import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import { isFeatureEnabled, isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 // ── Shared InfoCard ───────────────────────────────────────────
 const InfoCard = ({ label, children }) => (
@@ -40,7 +40,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
     const role = useSelector(state => state.auth.role)
     const entitlements = useSelector(state => state.auth.entitlements)
     const isAdminOrAbove = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN'
-    const erpUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'erpSync')
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const docsUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'documents')
 
     const canChangeStage = canEdit || (isAgent && isAssignedToMe)

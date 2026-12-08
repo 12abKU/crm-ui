@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchBusyConnectionStatus, setBusyConnection } from '../../store/dealsSlice'
 import { T } from '../../constants/theme'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 function formatRelativeTime(dateString) {
     if (!dateString) return null
@@ -24,11 +25,15 @@ function formatRelativeTime(dateString) {
 
 export default function BusyConnectionBadge({ className = '' }) {
     const dispatch = useDispatch()
+    const role = useSelector(state => state.auth?.role)
+    const entitlements = useSelector(state => state.auth?.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const { isConfigured, isConnected, lastHeartbeatAt, lastSyncAt, busyCompanyName, loading } = useSelector(
         state => state.deals?.busyConnection || {}
     )
 
     useEffect(() => {
+        if (!erpUnlocked) return
         dispatch(fetchBusyConnectionStatus(true))
 
         const handleLiveUpdate = (e) => {
@@ -59,11 +64,31 @@ export default function BusyConnectionBadge({ className = '' }) {
             window.removeEventListener('crm-busy-status', handleLiveUpdate)
             clearInterval(intervalId)
         }
-    }, [dispatch])
+    }, [dispatch, erpUnlocked])
 
     const handleRefresh = (e) => {
         e.stopPropagation()
+        if (!erpUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
         dispatch(fetchBusyConnectionStatus(true))
+    }
+
+    if (!erpUnlocked) {
+        return (
+            <button
+                type="button"
+                onClick={handleRefresh}
+                data-testid="busy-connection-badge"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition shadow-sm cursor-pointer ${className}`}
+                style={{ background: T.warningDim, borderColor: T.border, color: T.warning }}
+            >
+                <span className="material-symbols-outlined text-[12px]">lock</span>
+                <span>ERP Sync · PRO</span>
+            </button>
+        )
     }
 
     const lastSeenText = formatRelativeTime(lastHeartbeatAt)

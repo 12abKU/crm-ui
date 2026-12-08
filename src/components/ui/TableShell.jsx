@@ -1,7 +1,7 @@
 import { T } from '../../constants/theme'
 
 export default function TableShell({
-    headers,
+    headers = [],
     children,
     footer,
     colWidths = [],
@@ -43,7 +43,7 @@ export default function TableShell({
                                     />
                                 </th>
                             )}
-                            {headers.map((header, idx) => {
+                            {(Array.isArray(headers) ? headers : []).map((header, idx) => {
                                 const isObj = header && typeof header === 'object'
                                 const label = isObj ? header.label : header
                                 const sortKey = isObj ? header.sortKey : null

@@ -12,6 +12,7 @@ import { checkMaterialCenterAvailability } from '../../utils/busyGstUtils'
 import { T } from '../../constants/theme'
 import TallyConnectionBadge from './TallyConnectionBadge'
 import BusyConnectionBadge from './BusyConnectionBadge'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 /**
  * DealQuoteBuilder
@@ -28,6 +29,9 @@ import BusyConnectionBadge from './BusyConnectionBadge'
  */
 export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true }) {
     const dispatch = useDispatch()
+    const role = useSelector(state => state.auth?.role)
+    const entitlements = useSelector(state => state.auth?.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const companyId = useSelector(state => state.auth?.companyId || localStorage.getItem('companyId') || '')
     const tallyConnection = useSelector(state => state.deals?.tallyConnection || {})
     const busyConnection = useSelector(state => state.deals?.busyConnection || {})
@@ -69,7 +73,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
     // Fetch tenant-scoped active ERP
     useEffect(() => {
         let mounted = true
-        if (!companyId) return
+        if (!companyId || !erpUnlocked) return
 
         busyAPI.getActiveErp(companyId).then(res => {
             if (mounted && res?.data?.activeErp) {
@@ -88,9 +92,14 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
             mounted = false
             window.removeEventListener('crm-erp-changed', handleErpChanged)
         }
-    }, [companyId])
+    }, [companyId, erpUnlocked])
 
     const handleRefreshLiveInventory = async () => {
+        if (!erpUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
         setRefreshing(true)
         try {
             if (isBusy) {
@@ -140,6 +149,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
 
     // Auto-refresh when ERP reconnects
     useEffect(() => {
+        if (!erpUnlocked) return
         if (!prevConnected && isConnected) {
             setLiveBanner(`🟢 ${erpLabel} is now Online! Live stock and inventory loaded.`)
             const timer = setTimeout(() => setLiveBanner(null), 5000)
@@ -182,10 +192,14 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
             return () => clearTimeout(timer)
         }
         setPrevConnected(isConnected)
-    }, [isConnected, prevConnected, isBusy, erpLabel])
+    }, [isConnected, prevConnected, isBusy, erpLabel, erpUnlocked])
 
     // Load initial data
     useEffect(() => {
+        if (!erpUnlocked) {
+            setLoading(false)
+            return
+        }
         let isMounted = true
 
         const loadData = async () => {
@@ -254,7 +268,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
         return () => {
             isMounted = false
         }
-    }, [deal?.id, isBusy, defaultLocation])
+    }, [deal?.id, isBusy, defaultLocation, erpUnlocked])
 
     // Line items mutations
     const handleAddItem = (preset = null) => {
@@ -414,6 +428,33 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
         } finally {
             setSaving(false)
         }
+    }
+
+    if (!erpUnlocked) {
+        return (
+            <div className="p-8 flex flex-col items-center justify-center text-center gap-4">
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: T.warningDim, color: T.warning }}>
+                    <span className="material-symbols-outlined text-[26px]">lock</span>
+                </div>
+                <div className="max-w-md">
+                    <h4 className="text-base font-black" style={{ color: T.textPrimary }}>Accounting & ERP Quote Builder Locked</h4>
+                    <p className="text-xs mt-1 leading-relaxed" style={{ color: T.textMuted }}>
+                        Upgrade your subscription to build itemized quotes with GST calculation and live TallyPrime / BUSY ERP stock sync.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => {
+                        const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+                        triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                    }}
+                    className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                    style={{ background: T.primary }}
+                >
+                    Upgrade Plan in Billing
+                </button>
+            </div>
+        )
     }
 
     if (loading) {

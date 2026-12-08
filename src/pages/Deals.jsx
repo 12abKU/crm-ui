@@ -25,7 +25,7 @@ import Pagination from '../components/Pagination'
 import TableShell from '../components/ui/TableShell'
 import EmptyTableRow from '../components/ui/EmptyTableRow'
 import { SUPPORTED_CURRENCIES, formatDealAmount } from '../utils/currency'
-import { isFeatureEnabled } from '../utils/licensing'
+import { isFeatureUnlockedStrict } from '../utils/licensing'
 
 // ── Constants ──────────────────────────────────────────────────
 const EMPTY_FORM = { title: '', amount: '', currency: 'INR', exchangeRate: '1', stage: '', expectedCloseDate: '', accountId: '', contactId: '', pipelineId: '', lostReason: LOST_DEAL_REASONS[0], lostReasonNote: '' }
@@ -129,7 +129,7 @@ export default function Deals() {
     const userId = useSelector(state => state.auth.userId)
     const role = useSelector(state => state.auth.role)
     const entitlements = useSelector(state => state.auth.entitlements)
-    const erpUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'erpSync')
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const can = usePermissions(['DEALS_CREATE', 'DEALS_EDIT', 'DEALS_DELETE', 'DEALS_ASSIGN'])
     const { confirm } = useDialog()
     const isAgent = role === 'AGENT'
@@ -239,7 +239,7 @@ export default function Deals() {
         }
         const loadPipes = () => {
             api.get('/api/pipelines?entityType=DEAL').then(r => {
-                let data = r.data ?? []
+                let data = Array.isArray(r.data) ? r.data : []
                 data = data.filter(p => p.name !== 'Partnership Pipeline')
                 setPipelines(data)
                 if (data.length > 0) {
@@ -248,8 +248,8 @@ export default function Deals() {
             }).catch(() => {})
         }
         loadPipes()
-        api.get('/api/user/team', { suppressErrorToast: true }).then(r => setTeamUsers(r.data ?? [])).catch(() => {})
-        api.get('/api/accounts?page=0&size=100', { suppressErrorToast: true }).then(r => setAccounts(r.data?.content ?? [])).catch(() => {})
+        api.get('/api/user/team', { suppressErrorToast: true }).then(r => setTeamUsers(Array.isArray(r.data) ? r.data : [])).catch(() => {})
+        api.get('/api/accounts?page=0&size=100', { suppressErrorToast: true }).then(r => setAccounts(Array.isArray(r.data?.content) ? r.data.content : [])).catch(() => {})
         window.addEventListener('crm-pipelines-updated', loadPipes)
         return () => window.removeEventListener('crm-pipelines-updated', loadPipes)
     }, [dispatch, erpUnlocked])
@@ -1058,63 +1058,61 @@ export default function Deals() {
                             </div>
                         </div>
 
-                        <TableShell loading={listLoading}>
-                            <table className="w-full text-left border-collapse">
-                                <thead>
-                                    <tr style={{ borderBottom: `1px solid ${T.border}`, background: T.surfaceRaised }}>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Deal</th>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Stage</th>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Amount</th>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Account</th>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Expected Close</th>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Owner</th>
-                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider text-right" style={{ color: T.textMuted }}>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {listDeals.length === 0 && !listLoading ? (
-                                        <EmptyTableRow colSpan={7} message="No deals match the current filters." />
-                                    ) : (
-                                        listDeals.map(deal => {
-                                            const st = getStageStyle(deal.stage)
-                                            return (
-                                                <tr
-                                                    key={deal.id}
-                                                    onClick={() => handleOpenDeal(deal)}
-                                                    className="cursor-pointer transition-colors hover:bg-black/5"
-                                                    style={{ borderBottom: `1px solid ${T.borderSubtle}` }}
-                                                >
-                                                    <td className="py-3 px-4 text-sm font-bold" style={{ color: T.textPrimary }}>{deal.title}</td>
-                                                    <td className="py-3 px-4">
-                                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style={{ background: st.badgeBg, color: st.badgeColor }}>
-                                                            {getStageLabel(deal.stage)}
-                                                        </span>
-                                                    </td>
-                                                    <td className="py-3 px-4 text-xs font-extrabold" style={{ color: T.primary }}>
-                                                        {formatDealAmount(deal.amount, deal.currency)}
-                                                    </td>
-                                                    <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.account?.name || '—'}</td>
-                                                    <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.expectedCloseDate || '—'}</td>
-                                                    <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.owner?.name || '—'}</td>
-                                                    <td className="py-3 px-4 text-right" onClick={e => e.stopPropagation()}>
-                                                        {(can.DEALS_EDIT && (isAdminOrAbove || deal._isOwner || deal._assignedToMe)) && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setEditModalDeal(deal)}
-                                                                className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer"
-                                                                style={{ color: T.textMuted }}
-                                                                title="Edit Deal"
-                                                            >
-                                                                <span className="material-symbols-outlined text-[16px]">edit</span>
-                                                            </button>
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            )
-                                        })
-                                    )}
-                                </tbody>
-                            </table>
+                        <TableShell
+                            loading={listLoading}
+                            headers={[
+                                'Deal',
+                                'Stage',
+                                'Amount',
+                                'Account',
+                                'Expected Close',
+                                'Owner',
+                                { label: 'Actions', align: 'right' },
+                            ]}
+                        >
+                            <tbody>
+                                {listDeals.length === 0 && !listLoading ? (
+                                    <EmptyTableRow colSpan={7} message="No deals match the current filters." />
+                                ) : (
+                                    listDeals.map(deal => {
+                                        const st = getStageStyle(deal.stage)
+                                        return (
+                                            <tr
+                                                key={deal.id}
+                                                onClick={() => handleOpenDeal(deal)}
+                                                className="cursor-pointer transition-colors hover:bg-black/5"
+                                                style={{ borderBottom: `1px solid ${T.borderSubtle}` }}
+                                            >
+                                                <td className="py-3 px-4 text-sm font-bold" style={{ color: T.textPrimary }}>{deal.title}</td>
+                                                <td className="py-3 px-4">
+                                                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style={{ background: st.badgeBg, color: st.badgeColor }}>
+                                                        {getStageLabel(deal.stage)}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-4 text-xs font-extrabold" style={{ color: T.primary }}>
+                                                    {formatDealAmount(deal.amount, deal.currency)}
+                                                </td>
+                                                <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.account?.name || '—'}</td>
+                                                <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.expectedCloseDate || '—'}</td>
+                                                <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.owner?.name || '—'}</td>
+                                                <td className="py-3 px-4 text-right" onClick={e => e.stopPropagation()}>
+                                                    {(can.DEALS_EDIT && (isAdminOrAbove || deal._isOwner || deal._assignedToMe)) && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setEditModalDeal(deal)}
+                                                            className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer"
+                                                            style={{ color: T.textMuted }}
+                                                            title="Edit Deal"
+                                                        >
+                                                            <span className="material-symbols-outlined text-[16px]">edit</span>
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        )
+                                    })
+                                )}
+                            </tbody>
                         </TableShell>
 
                         {/* Infinite Scroll Sentinel + Manual Load More + Page Numbers */}

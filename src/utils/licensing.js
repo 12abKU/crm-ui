@@ -48,6 +48,12 @@ export function isFeatureEnabled(entitlements, featureKey) {
   return Boolean(entitlements.featureFlags[featureKey])
 }
 
+export function isFeatureUnlockedStrict(entitlements, featureKey, role) {
+  if (role === 'SUPER_ADMIN') return true
+  if (!featureKey || !entitlements?.featureFlags) return false
+  return isFeatureEnabled(entitlements, featureKey)
+}
+
 export function triggerUpgradePrompt({
   featureKey = null,
   featureLabel = null,

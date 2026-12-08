@@ -6,6 +6,7 @@ import { computeGstSplit } from '../../utils/tallyGstUtils'
 import { T } from '../../constants/theme'
 import TallyConnectionBadge from './TallyConnectionBadge'
 import BusyConnectionBadge from './BusyConnectionBadge'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 /**
  * DealQuoteSummaryCard
@@ -19,6 +20,10 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder }) {
     const [loading, setLoading] = useState(true)
     const [sellerGstin, setSellerGstin] = useState('')
 
+    const role = useSelector(state => state.auth?.role)
+    const entitlements = useSelector(state => state.auth?.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
+
     const activeErp = useSelector(state => state.deals?.activeErp || 'NONE')
     const effectiveErp = (deal?.activeErp || deal?.erpProvider || (activeErp !== 'NONE' ? activeErp : (deal?.busySyncStatus && deal.busySyncStatus !== 'NONE' ? 'BUSY_ERP' : (deal?.tallySyncStatus && deal.tallySyncStatus !== 'NONE' ? 'TALLY_PRIME' : 'NONE')))).toUpperCase()
 
@@ -26,9 +31,13 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder }) {
     const isTally = effectiveErp === 'TALLY_PRIME'
 
     useEffect(() => {
+        if (!deal?.id || !erpUnlocked) {
+            setLoading(false)
+            return
+        }
         let isMounted = true
         const fetchSummary = async () => {
-            if (!deal?.id) return
+            if (!deal?.id || !erpUnlocked) return
             setLoading(true)
             try {
                 const api = isBusy ? busyAPI : tallyAPI
@@ -67,7 +76,7 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder }) {
             isMounted = false
             window.removeEventListener('crm-quote-saved', handleQuoteSaved)
         }
-    }, [deal?.id])
+    }, [deal?.id, erpUnlocked, isBusy])
 
     // Compute aggregated totals
     const buyerGstin = deal?.account?.gstin || ''
@@ -88,18 +97,35 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder }) {
 
     const taxSplit = computeGstSplit(sellerGstin, buyerGstin, totalTaxable, maxGstRate)
 
+    const promptUpgrade = () => {
+        const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+        triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+    }
+
     return (
         <div className="p-5 rounded-2xl border shadow-sm flex flex-col gap-4" style={{ background: T.surface, borderColor: T.border }}>
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>receipt_long</span>
                     <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>Quotation & Line Items</h4>
-                    {isBusy ? <BusyConnectionBadge /> : (isTally ? <TallyConnectionBadge /> : null)}
+                    {erpUnlocked ? (
+                        isBusy ? <BusyConnectionBadge /> : (isTally ? <TallyConnectionBadge /> : null)
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={promptUpgrade}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase cursor-pointer"
+                            style={{ background: T.warningDim, color: T.warning }}
+                        >
+                            <span className="material-symbols-outlined text-[12px]">lock</span>
+                            PRO
+                        </button>
+                    )}
                 </div>
                 {onOpenQuoteBuilder && (
                     <button
                         type="button"
-                        onClick={onOpenQuoteBuilder}
+                        onClick={erpUnlocked ? onOpenQuoteBuilder : promptUpgrade}
                         className="flex items-center gap-1 text-xs font-bold transition cursor-pointer"
                         style={{ color: T.primary }}
                     >
@@ -109,7 +135,19 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder }) {
                 )}
             </div>
 
-            {loading ? (
+            {!erpUnlocked ? (
+                <button
+                    type="button"
+                    onClick={promptUpgrade}
+                    className="py-3 px-4 rounded-xl border text-left flex items-center justify-between gap-3 cursor-pointer hover:opacity-90"
+                    style={{ background: T.surfaceRaised, borderColor: T.border }}
+                >
+                    <p className="text-xs" style={{ color: T.textMuted }}>
+                        Upgrade your plan to build itemized quotes with GST & live Tally/BUSY stock sync.
+                    </p>
+                    <span className="text-xs font-bold shrink-0" style={{ color: T.warning }}>Upgrade</span>
+                </button>
+            ) : loading ? (
                 <div className="py-4 text-center text-xs" style={{ color: T.textMuted }}>Loading quote summary...</div>
             ) : lineItems.length === 0 ? (
                 <div className="py-4 text-center flex flex-col items-center justify-center gap-2">

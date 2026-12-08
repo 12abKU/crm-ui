@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
 import tallyAPI from '../../api/tally'
 import {
     calculateCreditMetrics,
     evaluateAgingRisk,
 } from '../../utils/tallyGstUtils'
 import { T } from '../../constants/theme'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 /**
  * AccountFinancialsTab
@@ -18,11 +20,18 @@ import { T } from '../../constants/theme'
  * Styled with CRM Central Theme (T) to adapt seamlessly to both Light and Dark modes.
  */
 export default function AccountFinancialsTab({ accountId, account }) {
+    const role = useSelector(state => state.auth?.role)
+    const entitlements = useSelector(state => state.auth?.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const [financials, setFinancials] = useState(null)
     const [loading, setLoading] = useState(true)
     const [errorMsg, setErrorMsg] = useState(null)
 
     useEffect(() => {
+        if (!accountId || !erpUnlocked) {
+            setLoading(false)
+            return
+        }
         let isMounted = true
 
         const fetchFinancials = async () => {
@@ -55,7 +64,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
         return () => {
             isMounted = false
         }
-    }, [accountId])
+    }, [accountId, erpUnlocked])
 
     // Derive metrics using our pure calculation utility
     const creditLimit = Number(financials?.creditLimit ?? account?.creditLimit ?? 0)
@@ -93,6 +102,31 @@ export default function AccountFinancialsTab({ accountId, account }) {
         barColor = '#ef4444'
     } else if (metrics.utilizationPercent > 50) {
         barColor = '#f59e0b'
+    }
+
+    if (!erpUnlocked) {
+        return (
+            <div className="p-8 rounded-2xl border text-center flex flex-col items-center gap-3" style={{ background: T.surfaceRaised, borderColor: T.border }}>
+                <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: T.warningDim, color: T.warning }}>
+                    <span className="material-symbols-outlined text-[24px]">lock</span>
+                </div>
+                <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>Accounting & ERP Financials Locked</h4>
+                <p className="text-xs max-w-md" style={{ color: T.textMuted }}>
+                    Upgrade your subscription to inspect live credit limits, overdue aging, and TallyPrime / BUSY ledger balances.
+                </p>
+                <button
+                    type="button"
+                    onClick={() => {
+                        const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+                        triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                    }}
+                    className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
+                    style={{ background: T.primary }}
+                >
+                    Upgrade Plan in Billing
+                </button>
+            </div>
+        )
     }
 
     if (loading) {

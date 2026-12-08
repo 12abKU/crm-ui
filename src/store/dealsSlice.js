@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 import tallyAPI from '../api/tally'
 import busyAPI from '../api/busy'
+import { isFeatureUnlockedStrict } from '../utils/licensing'
 
 const initialState = {
     // Map of dealId -> { tallySyncStatus, tallySalesOrderNo, tallyDeliveryNoteNo, tallySalesInvoiceNo, tallyLastSyncError, busySyncStatus, busySalesOrderNo, busyDeliveryNoteNo, busySalesInvoiceNo, busyLastSyncError }
@@ -195,6 +196,9 @@ export const {
 
 export const fetchActiveErp = (companyId, force = false) => async (dispatch, getState) => {
     const state = getState()
+    if (!isFeatureUnlockedStrict(state.auth?.entitlements, 'erpSync', state.auth?.role)) {
+        return
+    }
     const targetCompanyId = companyId || state.auth?.companyId || localStorage.getItem('companyId')
     if (!targetCompanyId) return
     try {
@@ -209,6 +213,10 @@ export const fetchActiveErp = (companyId, force = false) => async (dispatch, get
 
 export const fetchTallyConnectionStatus = (force = false) => async (dispatch, getState) => {
     const state = getState()
+    if (!isFeatureUnlockedStrict(state.auth?.entitlements, 'erpSync', state.auth?.role)) {
+        dispatch(dealsSlice.actions.resetTallyState())
+        return
+    }
     const currentCompanyId = state.auth?.companyId || localStorage.getItem('companyId') || ''
     const { lastFetchedAt, loading, companyId: storedCompanyId } = state.deals?.tallyConnection || {}
     const now = Date.now()
@@ -270,6 +278,10 @@ export const fetchTallyConnectionStatus = (force = false) => async (dispatch, ge
 
 export const fetchBusyConnectionStatus = (force = false) => async (dispatch, getState) => {
     const state = getState()
+    if (!isFeatureUnlockedStrict(state.auth?.entitlements, 'erpSync', state.auth?.role)) {
+        dispatch(dealsSlice.actions.resetBusyState())
+        return
+    }
     const currentCompanyId = state.auth?.companyId || localStorage.getItem('companyId') || ''
     const { lastFetchedAt, loading, companyId: storedCompanyId } = state.deals?.busyConnection || {}
     const now = Date.now()

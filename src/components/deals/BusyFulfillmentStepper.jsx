@@ -7,6 +7,7 @@ import { profileCache, getCachePrefix } from '../../utils/cacheUtils'
 import { T } from '../../constants/theme'
 import ConfirmModal from '../ui/ConfirmModal'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
+import { isFeatureUnlockedStrict } from '../../utils/licensing'
 
 /**
  * BusyFulfillmentStepper
@@ -34,6 +35,9 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
 
     const dispatch = useDispatch()
     const { getStageLabel } = usePipelineStages()
+    const role = useSelector(state => state.auth?.role)
+    const entitlements = useSelector(state => state.auth?.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const reduxSync = useSelector(state => state.deals?.syncStatuses?.[deal?.id])
     const { isConfigured, isConnected, busyCompanyName } = useSelector(
         state => state.deals?.busyConnection || {}
@@ -43,7 +47,7 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
 
     // Fetch line items to verify if quotation is built
     useEffect(() => {
-        if (!deal?.id) return
+        if (!deal?.id || !erpUnlocked) return
         let mounted = true
         const fetchItems = async () => {
             try {
@@ -66,7 +70,7 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
             mounted = false
             window.removeEventListener('crm-quote-saved', handleQuoteSaved)
         }
-    }, [deal?.id])
+    }, [deal?.id, erpUnlocked])
 
     const hasLineItems = (Array.isArray(lineItems) && lineItems.length > 0)
         || (Array.isArray(deal?.lineItems) && deal.lineItems.length > 0)
@@ -96,7 +100,7 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
 
     // Auto-poll when fulfillment is actively queued in SQS
     useEffect(() => {
-        if (!isQueued || !deal?.id) return
+        if (!isQueued || !deal?.id || !erpUnlocked) return
         let mounted = true
         const timer = setInterval(async () => {
             try {
@@ -125,7 +129,7 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
             mounted = false
             clearInterval(timer)
         }
-    }, [isQueued, deal?.id, dispatch, onStatusUpdated])
+    }, [isQueued, deal?.id, erpUnlocked, dispatch, onStatusUpdated])
 
     // Real-time WebSocket deal-sync event listener
     useEffect(() => {

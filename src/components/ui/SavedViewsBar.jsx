@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import api from '../../api'
 import { T } from '../../constants/theme'
-import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 export default function SavedViewsBar({
     entityType,
@@ -21,7 +21,7 @@ export default function SavedViewsBar({
     const entitlements = useSelector(state => state.auth.entitlements)
     const userId = useSelector(state => state.auth.user?.id || state.auth.userId)
     const isAdmin = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN' || role === 'SUPER_ADMIN'
-    const savedViewsLocked = role !== 'SUPER_ADMIN' && !isFeatureEnabled(entitlements, 'savedViews')
+    const savedViewsLocked = !isFeatureUnlockedStrict(entitlements, 'savedViews', role)
 
     useEffect(() => {
         if (savedViewsLocked) {
@@ -31,7 +31,7 @@ export default function SavedViewsBar({
         let mounted = true
         api.get(`/api/saved-views?entityType=${entityType}`, { suppressErrorToast: true })
             .then(res => {
-                if (mounted) setViews(res.data ?? [])
+                if (mounted) setViews(Array.isArray(res.data) ? res.data : [])
             })
             .catch(() => {})
         return () => { mounted = false }

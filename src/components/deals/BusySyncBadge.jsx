@@ -4,6 +4,7 @@ import busyAPI from '../../api/busy'
 import { formatBusyError } from '../../utils/busyGstUtils'
 import { setDealSyncStatus } from '../../store/dealsSlice'
 import { profileCache, getCachePrefix } from '../../utils/cacheUtils'
+import { isFeatureUnlockedStrict } from '../../utils/licensing'
 
 /**
  * BusySyncBadge
@@ -29,6 +30,9 @@ export default function BusySyncBadge({
     const [retrying, setRetrying] = useState(false)
     const [localError, setLocalError] = useState(null)
 
+    const role = useSelector(state => state.auth?.role)
+    const entitlements = useSelector(state => state.auth?.entitlements)
+    const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const reduxSync = useSelector(state => dealId ? state.deals?.syncStatuses?.[dealId] : null)
 
     const effectiveStatus = reduxSync?.busySyncStatus !== undefined ? reduxSync.busySyncStatus : status
@@ -41,7 +45,7 @@ export default function BusySyncBadge({
 
     // ── Auto-poll when queued in SQS to catch BUSY bridge ack live ─────
     useEffect(() => {
-        if (normalizedStatus !== 'QUEUED' || !dealId) return
+        if (normalizedStatus !== 'QUEUED' || !dealId || !erpUnlocked) return
 
         let isMounted = true
         const pollInterval = setInterval(async () => {
@@ -75,7 +79,7 @@ export default function BusySyncBadge({
             isMounted = false
             clearInterval(pollInterval)
         }
-    }, [normalizedStatus, dealId, dispatch, onRetry])
+    }, [normalizedStatus, dealId, erpUnlocked, dispatch, onRetry])
 
     const handleRetry = async (e) => {
         if (e) {
