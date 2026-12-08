@@ -9,11 +9,14 @@ import WhatsAppBubble from '../components/conversations/WhatsAppBubble'
 import CustomSelect from '../components/ui/CustomSelect'
 import api from '../api'
 import { useDialog } from '../contexts/DialogContext'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 
 // ── Compose Panel ──────────────────────────────────────────────────────────────
 function ComposePanel({ contact, replyTo, onSent, onClose }) {
     const { prompt } = useDialog()
     const auth = useSelector(state => state.auth)
+    const emailTemplatesUnlocked = auth.role === 'SUPER_ADMIN' || isFeatureEnabled(auth.entitlements, 'emailTemplates')
+    const gmailUnlocked = auth.role === 'SUPER_ADMIN' || isFeatureEnabled(auth.entitlements, 'gmail')
     const [subject, setSubject] = useState(
         replyTo ? (replyTo.subject?.startsWith('Re:') ? replyTo.subject : `Re: ${replyTo.subject}`) : ''
     )
@@ -25,11 +28,14 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
     const editorRef = useRef(null)
 
     useEffect(() => {
-        // Load email templates
-        api.get('/api/email-templates')
+        if (!emailTemplatesUnlocked) {
+            setTemplates([])
+            return
+        }
+        api.get('/api/email-templates', { suppressErrorToast: true })
             .then(r => setTemplates(r.data))
             .catch(() => setTemplates([]))
-    }, [])
+    }, [emailTemplatesUnlocked])
 
     useEffect(() => {
         editorRef.current?.focus()
@@ -76,6 +82,11 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
     }
 
     const send = async () => {
+        if (!gmailUnlocked) {
+            const meta = resolveFeatureMeta(auth.entitlements, 'gmail', 'Gmail Integration')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
         if (!subject.trim()) { setError('Subject is required.'); return }
         if (!body.trim() || body === '<br>') { setError('Message body cannot be empty.'); return }
         setSending(true)
@@ -278,6 +289,9 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function Conversations() {
+    const { entitlements, role } = useSelector(state => state.auth)
+    const gmailUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'gmail')
+    const whatsappUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'whatsapp')
     const [gmailStatus, setGmailStatus] = useState(null)
     const [statusLoading, setStatusLoading] = useState(true)
     const [connecting, setConnecting] = useState(false)
@@ -292,7 +306,7 @@ export default function Conversations() {
     const [sentSuccess, setSentSuccess] = useState(false)
 
     // WhatsApp channel state
-    const [channel, setChannel] = useState('email') // 'email' | 'whatsapp'
+    const [channel, setChannel] = useState(() => (gmailUnlocked ? 'email' : (whatsappUnlocked ? 'whatsapp' : 'email'))) // 'email' | 'whatsapp'
     const [whatsappMessages, setWhatsappMessages] = useState([])
     const [whatsappPage, setWhatsappPage] = useState(0)
     const [whatsappHasOlder, setWhatsappHasOlder] = useState(false)
@@ -337,11 +351,16 @@ export default function Conversations() {
     }, [emails, whatsappMessages, channel])
 
     useEffect(() => {
-        api.get('/api/gmail/status')
+        if (!gmailUnlocked) {
+            setGmailStatus({ connected: false })
+            setStatusLoading(false)
+            return
+        }
+        api.get('/api/gmail/status', { suppressErrorToast: true })
             .then(r => setGmailStatus(r.data))
             .catch(() => setGmailStatus({ connected: false }))
             .finally(() => setStatusLoading(false))
-    }, [])
+    }, [gmailUnlocked])
 
     const [debouncedSearch, setDebouncedSearch] = useState('')
 
@@ -365,7 +384,7 @@ export default function Conversations() {
     }, [debouncedSearch])
 
     const fetchEmails = useCallback(async (contact, append = false, pageToken = null) => {
-        if (!contact?.email) { setEmails([]); return }
+        if (!gmailUnlocked || !contact?.email) { setEmails([]); return }
         if (append) setEmailsLoadingMore(true)
         else setEmailsLoading(true)
         try {
@@ -389,7 +408,7 @@ export default function Conversations() {
     }, [])
 
     const fetchWhatsappMessages = useCallback(async (contact, loadOlder = false, currentPage = 0) => {
-        if (!contact?.id) { setWhatsappMessages([]); return }
+        if (!whatsappUnlocked || !contact?.id) { setWhatsappMessages([]); return }
         if (loadOlder) setWhatsappLoadingOlder(true)
         else setWhatsappLoading(true)
         try {
@@ -784,26 +803,48 @@ export default function Conversations() {
                             <div className="px-6 py-2 flex gap-3 shrink-0"
                                 style={{ background: T.surface, borderBottom: `1px solid ${T.borderSubtle}` }}>
                                 <button
-                                    onClick={() => { setChannel('email'); setCompose(null); setWhatsappError(''); }}
-                                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all"
+                                    onClick={() => {
+                                        if (!gmailUnlocked) {
+                                            const meta = resolveFeatureMeta(entitlements, 'gmail', 'Gmail Integration')
+                                            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                                            return
+                                        }
+                                        setChannel('email'); setCompose(null); setWhatsappError('');
+                                    }}
+                                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
                                     style={{
                                         background: channel === 'email' ? T.primaryDim : 'transparent',
                                         color: channel === 'email' ? T.primary : T.textMuted,
+                                        opacity: gmailUnlocked ? 1 : 0.75,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">mail</span>
+                                    <span className="material-symbols-outlined text-[15px]">{gmailUnlocked ? 'mail' : 'lock'}</span>
                                     Email (Gmail)
+                                    {!gmailUnlocked && (
+                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>PRO</span>
+                                    )}
                                 </button>
                                 <button
-                                    onClick={() => { setChannel('whatsapp'); setCompose(null); setWhatsappError(''); }}
-                                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all"
+                                    onClick={() => {
+                                        if (!whatsappUnlocked) {
+                                            const meta = resolveFeatureMeta(entitlements, 'whatsapp', 'WhatsApp Business')
+                                            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                                            return
+                                        }
+                                        setChannel('whatsapp'); setCompose(null); setWhatsappError('');
+                                    }}
+                                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
                                     style={{
                                         background: channel === 'whatsapp' ? T.primaryDim : 'transparent',
                                         color: channel === 'whatsapp' ? T.primary : T.textMuted,
+                                        opacity: whatsappUnlocked ? 1 : 0.75,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">sms</span>
+                                    <span className="material-symbols-outlined text-[15px]">{whatsappUnlocked ? 'sms' : 'lock'}</span>
                                     WhatsApp
+                                    {!whatsappUnlocked && (
+                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>PRO</span>
+                                    )}
                                 </button>
                             </div>
 

@@ -21,19 +21,20 @@ import TallySyncBadge from '../deals/TallySyncBadge'
 import BusySyncBadge from '../deals/BusySyncBadge'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 // ── Tab config ──────────────────────────────────────────────────
 const TABS = [
     { id: 'overview',      icon: 'dashboard',     label: 'Overview' },
     { id: 'quote',         icon: 'receipt_long',  label: 'Quote & Line Items' },
     { id: 'account',       icon: 'business',       label: 'Account Details' },
-    { id: 'conversation',  icon: 'forum',          label: 'Conversations' },
+    { id: 'conversation',  icon: 'forum',          label: 'Conversations', featureKey: 'gmail', featureLabel: 'Gmail Integration' },
     { id: 'activities',    icon: 'event_note',     label: 'Activities' },
     { id: 'journey',       icon: 'route',          label: 'Journey' },
     { id: 'notes',         icon: 'rate_review',    label: 'Internal Notes' },
     { id: 'contacts',      icon: 'person',         label: 'Contacts' },
     { id: 'deals',         icon: 'handshake',      label: 'Deals' },
-    { id: 'audit',         icon: 'history',        label: 'Audit', adminOnly: true },
+    { id: 'audit',         icon: 'history',        label: 'Audit', adminOnly: true, featureKey: 'auditLogs', featureLabel: 'Audit Log Trail' },
 ]
 
 export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, initialTab, onDealUpdated }) {
@@ -51,6 +52,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
 
     const role = useSelector(state => state.auth.role)
     const userId = useSelector(state => state.auth.userId)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const activeErp = useSelector(state => state.deals?.activeErp || 'NONE')
     const reduxSync = useSelector(state => state.deals?.syncStatuses?.[deal.id])
     const { isConfigured } = useSelector(state => state.deals?.tallyConnection || {})
@@ -68,6 +70,12 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
     })
 
     const handleTabChange = (tabId) => {
+        const targetTab = TABS.find(t => t.id === tabId)
+        if (targetTab?.featureKey && role !== 'SUPER_ADMIN' && !isFeatureEnabled(entitlements, targetTab.featureKey)) {
+            const meta = resolveFeatureMeta(entitlements, targetTab.featureKey, targetTab.featureLabel)
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
         setActiveTab(tabId)
         try {
             const params = new URLSearchParams(window.location.search)
@@ -270,22 +278,29 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
 
                     {visibleTabs.map(tab => {
                         const isActive = activeTab === tab.id
+                        const locked = Boolean(tab.featureKey && role !== 'SUPER_ADMIN' && !isFeatureEnabled(entitlements, tab.featureKey))
                         return (
-                            <button key={tab.id} onClick={() => handleTabChange(tab.id)} title={tab.label}
+                            <button key={tab.id} onClick={() => handleTabChange(tab.id)} title={locked ? `${tab.label} (Upgrade Plan)` : tab.label}
                                 className="relative w-10 h-10 rounded-xl flex items-center justify-center transition-all group"
                                 style={{
                                     background: isActive ? T.sidebarHover : 'transparent',
                                     color: isActive ? T.sidebarActiveText : T.sidebarText,
                                     borderLeft: isActive ? `2px solid ${T.sidebarActiveText}` : '2px solid transparent',
+                                    opacity: locked ? 0.65 : 1,
                                 }}
                                 onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background = T.sidebarBorder; e.currentTarget.style.color = T.sidebarActiveText } }}
                                 onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText } }}>
                                 <span className={`material-symbols-outlined text-[19px] ${isActive ? 'filled' : ''}`}>{tab.icon}</span>
+                                {locked && (
+                                    <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center" style={{ background: T.warning, color: '#fff' }}>
+                                        <span className="material-symbols-outlined text-[9px]">lock</span>
+                                    </span>
+                                )}
                                 {/* Tooltip */}
                                 <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded-lg text-[11px] font-bold
                                     pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
                                     style={{ background: '#0A1628', color: '#DBEAFE', boxShadow: '0 4px 16px rgba(0,0,0,0.25)', border: `1px solid ${T.sidebarBorder}` }}>
-                                    {tab.label}
+                                    {tab.label}{locked ? ' (Pro)' : ''}
                                 </div>
                             </button>
                         )

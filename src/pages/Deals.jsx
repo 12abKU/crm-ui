@@ -8,7 +8,6 @@ import TopBar from '../components/TopBar'
 import SlideForm from '../components/SlideForm'
 import SearchableSelect from '../components/SearchableSelect'
 import { Input, Select, Textarea } from '../components/FormField'
-import PageHeader from '../components/ui/PageHeader'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import SearchInput from '../components/ui/SearchInput'
 import CustomSelect from '../components/ui/CustomSelect'
@@ -22,10 +21,36 @@ import { profileCache, getCachePrefix } from '../utils/cacheUtils'
 import { useDialog } from '../contexts/DialogContext'
 import DynamicFields from '../components/DynamicFields'
 import SavedViewsBar from '../components/ui/SavedViewsBar'
-import { SUPPORTED_CURRENCIES } from '../utils/currency'
+import Pagination from '../components/Pagination'
+import TableShell from '../components/ui/TableShell'
+import EmptyTableRow from '../components/ui/EmptyTableRow'
+import { SUPPORTED_CURRENCIES, formatDealAmount } from '../utils/currency'
+import { isFeatureEnabled } from '../utils/licensing'
 
 // ── Constants ──────────────────────────────────────────────────
 const EMPTY_FORM = { title: '', amount: '', currency: 'INR', exchangeRate: '1', stage: '', expectedCloseDate: '', accountId: '', contactId: '', pipelineId: '', lostReason: LOST_DEAL_REASONS[0], lostReasonNote: '' }
+const EMPTY_FILTERS = {
+    stage: '',
+    ownerId: '',
+    accountId: '',
+    minAmount: '',
+    maxAmount: '',
+    createdFrom: '',
+    createdTo: '',
+    closeFrom: '',
+    closeTo: '',
+    overdueOnly: false,
+    unassignedOnly: false,
+}
+const DEAL_SORT_OPTIONS = [
+    { value: 'createdAt,desc', label: 'Newest Created' },
+    { value: 'createdAt,asc', label: 'Oldest Created' },
+    { value: 'amount,desc', label: 'Highest Value' },
+    { value: 'amount,asc', label: 'Lowest Value' },
+    { value: 'expectedCloseDate,asc', label: 'Close Date Soonest' },
+    { value: 'stageChangedAt,desc', label: 'Recently Moved' },
+    { value: 'title,asc', label: 'Title (A-Z)' },
+]
 const MAX_KANBAN_CARDS_PER_STAGE = 120
 const DEALS_PER_PAGE = 30
 
@@ -80,17 +105,51 @@ export default function Deals() {
     const dragDeal = useRef(null)
     const highlightRef = useRef(null)
 
-    // Pipeline states
+    // Pipeline & Filters states
     const [pipelines, setPipelines] = useState([])
     const [selectedPipelineId, setSelectedPipelineId] = useState(null)
+    const [viewMode, setViewMode] = useState('kanban') // 'kanban' | 'list'
+    const [showFilters, setShowFilters] = useState(false)
+    const [filters, setFilters] = useState(EMPTY_FILTERS)
+    const [sortOption, setSortOption] = useState('createdAt,desc')
+    const [teamUsers, setTeamUsers] = useState([])
+
+    // List / Paginated & Scroll-Fetch state
+    const [listDeals, setListDeals] = useState([])
+    const [listPage, setListPage] = useState(0)
+    const [listSize, setListSize] = useState(20)
+    const [listTotalPages, setListTotalPages] = useState(0)
+    const [listTotalElements, setListTotalElements] = useState(0)
+    const [listLoading, setListLoading] = useState(false)
+    const [listLoadingMore, setListLoadingMore] = useState(false)
+    const listAbortRef = useRef(null)
+    const listSentinelRef = useRef(null)
 
     const dispatch = useDispatch()
     const userId = useSelector(state => state.auth.userId)
     const role = useSelector(state => state.auth.role)
+    const entitlements = useSelector(state => state.auth.entitlements)
+    const erpUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'erpSync')
     const can = usePermissions(['DEALS_CREATE', 'DEALS_EDIT', 'DEALS_DELETE', 'DEALS_ASSIGN'])
     const { confirm } = useDialog()
     const isAgent = role === 'AGENT'
     const isAdminOrAbove = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN'
+
+    const activeFilterCount = Object.entries(filters).filter(([, v]) => Boolean(v)).length + (sortOption !== 'createdAt,desc' ? 1 : 0)
+
+    const appendFilterParams = useCallback((params, activeFilters = filters, activeSort = sortOption) => {
+        if (activeFilters.ownerId) params.set('ownerId', String(activeFilters.ownerId))
+        if (activeFilters.accountId) params.set('accountId', String(activeFilters.accountId))
+        if (activeFilters.minAmount !== '' && activeFilters.minAmount !== null) params.set('minAmount', String(activeFilters.minAmount))
+        if (activeFilters.maxAmount !== '' && activeFilters.maxAmount !== null) params.set('maxAmount', String(activeFilters.maxAmount))
+        if (activeFilters.createdFrom) params.set('createdFrom', activeFilters.createdFrom)
+        if (activeFilters.createdTo) params.set('createdTo', activeFilters.createdTo)
+        if (activeFilters.closeFrom) params.set('closeFrom', activeFilters.closeFrom)
+        if (activeFilters.closeTo) params.set('closeTo', activeFilters.closeTo)
+        if (activeFilters.overdueOnly) params.set('overdueOnly', 'true')
+        if (activeFilters.unassignedOnly) params.set('unassignedOnly', 'true')
+        if (activeSort && activeSort !== 'createdAt,desc') params.set('sort', activeSort)
+    }, [filters, sortOption])
 
     const location = useLocation()
     const highlightId = new URLSearchParams(location.search).get('highlight')
@@ -112,10 +171,11 @@ export default function Deals() {
             const params = new URLSearchParams({
                 stage: stageKey,
                 page: String(page),
-                size: '30'
+                size: String(DEALS_PER_PAGE)
             })
             if (selectedPipelineId) params.set('pipelineId', String(selectedPipelineId))
             if (currentSearch.trim()) params.set('search', currentSearch.trim())
+            appendFilterParams(params)
 
             const res = await api.get(`/api/deals/all?${params}`, {
                 signal: controller.signal
@@ -172,19 +232,27 @@ export default function Deals() {
         }
     }, [])
 
-    // Load initial pipelines and active ERP
+    // Load initial pipelines, filter options, and active ERP (when licensed)
     useEffect(() => {
-        dispatch(fetchActiveErp())
-        api.get('/api/pipelines?entityType=DEAL').then(r => {
-            let data = r.data ?? []
-            // Hide Partnership Pipeline as requested
-            data = data.filter(p => p.name !== 'Partnership Pipeline')
-            setPipelines(data)
-            if (data.length > 0) {
-                setSelectedPipelineId(data[0].id)
-            }
-        })
-    }, [dispatch])
+        if (erpUnlocked) {
+            dispatch(fetchActiveErp())
+        }
+        const loadPipes = () => {
+            api.get('/api/pipelines?entityType=DEAL').then(r => {
+                let data = r.data ?? []
+                data = data.filter(p => p.name !== 'Partnership Pipeline')
+                setPipelines(data)
+                if (data.length > 0) {
+                    setSelectedPipelineId(prev => (prev && data.some(p => p.id === prev) ? prev : data[0].id))
+                }
+            }).catch(() => {})
+        }
+        loadPipes()
+        api.get('/api/user/team', { suppressErrorToast: true }).then(r => setTeamUsers(r.data ?? [])).catch(() => {})
+        api.get('/api/accounts?page=0&size=100', { suppressErrorToast: true }).then(r => setAccounts(r.data?.content ?? [])).catch(() => {})
+        window.addEventListener('crm-pipelines-updated', loadPipes)
+        return () => window.removeEventListener('crm-pipelines-updated', loadPipes)
+    }, [dispatch, erpUnlocked])
 
     const loadAccountOptions = useCallback(async (query = '') => {
         const params = new URLSearchParams({ page: '0', size: '10' })
@@ -220,9 +288,11 @@ export default function Deals() {
         })
         try {
             const params = new URLSearchParams({ page: String(page), size: String(DEALS_PER_PAGE) })
-            stageKeys.forEach(k => params.append('stages', k))
+            const stagesToQuery = filters.stage ? [filters.stage] : stageKeys
+            stagesToQuery.forEach(k => params.append('stages', k))
             if (selectedPipelineId) params.set('pipelineId', String(selectedPipelineId))
             if (currentSearch.trim()) params.set('search', currentSearch.trim())
+            appendFilterParams(params)
 
             const res = await api.get(`/api/deals/board?${params}`)
             const stagesData = res.data?.stages ?? {}
@@ -267,12 +337,72 @@ export default function Deals() {
         }
     }
 
-    // Trigger loading of stage columns with 350ms search query debounce (single board request)
+    const loadListDeals = useCallback(async (page = 0, append = false) => {
+        if (!append && listAbortRef.current) {
+            listAbortRef.current.abort()
+        }
+        const controller = new AbortController()
+        if (!append) listAbortRef.current = controller
+
+        if (append) setListLoadingMore(true)
+        else setListLoading(true)
+
+        try {
+            const params = new URLSearchParams({
+                page: String(page),
+                size: String(listSize),
+            })
+            if (selectedPipelineId) params.set('pipelineId', String(selectedPipelineId))
+            if (filters.stage) params.set('stage', filters.stage)
+            if (search.trim()) params.set('search', search.trim())
+            appendFilterParams(params)
+
+            const res = await api.get(`/api/deals/all?${params}`, { signal: controller.signal })
+            const data = res.data ?? {}
+            const processed = (data.content ?? []).map(d => ({
+                ...d,
+                _assignedToMe: (d.assignees ?? []).some(u => String(u.id) === String(userId)),
+                _isOwner: String(d.owner?.id) === String(userId),
+            }))
+            if (processed.length > 0) {
+                dispatch(batchSetDealSyncStatuses(processed))
+            }
+            setListDeals(prev => (append ? [...prev, ...processed] : processed))
+            setListPage(page)
+            setListTotalPages(data.totalPages ?? 0)
+            setListTotalElements(data.totalElements ?? processed.length)
+        } catch (err) {
+            if (err.name === 'CanceledError' || err.message === 'canceled') return
+        } finally {
+            setListLoading(false)
+            setListLoadingMore(false)
+        }
+    }, [listSize, selectedPipelineId, filters, search, sortOption, appendFilterParams, userId, dispatch])
+
+    // Trigger loading of stage columns & list view on filter/search/pipeline/view change
     useEffect(() => {
         if (activeStages.length === 0) return
-        const timer = setTimeout(() => loadAllStages(search, 0), 350)
+        const timer = setTimeout(() => {
+            loadAllStages(search, 0)
+            if (viewMode === 'list') {
+                loadListDeals(0, false)
+            }
+        }, 300)
         return () => clearTimeout(timer)
-    }, [selectedPipelineId, search, activeStages.length])
+    }, [selectedPipelineId, search, activeStages.length, filters, sortOption, viewMode, listSize])
+
+    // Scroll-fetch-more observer in List view
+    useEffect(() => {
+        if (viewMode !== 'list' || !listSentinelRef.current) return
+        const el = listSentinelRef.current
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0]?.isIntersecting && !listLoading && !listLoadingMore && listPage < listTotalPages - 1) {
+                loadListDeals(listPage + 1, true)
+            }
+        }, { threshold: 0.1 })
+        observer.observe(el)
+        return () => observer.disconnect()
+    }, [viewMode, listLoading, listLoadingMore, listPage, listTotalPages, loadListDeals])
 
     // Highlight deal scrolling
     useEffect(() => {
@@ -618,6 +748,7 @@ export default function Deals() {
                                         onChange={e => {
                                             const pid = Number(e.target.value)
                                             setSelectedPipelineId(pid)
+                                            setFilters(prev => ({ ...prev, stage: '' }))
                                         }}
                                         className="px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150 outline-none cursor-pointer text-center"
                                         style={{
@@ -634,6 +765,49 @@ export default function Deals() {
                                 </div>
                             )}
                             <SearchInput value={search} onChange={setSearch} placeholder="Search deals..." />
+                            <button
+                                type="button"
+                                onClick={() => setShowFilters(prev => !prev)}
+                                className="crm-btn-ghost whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                                style={{
+                                    borderColor: (showFilters || activeFilterCount > 0) ? '#fff' : undefined,
+                                    background: (showFilters || activeFilterCount > 0) ? 'rgba(255,255,255,0.16)' : undefined,
+                                }}
+                            >
+                                <span className="material-symbols-outlined text-[17px]">tune</span>
+                                Filters
+                                {activeFilterCount > 0 && (
+                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black" style={{ background: T.primary, color: '#fff' }}>
+                                        {activeFilterCount}
+                                    </span>
+                                )}
+                            </button>
+                            <div className="inline-flex rounded-xl p-1 border shrink-0" style={{ background: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.18)' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('kanban')}
+                                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all"
+                                    style={{
+                                        background: viewMode === 'kanban' ? '#FFFFFF' : 'transparent',
+                                        color: viewMode === 'kanban' ? '#0F172A' : '#E2E8F0',
+                                    }}
+                                >
+                                    <span className="material-symbols-outlined text-[15px]">view_kanban</span>
+                                    Kanban
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setViewMode('list')}
+                                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all"
+                                    style={{
+                                        background: viewMode === 'list' ? '#FFFFFF' : 'transparent',
+                                        color: viewMode === 'list' ? '#0F172A' : '#E2E8F0',
+                                    }}
+                                >
+                                    <span className="material-symbols-outlined text-[15px]">table_rows</span>
+                                    List
+                                </button>
+                            </div>
                             {can.DEALS_CREATE && (
                                 <button onClick={openCreateForm}
                                     className="crm-btn-primary whitespace-nowrap shrink-0 w-full sm:w-auto">
@@ -647,25 +821,205 @@ export default function Deals() {
 
                 <SavedViewsBar
                     entityType="DEAL"
-                    currentFilters={{ search, pipelineId: selectedPipelineId }}
-                    currentSort={[]}
+                    currentFilters={{ search, pipelineId: selectedPipelineId, filters, sortOption, viewMode }}
+                    currentSort={[sortOption]}
                     onApplyView={(view) => {
                         setSearch(view.filtersJson?.search || '')
                         if (view.filtersJson?.pipelineId) {
                             setSelectedPipelineId(Number(view.filtersJson.pipelineId))
                         }
+                        if (view.filtersJson?.filters) {
+                            setFilters({ ...EMPTY_FILTERS, ...view.filtersJson.filters })
+                        }
+                        if (view.filtersJson?.sortOption) setSortOption(view.filtersJson.sortOption)
+                        if (view.filtersJson?.viewMode) setViewMode(view.filtersJson.viewMode)
                     }}
-                    onResetView={() => setSearch('')}
+                    onResetView={() => {
+                        setSearch('')
+                        setFilters(EMPTY_FILTERS)
+                        setSortOption('createdAt,desc')
+                    }}
                 />
 
+                {/* ── Expandable Rich Deals Filter Panel ───── */}
+                {showFilters && (
+                    <div className="mb-4 p-4 rounded-2xl border space-y-3" style={{ background: T.surface, borderColor: T.border }}>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Stage</label>
+                                <select
+                                    value={filters.stage}
+                                    onChange={e => setFilters(f => ({ ...f, stage: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                >
+                                    <option value="">All Stages</option>
+                                    {activeStages.map(s => <option key={s.stageKey} value={s.stageKey}>{s.label}</option>)}
+                                </select>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Owner / Assignee</label>
+                                <select
+                                    value={filters.ownerId}
+                                    onChange={e => setFilters(f => ({ ...f, ownerId: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                >
+                                    <option value="">All Team Members</option>
+                                    {teamUsers.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                                </select>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Account</label>
+                                <select
+                                    value={filters.accountId}
+                                    onChange={e => setFilters(f => ({ ...f, accountId: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                >
+                                    <option value="">All Accounts</option>
+                                    {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                                </select>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Sort Order</label>
+                                <select
+                                    value={sortOption}
+                                    onChange={e => setSortOption(e.target.value)}
+                                    className="crm-input text-xs py-1.5"
+                                >
+                                    {DEAL_SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                </select>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Min Value</label>
+                                    <input
+                                        type="number"
+                                        placeholder="0"
+                                        value={filters.minAmount}
+                                        onChange={e => setFilters(f => ({ ...f, minAmount: e.target.value }))}
+                                        className="crm-input text-xs py-1.5"
+                                    />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Max Value</label>
+                                    <input
+                                        type="number"
+                                        placeholder="Any"
+                                        value={filters.maxAmount}
+                                        onChange={e => setFilters(f => ({ ...f, maxAmount: e.target.value }))}
+                                        className="crm-input text-xs py-1.5"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Created From</label>
+                                <input
+                                    type="date"
+                                    value={filters.createdFrom}
+                                    onChange={e => setFilters(f => ({ ...f, createdFrom: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Created To</label>
+                                <input
+                                    type="date"
+                                    value={filters.createdTo}
+                                    onChange={e => setFilters(f => ({ ...f, createdTo: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Close Date From</label>
+                                <input
+                                    type="date"
+                                    value={filters.closeFrom}
+                                    onChange={e => setFilters(f => ({ ...f, closeFrom: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Close Date To</label>
+                                <input
+                                    type="date"
+                                    value={filters.closeTo}
+                                    onChange={e => setFilters(f => ({ ...f, closeTo: e.target.value }))}
+                                    className="crm-input text-xs py-1.5"
+                                />
+                            </div>
+                            <div className="flex items-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => { setFilters(EMPTY_FILTERS); setSortOption('createdAt,desc') }}
+                                    className="crm-btn-secondary w-full text-xs py-2 justify-center"
+                                >
+                                    Reset All
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
+                            <span className="text-[10px] font-black uppercase tracking-wider mr-1" style={{ color: T.textMuted }}>Quick Filters:</span>
+                            <button
+                                type="button"
+                                onClick={() => setFilters(f => ({ ...f, overdueOnly: !f.overdueOnly }))}
+                                className="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer"
+                                style={{
+                                    background: filters.overdueOnly ? T.errorDim : T.surfaceRaised,
+                                    color: filters.overdueOnly ? T.error : T.textSecondary,
+                                    borderColor: filters.overdueOnly ? T.error : T.border,
+                                }}
+                            >
+                                Overdue Only
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFilters(f => ({ ...f, unassignedOnly: !f.unassignedOnly }))}
+                                className="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer"
+                                style={{
+                                    background: filters.unassignedOnly ? T.warningDim : T.surfaceRaised,
+                                    color: filters.unassignedOnly ? T.warning : T.textSecondary,
+                                    borderColor: filters.unassignedOnly ? T.warning : T.border,
+                                }}
+                            >
+                                Unassigned Only
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFilters(f => ({ ...f, ownerId: f.ownerId === String(userId) ? '' : String(userId || '') }))}
+                                className="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer"
+                                style={{
+                                    background: filters.ownerId === String(userId) ? T.primaryDim : T.surfaceRaised,
+                                    color: filters.ownerId === String(userId) ? T.primary : T.textSecondary,
+                                    borderColor: filters.ownerId === String(userId) ? T.primary : T.border,
+                                }}
+                            >
+                                My Deals
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFilters(f => ({ ...f, minAmount: f.minAmount === '100000' ? '' : '100000' }))}
+                                className="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer"
+                                style={{
+                                    background: filters.minAmount === '100000' ? T.successDim : T.surfaceRaised,
+                                    color: filters.minAmount === '100000' ? T.success : T.textSecondary,
+                                    borderColor: filters.minAmount === '100000' ? T.success : T.border,
+                                }}
+                            >
+                                High Value (₹1L+)
+                            </button>
+                        </div>
+                    </div>
+                )}
+
                 {/* ── Pipeline summary strip ───────────────── */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5 shrink-0">
                     {pipelineTotals.map(({ stage, label, count, value, style }) => (
                         <div key={stage}
-                            className="rounded-2xl p-4 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01]"
+                            onClick={() => setFilters(f => ({ ...f, stage: f.stage === stage ? '' : stage }))}
+                            className="rounded-2xl p-4 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01] cursor-pointer"
                             style={{
                                 background: T.surface,
-                                borderColor: T.border,
+                                borderColor: filters.stage === stage ? style.accent : T.border,
                                 boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                             }}>
                             <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
@@ -684,158 +1038,276 @@ export default function Deals() {
                     ))}
                 </div>
 
-                {/* ── Kanban board — scrollable columns ───── */}
-                <div className="flex-1 flex gap-4 pb-4 overflow-x-auto min-h-0 kanban-scroll">
-                    {activeStages.map(stageObj => {
-                        const stage = stageObj.stageKey
-                        const stageDeals = dealsByStage[stage] || []
-                        const style = getStageStyle(stage)
-                        const stats = stageTotalsByStage[stage] || { count: 0, amount: 0 }
-                        const totalValue = stats.amount
-                        const isOver = overStage === stage
-                        const colBg = getStageColBg(stage)
-                        const colBorder = isOver ? style.accent : getStageColBorder(stage)
-
-                        return (
-                            <div key={stage}
-                                className="flex flex-col shrink-0 flex-1 transition-all duration-200"
-                                style={{
-                                    minWidth: 310,
-                                    borderRadius: 20, overflow: 'hidden', height: '100%',
-                                    background: colBg,
-                                    border: isOver ? `2px dashed ${style.accent}` : `1.5px solid ${colBorder}`,
-                                    boxShadow: isOver
-                                        ? `0 0 0 3px ${style.accent}25, 0 8px 24px rgba(0,0,0,0.12)`
-                                        : '0 2px 10px rgba(0,0,0,0.04)',
-                                }}
-                                onDragOver={e => { e.preventDefault(); setOverStage(stage) }}
-                                onDragLeave={() => setOverStage(null)}
-                                onDrop={() => handleDrop(stage)}>
-
-                                {/* Column header */}
-                                <div className="px-4 py-3.5 flex items-center justify-between border-b"
-                                    style={{
-                                        background: getStageHeaderBg(stage),
-                                        borderColor: `${style.accent}30`,
-                                    }}>
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="w-2.5 h-2.5 rounded-full shrink-0"
-                                            style={{ background: style.accent, boxShadow: `0 0 8px ${style.accent}` }} />
-                                        <span className="text-[12px] font-black uppercase tracking-[0.10em] truncate"
-                                            style={{ color: style.accent }}>
-                                            {stageObj.label}
-                                        </span>
-                                        <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full shrink-0"
-                                            style={{
-                                                background: style.badgeBg,
-                                                color: style.badgeColor,
-                                                border: `1px solid ${style.accent}30`,
-                                            }}>
-                                            {stats.count}
-                                        </span>
-                                    </div>
-                                    {totalValue > 0 && (
-                                        <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg shrink-0 ml-1 tracking-tight"
-                                            style={{
-                                                background: style.badgeBg,
-                                                color: style.badgeColor,
-                                                border: `1px solid ${style.accent}25`,
-                                            }}>
-                                            ₹{Number(totalValue).toLocaleString('en-IN')}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {/* Cards area — scrolls vertically */}
-                                <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: 12, minHeight: 0 }}>
-                                    {stageDeals.map(deal => {
-                                        const isHighlighted = String(deal.id) === String(highlightId)
-                                        const canDrag = isAdminOrAbove || (can.DEALS_EDIT && (deal._isOwner || deal._assignedToMe))
-                                        const canDelete = can.DEALS_DELETE && (isAdminOrAbove || deal._isOwner)
-
-                                        return (
-                                            <div key={deal.id} ref={isHighlighted ? highlightRef : null}>
-                                                <DealCard
-                                                    deal={deal}
-                                                    stage={stage}
-                                                    isDragging={draggingId === deal.id}
-                                                    draggable={canDrag}
-                                                    onDragStart={() => { setDraggingId(deal.id); dragDeal.current = deal }}
-                                                    onDragEnd={() => { setDraggingId(null); setOverStage(null) }}
-                                                    highlighted={isHighlighted}
-                                                    assignedToMe={deal._assignedToMe}
-                                                    canAssign={can.DEALS_ASSIGN}
-                                                    onClick={() => handleOpenDeal(deal)}
-                                                    onAssigned={updated => updateDealInStage(deal.id, updated)}
-                                                    onEdit={(can.DEALS_EDIT && (isAdminOrAbove || deal._isOwner || deal._assignedToMe)) ? () => setEditModalDeal(deal) : undefined}
-                                                    onRemove={canDelete ? async () => {
-                                                        const isConfirmed = await confirm({
-                                                            title: 'Delete Deal?',
-                                                            message: `Are you sure you want to delete the deal "${deal.title}"? This action cannot be undone.`
-                                                        })
-                                                        if (!isConfirmed) return
-
-                                                        profileCache.delete(`${getCachePrefix()}:${deal.id}`)
-                                                        await api.delete(`/api/deals/${deal.id}`)
-                                                        loadStageDeals(stage, 0, false, search)
-                                                    } : undefined}
-                                                />
-                                            </div>
-                                        )
-                                    })}
-
-                                    {/* Load More Button */}
-                                    {pagesByStage[stage] < totalPagesByStage[stage] - 1
-                                        && (stageDeals.length < MAX_KANBAN_CARDS_PER_STAGE) && (
-                                        <button
-                                            type="button"
-                                            onClick={() => loadStageDeals(stage, (pagesByStage[stage] || 0) + 1, true, search)}
-                                            disabled={loadingByStage[stage]}
-                                            className="w-full py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-dashed hover:border-solid mt-2 outline-none"
-                                            style={{
-                                                background: T.surface,
-                                                borderColor: style.accent + '40',
-                                                color: style.accent
-                                            }}
-                                            onMouseEnter={e => e.currentTarget.style.background = style.badgeBg}
-                                            onMouseLeave={e => e.currentTarget.style.background = T.surface}
-                                        >
-                                            {loadingByStage[stage] ? (
-                                                <>
-                                                    <span className="animate-spin rounded-full h-3 w-3 border-2 border-current border-t-transparent" />
-                                                    Loading...
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <span className="material-symbols-outlined text-[15px]">expand_more</span>
-                                                    Load More
-                                                </>
-                                            )}
-                                        </button>
-                                    )}
-
-                                    {stageDeals.length === 0 && !loadingByStage[stage] && (
-                                        <div className="flex-1 flex flex-col items-center justify-center py-10 gap-2 rounded-xl mx-0.5"
-                                            style={{
-                                                border: `2px dashed ${isOver ? style.accent : style.accent + '30'}`,
-                                                background: isOver ? style.badgeBg : 'transparent',
-                                                transition: 'all 0.15s',
-                                            }}>
-                                            <span className="material-symbols-outlined text-[24px]"
-                                                style={{ color: isOver ? style.accent : style.accent + '50' }}>
-                                                inbox
-                                            </span>
-                                            <p className="text-[11px] font-semibold"
-                                                style={{ color: isOver ? style.accent : style.accent + '60' }}>
-                                                {isOver ? 'Drop here' : 'No deals'}
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
+                {viewMode === 'list' ? (
+                    <div className="flex-1 min-h-0 flex flex-col overflow-y-auto rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>
+                        <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b shrink-0" style={{ borderColor: T.borderSubtle }}>
+                            <span className="text-xs font-bold" style={{ color: T.textSecondary }}>
+                                Showing {listDeals.length} of {listTotalElements} deals
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <label className="text-[11px] font-bold" style={{ color: T.textMuted }}>Rows/page:</label>
+                                <select
+                                    value={listSize}
+                                    onChange={e => setListSize(Number(e.target.value))}
+                                    className="crm-input text-xs py-1 px-2 w-20"
+                                >
+                                    <option value={20}>20</option>
+                                    <option value={50}>50</option>
+                                    <option value={100}>100</option>
+                                </select>
                             </div>
-                        )
-                    })}
-                </div>
+                        </div>
+
+                        <TableShell loading={listLoading}>
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr style={{ borderBottom: `1px solid ${T.border}`, background: T.surfaceRaised }}>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Deal</th>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Stage</th>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Amount</th>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Account</th>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Expected Close</th>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Owner</th>
+                                        <th className="py-3 px-4 text-[10.5px] font-black uppercase tracking-wider text-right" style={{ color: T.textMuted }}>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {listDeals.length === 0 && !listLoading ? (
+                                        <EmptyTableRow colSpan={7} message="No deals match the current filters." />
+                                    ) : (
+                                        listDeals.map(deal => {
+                                            const st = getStageStyle(deal.stage)
+                                            return (
+                                                <tr
+                                                    key={deal.id}
+                                                    onClick={() => handleOpenDeal(deal)}
+                                                    className="cursor-pointer transition-colors hover:bg-black/5"
+                                                    style={{ borderBottom: `1px solid ${T.borderSubtle}` }}
+                                                >
+                                                    <td className="py-3 px-4 text-sm font-bold" style={{ color: T.textPrimary }}>{deal.title}</td>
+                                                    <td className="py-3 px-4">
+                                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style={{ background: st.badgeBg, color: st.badgeColor }}>
+                                                            {getStageLabel(deal.stage)}
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-3 px-4 text-xs font-extrabold" style={{ color: T.primary }}>
+                                                        {formatDealAmount(deal.amount, deal.currency)}
+                                                    </td>
+                                                    <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.account?.name || '—'}</td>
+                                                    <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.expectedCloseDate || '—'}</td>
+                                                    <td className="py-3 px-4 text-xs" style={{ color: T.textSecondary }}>{deal.owner?.name || '—'}</td>
+                                                    <td className="py-3 px-4 text-right" onClick={e => e.stopPropagation()}>
+                                                        {(can.DEALS_EDIT && (isAdminOrAbove || deal._isOwner || deal._assignedToMe)) && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setEditModalDeal(deal)}
+                                                                className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer"
+                                                                style={{ color: T.textMuted }}
+                                                                title="Edit Deal"
+                                                            >
+                                                                <span className="material-symbols-outlined text-[16px]">edit</span>
+                                                            </button>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            )
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
+                        </TableShell>
+
+                        {/* Infinite Scroll Sentinel + Manual Load More + Page Numbers */}
+                        <div ref={listSentinelRef} className="py-2 flex flex-col items-center gap-2">
+                            {listLoadingMore && (
+                                <span className="text-xs font-bold" style={{ color: T.textMuted }}>Loading more deals...</span>
+                            )}
+                            {!listLoadingMore && listPage < listTotalPages - 1 && (
+                                <button
+                                    type="button"
+                                    onClick={() => loadListDeals(listPage + 1, true)}
+                                    className="px-4 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                                    style={{ borderColor: T.border, color: T.primary, background: T.surfaceRaised }}
+                                >
+                                    Load More Deals ({listDeals.length}/{listTotalElements})
+                                </button>
+                            )}
+                        </div>
+                        <Pagination
+                            page={listPage}
+                            totalPages={listTotalPages}
+                            totalElements={listTotalElements}
+                            pageSize={listSize}
+                            onPage={(nextPage) => loadListDeals(nextPage, false)}
+                        />
+                    </div>
+                ) : (
+                    /* ── Kanban board — scrollable columns with auto scroll-fetch ───── */
+                    <div className="flex-1 flex gap-4 pb-4 overflow-x-auto min-h-0 kanban-scroll">
+                        {activeStages
+                            .filter(stageObj => !filters.stage || stageObj.stageKey === filters.stage)
+                            .map(stageObj => {
+                            const stage = stageObj.stageKey
+                            const stageDeals = dealsByStage[stage] || []
+                            const style = getStageStyle(stage)
+                            const stats = stageTotalsByStage[stage] || { count: 0, amount: 0 }
+                            const totalValue = stats.amount
+                            const isOver = overStage === stage
+                            const colBg = getStageColBg(stage)
+                            const colBorder = isOver ? style.accent : getStageColBorder(stage)
+
+                            return (
+                                <div key={stage}
+                                    className="flex flex-col shrink-0 flex-1 transition-all duration-200"
+                                    style={{
+                                        minWidth: 310,
+                                        borderRadius: 20, overflow: 'hidden', height: '100%',
+                                        background: colBg,
+                                        border: isOver ? `2px dashed ${style.accent}` : `1.5px solid ${colBorder}`,
+                                        boxShadow: isOver
+                                            ? `0 0 0 3px ${style.accent}25, 0 8px 24px rgba(0,0,0,0.12)`
+                                            : '0 2px 10px rgba(0,0,0,0.04)',
+                                    }}
+                                    onDragOver={e => { e.preventDefault(); setOverStage(stage) }}
+                                    onDragLeave={() => setOverStage(null)}
+                                    onDrop={() => handleDrop(stage)}>
+
+                                    {/* Column header */}
+                                    <div className="px-4 py-3.5 flex items-center justify-between border-b"
+                                        style={{
+                                            background: getStageHeaderBg(stage),
+                                            borderColor: `${style.accent}30`,
+                                        }}>
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="w-2.5 h-2.5 rounded-full shrink-0"
+                                                style={{ background: style.accent, boxShadow: `0 0 8px ${style.accent}` }} />
+                                            <span className="text-[12px] font-black uppercase tracking-[0.10em] truncate"
+                                                style={{ color: style.accent }}>
+                                                {stageObj.label}
+                                            </span>
+                                            <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full shrink-0"
+                                                style={{
+                                                    background: style.badgeBg,
+                                                    color: style.badgeColor,
+                                                    border: `1px solid ${style.accent}30`,
+                                                }}>
+                                                {stats.count}
+                                            </span>
+                                        </div>
+                                        {totalValue > 0 && (
+                                            <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg shrink-0 ml-1 tracking-tight"
+                                                style={{
+                                                    background: style.badgeBg,
+                                                    color: style.badgeColor,
+                                                    border: `1px solid ${style.accent}25`,
+                                                }}>
+                                                ₹{Number(totalValue).toLocaleString('en-IN')}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Cards area — scrolls vertically & auto-fetches next page on scroll */}
+                                    <div
+                                        onScroll={(e) => {
+                                            const el = e.currentTarget
+                                            const hasMore = (pagesByStage[stage] ?? 0) < (totalPagesByStage[stage] ?? 0) - 1
+                                            if (hasMore && !loadingByStage[stage] && stageDeals.length < MAX_KANBAN_CARDS_PER_STAGE) {
+                                                if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
+                                                    loadStageDeals(stage, (pagesByStage[stage] || 0) + 1, true, search)
+                                                }
+                                            }
+                                        }}
+                                        style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: 12, minHeight: 0 }}
+                                    >
+                                        {stageDeals.map(deal => {
+                                            const isHighlighted = String(deal.id) === String(highlightId)
+                                            const canDrag = isAdminOrAbove || (can.DEALS_EDIT && (deal._isOwner || deal._assignedToMe))
+                                            const canDelete = can.DEALS_DELETE && (isAdminOrAbove || deal._isOwner)
+
+                                            return (
+                                                <div key={deal.id} ref={isHighlighted ? highlightRef : null}>
+                                                    <DealCard
+                                                        deal={deal}
+                                                        stage={stage}
+                                                        isDragging={draggingId === deal.id}
+                                                        draggable={canDrag}
+                                                        onDragStart={() => { setDraggingId(deal.id); dragDeal.current = deal }}
+                                                        onDragEnd={() => { setDraggingId(null); setOverStage(null) }}
+                                                        highlighted={isHighlighted}
+                                                        assignedToMe={deal._assignedToMe}
+                                                        canAssign={can.DEALS_ASSIGN}
+                                                        onClick={() => handleOpenDeal(deal)}
+                                                        onAssigned={updated => updateDealInStage(deal.id, updated)}
+                                                        onEdit={(can.DEALS_EDIT && (isAdminOrAbove || deal._isOwner || deal._assignedToMe)) ? () => setEditModalDeal(deal) : undefined}
+                                                        onRemove={canDelete ? async () => {
+                                                            const isConfirmed = await confirm({
+                                                                title: 'Delete Deal?',
+                                                                message: `Are you sure you want to delete the deal "${deal.title}"? This action cannot be undone.`
+                                                            })
+                                                            if (!isConfirmed) return
+
+                                                            profileCache.delete(`${getCachePrefix()}:${deal.id}`)
+                                                            await api.delete(`/api/deals/${deal.id}`)
+                                                            loadStageDeals(stage, 0, false, search)
+                                                        } : undefined}
+                                                    />
+                                                </div>
+                                            )
+                                        })}
+
+                                        {/* Load More Button */}
+                                        {pagesByStage[stage] < totalPagesByStage[stage] - 1
+                                            && (stageDeals.length < MAX_KANBAN_CARDS_PER_STAGE) && (
+                                            <button
+                                                type="button"
+                                                onClick={() => loadStageDeals(stage, (pagesByStage[stage] || 0) + 1, true, search)}
+                                                disabled={loadingByStage[stage]}
+                                                className="w-full py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-dashed hover:border-solid mt-2 outline-none"
+                                                style={{
+                                                    background: T.surface,
+                                                    borderColor: style.accent + '40',
+                                                    color: style.accent
+                                                }}
+                                                onMouseEnter={e => e.currentTarget.style.background = style.badgeBg}
+                                                onMouseLeave={e => e.currentTarget.style.background = T.surface}
+                                            >
+                                                {loadingByStage[stage] ? (
+                                                    <>
+                                                        <span className="animate-spin rounded-full h-3 w-3 border-2 border-current border-t-transparent" />
+                                                        Loading...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span className="material-symbols-outlined text-[15px]">expand_more</span>
+                                                        Load More
+                                                    </>
+                                                )}
+                                            </button>
+                                        )}
+
+                                        {stageDeals.length === 0 && !loadingByStage[stage] && (
+                                            <div className="flex-1 flex flex-col items-center justify-center py-10 gap-2 rounded-xl mx-0.5"
+                                                style={{
+                                                    border: `2px dashed ${isOver ? style.accent : style.accent + '30'}`,
+                                                    background: isOver ? style.badgeBg : 'transparent',
+                                                    transition: 'all 0.15s',
+                                                }}>
+                                                <span className="material-symbols-outlined text-[24px]"
+                                                    style={{ color: isOver ? style.accent : style.accent + '50' }}>
+                                                    inbox
+                                                </span>
+                                                <p className="text-[11px] font-semibold"
+                                                    style={{ color: isOver ? style.accent : style.accent + '60' }}>
+                                                    {isOver ? 'Drop here' : 'No deals'}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        })}
+                    </div>
+                )}
             </main>
 
             {/* Create Deal slide form */}

@@ -22,7 +22,7 @@ export default function ApiErrorToast() {
     if (!notice?.message) return null
 
     return (
-        <div className="fixed top-5 right-5 z-100 w-96 max-w-[calc(100vw-32px)] px-4 py-3 flex items-start gap-3 rounded-xl"
+        <div className="fixed top-5 right-5 z-[135] w-96 max-w-[calc(100vw-32px)] px-4 py-3 flex items-start gap-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${T.errorDim}`, boxShadow: SHADOW.lg }}>
             <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5" style={{ color: T.error }}>
                 error

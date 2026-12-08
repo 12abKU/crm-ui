@@ -7,12 +7,14 @@ import InviteUserModal from './InviteUserModal'
 import api from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
 import usePermission from '../../hooks/usePermission'
+import { triggerUpgradePrompt } from '../../utils/licensing'
 
 export default function AgentManagementSettings() {
     const role = useSelector(state => state.auth.role)
     const currentUserId = Number(useSelector(state => state.auth.userId))
 
     const [users, setUsers] = useState([])
+    const [accessPolicy, setAccessPolicy] = useState(null)
     const [loading, setLoading] = useState(true)
     const [showInvite, setShowInvite] = useState(false)
     const [deleteConfirmId, setDeleteConfirmId] = useState(null)
@@ -26,8 +28,12 @@ export default function AgentManagementSettings() {
     const loadUsers = async () => {
         setLoading(true)
         try {
-            const res = await api.get('/api/management/users')
-            setUsers(res.data)
+            const [usersRes, policyRes] = await Promise.all([
+                api.get('/api/management/users'),
+                api.get('/api/management/access-policy', { suppressErrorToast: true }).catch(() => ({ data: null })),
+            ])
+            setUsers(usersRes.data)
+            if (policyRes?.data) setAccessPolicy(policyRes.data)
         } catch (err) {
             console.error('Failed to load users', err)
         } finally {
@@ -45,8 +51,9 @@ export default function AgentManagementSettings() {
 
     const createUser = async (form) => {
         const userRole = isCompanySuperAdmin ? (form.role || 'AGENT') : 'AGENT'
-        await api.post('/api/management/users', { ...form, role: userRole })
+        const res = await api.post('/api/management/users', { ...form, role: userRole })
         loadUsers()
+        return res.data
     }
 
     const handlePromote = async (userId) => {
@@ -96,13 +103,37 @@ export default function AgentManagementSettings() {
             <SettingsSection title="Team Management" description="Create and manage team members on your team" noPad>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4"
                     style={{ borderBottom: `1px solid ${T.border}` }}>
-                    <p className="text-sm font-semibold" style={{ color: T.textPrimary }}>
-                        {displayedUsers.length} team member{displayedUsers.length !== 1 ? 's' : ''}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <p className="text-sm font-semibold" style={{ color: T.textPrimary }}>
+                            {displayedUsers.length} team member{displayedUsers.length !== 1 ? 's' : ''}
+                        </p>
+                        {accessPolicy?.maxUsers > 0 && (
+                            <span
+                                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+                                style={{
+                                    background: accessPolicy.seatLimitReached ? T.errorDim : T.primaryFaint,
+                                    color: accessPolicy.seatLimitReached ? T.error : T.primary,
+                                    borderColor: accessPolicy.seatLimitReached ? `${T.error}35` : `${T.primary}30`,
+                                }}
+                            >
+                                <span className="material-symbols-outlined text-[13px]">badge</span>
+                                Seats: {accessPolicy.usedUsers ?? displayedUsers.length} / {accessPolicy.maxUsers} ({accessPolicy.planName || 'Plan'})
+                            </span>
+                        )}
+                    </div>
                     {canCreateUsers && (
-                        <button onClick={() => setShowInvite(true)}
+                        <button onClick={() => {
+                            if (accessPolicy?.seatLimitReached) {
+                                triggerUpgradePrompt({
+                                    reason: 'quota',
+                                    message: `Your ${accessPolicy.planName || 'current'} plan has reached its ${accessPolicy.maxUsers}-seat user limit (${accessPolicy.usedUsers}/${accessPolicy.maxUsers} used). Upgrade your subscription to add more team members.`,
+                                })
+                                return
+                            }
+                            setShowInvite(true)
+                        }}
                             className="crm-btn-primary w-full sm:w-auto justify-center flex items-center gap-2 text-sm">
-                            <span className="material-symbols-outlined text-[16px]">person_add</span>
+                            <span className="material-symbols-outlined text-[16px]">{accessPolicy?.seatLimitReached ? 'lock' : 'person_add'}</span>
                             Add Team Member
                         </button>
                     )}
@@ -128,6 +159,7 @@ export default function AgentManagementSettings() {
                     onSubmit={createUser}
                     allowAdminRole={isCompanySuperAdmin}
                     users={users}
+                    accessPolicy={accessPolicy}
                 />
             )}
 

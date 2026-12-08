@@ -1,15 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import api from '../../api'
 import { extractApiErrorMessage } from '../../api'
-import { Input } from '../FormField'
+import { Input, Select } from '../FormField'
 
 export default function ConvertLeadModal({ lead, onClose, onConverted }) {
     const [title, setTitle] = useState(lead.title || `${lead.senderName || lead.companyName || 'Unknown'} Deal`)
     const [amount, setAmount] = useState('')
     const [expectedCloseDate, setExpectedCloseDate] = useState('')
+    const [pipelines, setPipelines] = useState([])
+    const [pipelineId, setPipelineId] = useState('')
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState(null)
+
+    useEffect(() => {
+        api.get('/api/pipelines?entityType=DEAL', { suppressErrorToast: true })
+            .then(r => {
+                const list = (r.data ?? []).filter(p => p.name !== 'Partnership Pipeline')
+                setPipelines(list)
+                if (list.length > 0) setPipelineId(String(list[0].id))
+            })
+            .catch(() => {})
+    }, [])
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -23,18 +35,23 @@ export default function ConvertLeadModal({ lead, onClose, onConverted }) {
             const req = {
                 dealTitle: title,
                 dealAmount: amount ? parseFloat(amount) : null,
-                expectedCloseDate: expectedCloseDate || null
+                expectedCloseDate: expectedCloseDate || null,
+                pipelineId: pipelineId ? Number(pipelineId) : null,
             }
             const res = await api.post(`/api/leads/${lead.id}/convert`, req)
             onConverted(res.data)
         } catch (err) {
+            if (err?.response?.status === 402 || (err?.userMessage || '').toLowerCase().includes('maximum deals limit')) {
+                onClose?.()
+                return
+            }
             setError(extractApiErrorMessage(err))
             setSaving(false)
         }
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
                 style={{ background: T.bg, border: `1px solid ${T.border}` }}>
                 
@@ -59,6 +76,14 @@ export default function ConvertLeadModal({ lead, onClose, onConverted }) {
                     </p>
 
                     <Input label="Deal Title *" value={title} onChange={e => setTitle(e.target.value)} required />
+
+                    {pipelines.length > 1 && (
+                        <Select label="Target Deal Pipeline" value={pipelineId} onChange={e => setPipelineId(e.target.value)}>
+                            {pipelines.map(p => (
+                                <option key={p.id} value={String(p.id)}>{p.name}</option>
+                            ))}
+                        </Select>
+                    )}
                     
                     <div className="grid grid-cols-2 gap-4">
                         <Input label="Amount" type="number" value={amount} onChange={e => setAmount(e.target.value)} />

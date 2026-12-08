@@ -6,7 +6,7 @@ export const ROUTE_FEATURE_MAP = {
   '/activities': { key: 'activities', label: 'Activities & Tasks' },
   '/calendar': { key: 'calendar', label: 'Calendar & Google Sync' },
   '/calls': { key: 'voiceCalling', label: 'Voice Calling (Twilio)' },
-  '/conversations': { key: 'whatsapp', label: 'WhatsApp & Conversations' },
+  '/conversations': { key: 'whatsapp', anyOf: ['whatsapp', 'gmail', 'outlook'], label: 'Conversations (WhatsApp / Email)' },
   '/chat': { key: 'internalChat', label: 'Internal Team Chat' },
   '/org': { key: 'orgHierarchy', label: 'Org Chart & Hierarchy' },
   '/documents': { key: 'documents', label: 'Document Vault' },
@@ -21,6 +21,13 @@ export const SETTINGS_TAB_FEATURE_MAP = {
   sequences: { key: 'workflows', label: 'Automated Sequences' },
   custom_fields: { key: 'customFields', label: 'Custom CRM Fields' },
   integrations: { key: 'webhooks', label: 'Webhooks & Integrations' },
+  erp: { key: 'erpSync', label: 'Accounting & ERP Bridge' },
+  tally: { key: 'erpSync', label: 'Accounting & ERP Bridge' },
+}
+
+export function isAnyFeatureEnabled(entitlements, featureKeys = []) {
+  if (!Array.isArray(featureKeys) || featureKeys.length === 0) return true
+  return featureKeys.some((k) => isFeatureEnabled(entitlements, k))
 }
 
 export function resolveFeatureMeta(entitlements, featureKey, fallbackLabel) {

@@ -12,6 +12,7 @@ import CustomFieldsDisplay from '../CustomFieldsDisplay'
 import TallyFulfillmentStepper from '../deals/TallyFulfillmentStepper'
 import BusyFulfillmentStepper from '../deals/BusyFulfillmentStepper'
 import DealQuoteSummaryCard from '../deals/DealQuoteSummaryCard'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 // ── Shared InfoCard ───────────────────────────────────────────
 const InfoCard = ({ label, children }) => (
@@ -37,7 +38,10 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
     const navigate = useNavigate()
 
     const role = useSelector(state => state.auth.role)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const isAdminOrAbove = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN'
+    const erpUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'erpSync')
+    const docsUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'documents')
 
     const canChangeStage = canEdit || (isAgent && isAssignedToMe)
     const assignees = deal.assignees ?? []
@@ -122,20 +126,43 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                 )}
             </div>
 
-            {/* ── 3-Stage Order-to-Cash Stepper (Rendered strictly according to active ERP: BUSY_ERP, TALLY_PRIME, or NONE) ── */}
-            {effectiveErp === 'BUSY_ERP' && (
-                <BusyFulfillmentStepper
-                    deal={deal}
-                    onStatusUpdated={onDealUpdated}
-                    onOpenQuoteTab={onOpenQuoteTab}
-                />
-            )}
-            {effectiveErp === 'TALLY_PRIME' && (
-                <TallyFulfillmentStepper
-                    deal={deal}
-                    onStatusUpdated={onDealUpdated}
-                    onOpenQuoteTab={onOpenQuoteTab}
-                />
+            {/* ── 3-Stage Order-to-Cash Stepper (Rendered strictly according to plan & active ERP) ── */}
+            {effectiveErp !== 'NONE' && !erpUnlocked ? (
+                <button
+                    type="button"
+                    onClick={() => {
+                        const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+                        triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                    }}
+                    className="w-full p-4 rounded-xl border text-left flex items-center justify-between gap-3 cursor-pointer hover:opacity-90"
+                    style={{ background: T.surfaceRaised, borderColor: T.border }}
+                >
+                    <div className="flex items-center gap-3 min-w-0">
+                        <span className="material-symbols-outlined text-[20px]" style={{ color: T.warning }}>lock</span>
+                        <div className="min-w-0">
+                            <p className="text-xs font-extrabold" style={{ color: T.textPrimary }}>Accounting & ERP Fulfillment Sync Locked</p>
+                            <p className="text-[11px] truncate" style={{ color: T.textMuted }}>Upgrade your subscription to sync Sales Orders, Challans & Invoices with TallyPrime or BUSY ERP.</p>
+                        </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0" style={{ background: T.warningDim, color: T.warning }}>PRO</span>
+                </button>
+            ) : (
+                <>
+                    {effectiveErp === 'BUSY_ERP' && (
+                        <BusyFulfillmentStepper
+                            deal={deal}
+                            onStatusUpdated={onDealUpdated}
+                            onOpenQuoteTab={onOpenQuoteTab}
+                        />
+                    )}
+                    {effectiveErp === 'TALLY_PRIME' && (
+                        <TallyFulfillmentStepper
+                            deal={deal}
+                            onStatusUpdated={onDealUpdated}
+                            onOpenQuoteTab={onOpenQuoteTab}
+                        />
+                    )}
+                </>
             )}
 
             {/* ── Deal Quote Summary Card ── */}
@@ -312,9 +339,30 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
 
             {/* ── Documents Section ────────────────────── */}
             {!isAgent && (
-                <div className="p-4 rounded-xl" style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}>
-                    <DocumentList entityType="deal" entityId={Number(deal.id)} />
-                </div>
+                docsUnlocked ? (
+                    <div className="p-4 rounded-xl" style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}>
+                        <DocumentList entityType="deal" entityId={Number(deal.id)} />
+                    </div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            const meta = resolveFeatureMeta(entitlements, 'documents', 'Document Vault')
+                            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                        }}
+                        className="w-full p-4 rounded-xl border text-left flex items-center justify-between gap-3 cursor-pointer hover:opacity-90"
+                        style={{ background: T.borderSubtle, borderColor: T.border }}
+                    >
+                        <div className="flex items-center gap-3">
+                            <span className="material-symbols-outlined text-[20px]" style={{ color: T.warning }}>folder_off</span>
+                            <div>
+                                <p className="text-xs font-extrabold" style={{ color: T.textPrimary }}>Document Vault Locked</p>
+                                <p className="text-[11px]" style={{ color: T.textMuted }}>Upgrade your plan to upload & manage deal documents.</p>
+                            </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0" style={{ background: T.warningDim, color: T.warning }}>PRO</span>
+                    </button>
+                )
             )}
 
             <LostDealReasonModal

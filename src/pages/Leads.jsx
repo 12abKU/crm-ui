@@ -26,6 +26,7 @@ import BulkActionBar from '../components/ui/BulkActionBar'
 import SavedViewsBar from '../components/ui/SavedViewsBar'
 import usePaginatedSearch from '../hooks/usePaginatedSearch'
 import { downloadAuthenticatedCsv } from '../utils/csvExport'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 
 // ── Constants ──────────────────────────────────────────────────
 const MAX_KANBAN_CARDS_PER_STAGE = 120
@@ -79,8 +80,11 @@ export default function Leads() {
     const location = useLocation()
     const role = useSelector(state => state.auth.role)
     const userId = useSelector(state => state.auth.user?.id)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const isAdminOrAbove = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN'
     const isAgent = role === 'AGENT'
+    const dealsUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'deals')
+    const reportsUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'pdfReports')
     const can = usePermissions(['LEADS_CREATE', 'LEADS_EDIT', 'LEADS_DELETE', 'LEADS_ASSIGN'])
     const canCreateLead = isAdminOrAbove || can.LEADS_CREATE
 
@@ -360,6 +364,11 @@ export default function Leads() {
         }
 
         if (stage === 'CONVERTED') {
+            if (!dealsUnlocked) {
+                const meta = resolveFeatureMeta(entitlements, 'deals', 'Deals & Pipelines')
+                triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                return
+            }
             setLeadToConvert(lead)
             return
         }
@@ -401,6 +410,11 @@ export default function Leads() {
     }
 
     const handleExportCsv = async () => {
+        if (!reportsUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'pdfReports', 'PDF & Excel Reports')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
         setExportingCsv(true)
         try {
             await downloadAuthenticatedCsv('/api/leads/export', {
@@ -512,10 +526,15 @@ export default function Leads() {
                                 onClick={handleExportCsv}
                                 disabled={exportingCsv}
                                 className="crm-btn-ghost whitespace-nowrap shrink-0"
-                                title="Export leads to CSV"
+                                title={reportsUnlocked ? 'Export leads to CSV' : 'Upgrade plan to export leads CSV'}
                             >
-                                <span className="material-symbols-outlined text-[18px]">download</span>
+                                <span className="material-symbols-outlined text-[18px]">{reportsUnlocked ? 'download' : 'lock'}</span>
                                 {exportingCsv ? 'Exporting...' : 'Export CSV'}
+                                {!reportsUnlocked && (
+                                    <span className="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>
+                                        PRO
+                                    </span>
+                                )}
                             </button>
                             {canCreateLead && (
                                 <button onClick={openCreateForm}

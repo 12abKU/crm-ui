@@ -3,7 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { T, NAV_GROUPS, getThemeName } from '../constants/theme'
 import { usePermissions } from '../hooks/usePermission'
-import { ROUTE_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
+import { ROUTE_FEATURE_MAP, isAnyFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 import api from '../api'
 
 export default function Sidebar() {
@@ -150,7 +150,7 @@ export default function Sidebar() {
     // Shared navigation item renderer for clean consistency (never hides gated features; prompts upgrade on click)
     const renderNavItem = (to, icon, label, badgeCount = 0, badgeColor = 'rose', end = false) => {
         const mapped = ROUTE_FEATURE_MAP[to]
-        const locked = !isSuperAdmin && mapped && !isFeatureEnabled(entitlements, mapped.key)
+        const locked = !isSuperAdmin && mapped && !isAnyFeatureEnabled(entitlements, mapped.anyOf || [mapped.key])
         const handleClick = (e) => {
             if (locked) {
                 e.preventDefault()

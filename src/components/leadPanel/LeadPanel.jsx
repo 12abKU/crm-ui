@@ -7,11 +7,12 @@ import InternalNotes from '../notes/InternalNotes'
 import { usePermissions } from '../../hooks/usePermission'
 import EntityAuditHistory from '../audit/EntityAuditHistory'
 import LeadPanelOverview from './LeadPanelOverview'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 const TABS = [
     { id: 'overview', icon: 'dashboard', label: 'Overview' },
     { id: 'notes', icon: 'rate_review', label: 'Internal Notes' },
-    { id: 'audit', icon: 'history', label: 'Audit', adminOnly: true },
+    { id: 'audit', icon: 'history', label: 'Audit', adminOnly: true, featureKey: 'auditLogs', featureLabel: 'Audit Log Trail' },
 ]
 
 const STAGE_STYLES = {
@@ -32,6 +33,7 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
 
     const role = useSelector(state => state.auth.role)
     const userId = useSelector(state => state.auth.userId)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const isAgent = role === 'AGENT'
     const isAssignedToMe = profile?.owner?.id === Number(userId) || (profile?.assignees || []).some(a => a.id === Number(userId))
     
@@ -107,21 +109,35 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
 
                     {visibleTabs.map(tab => {
                         const isActive = activeTab === tab.id
+                        const locked = Boolean(tab.featureKey && role !== 'SUPER_ADMIN' && !isFeatureEnabled(entitlements, tab.featureKey))
                         return (
-                            <button key={tab.id} onClick={() => setActiveTab(tab.id)} title={tab.label}
+                            <button key={tab.id} onClick={() => {
+                                if (locked) {
+                                    const meta = resolveFeatureMeta(entitlements, tab.featureKey, tab.featureLabel)
+                                    triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                                    return
+                                }
+                                setActiveTab(tab.id)
+                            }} title={locked ? `${tab.label} (Upgrade Plan)` : tab.label}
                                 className="relative w-10 h-10 rounded-xl flex items-center justify-center transition-all group"
                                 style={{
                                     background: isActive ? T.sidebarHover : 'transparent',
                                     color: isActive ? T.sidebarActiveText : T.sidebarText,
                                     borderLeft: isActive ? `2px solid ${T.sidebarActiveText}` : '2px solid transparent',
+                                    opacity: locked ? 0.65 : 1,
                                 }}
                                 onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background = T.sidebarBorder; e.currentTarget.style.color = T.sidebarActiveText } }}
                                 onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText } }}>
                                 <span className={`material-symbols-outlined text-[19px] ${isActive ? 'filled' : ''}`}>{tab.icon}</span>
+                                {locked && (
+                                    <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center" style={{ background: T.warning, color: '#fff' }}>
+                                        <span className="material-symbols-outlined text-[9px]">lock</span>
+                                    </span>
+                                )}
                                 <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded-lg text-[11px] font-bold
                                     pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50"
                                     style={{ background: '#0A1628', color: '#DBEAFE', boxShadow: '0 4px 16px rgba(0,0,0,0.25)', border: `1px solid ${T.sidebarBorder}` }}>
-                                    {tab.label}
+                                    {tab.label}{locked ? ' (Pro)' : ''}
                                 </div>
                             </button>
                         )

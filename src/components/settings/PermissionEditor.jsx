@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import { useSelector } from 'react-redux'
 import api from '../../api'
+import { triggerUpgradePrompt } from '../../utils/licensing'
 
 export const PERMISSION_GROUPS = [
     {
@@ -98,6 +99,7 @@ export const PERMISSION_GROUPS = [
 export default function PermissionEditor({ user, onClose, onSaved }) {
     const callerRole = useSelector(state => state.auth.role)
     const [active, setActive] = useState(new Set())
+    const [blockedMap, setBlockedMap] = useState({})
     const [isCustom, setIsCustom] = useState(false)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
@@ -118,12 +120,20 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
             .then(r => {
                 setActive(new Set(r.data.permissions))
                 setIsCustom(r.data.isCustom)
+                setBlockedMap(r.data.blockedPermissions || {})
             })
             .finally(() => setLoading(false))
     }, [user.id])
 
     const toggle = (key) => {
         if (!isEditable) return
+        const block = blockedMap[key]
+        if (block) {
+            if (block.code === 'PLAN_LOCKED' && block.featureKey) {
+                triggerUpgradePrompt({ featureKey: block.featureKey, featureLabel: block.featureLabel })
+            }
+            return
+        }
         setActive(prev => {
             const next = new Set(prev)
             if (next.has(key)) next.delete(key)
@@ -134,11 +144,20 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
 
     const toggleGroup = (perms) => {
         if (!isEditable) return
-        const allOn = perms.every(p => active.has(p.key))
+        const allowed = perms.filter(p => !blockedMap[p.key])
+        if (allowed.length === 0) {
+            const firstLocked = perms.find(p => blockedMap[p.key]?.code === 'PLAN_LOCKED')
+            if (firstLocked) {
+                const b = blockedMap[firstLocked.key]
+                triggerUpgradePrompt({ featureKey: b.featureKey, featureLabel: b.featureLabel })
+            }
+            return
+        }
+        const allOn = allowed.every(p => active.has(p.key))
         setActive(prev => {
             const next = new Set(prev)
-            if (allOn) perms.forEach(p => next.delete(p.key))
-            else perms.forEach(p => next.add(p.key))
+            if (allOn) allowed.forEach(p => next.delete(p.key))
+            else allowed.forEach(p => next.add(p.key))
             return next
         })
     }
@@ -147,7 +166,7 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
         setSaving(true)
         try {
             await api.put(`/api/permissions/user/${user.id}`, {
-                permissions: [...active]
+                permissions: [...active].filter(k => !blockedMap[k])
             })
             onSaved?.()
             onClose()
@@ -275,28 +294,38 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
                                         {/* Permission rows */}
                                         <div className="flex flex-col gap-1.5 pl-2">
                                             {group.perms.map(perm => {
-                                                const on = isTargetCompanySuperAdmin || active.has(perm.key)
+                                                const block = blockedMap[perm.key]
+                                                const on = !block && (isTargetCompanySuperAdmin || active.has(perm.key))
                                                 return (
                                                     <button
                                                         key={perm.key}
                                                         type="button"
                                                         disabled={!isEditable}
+                                                        title={block ? block.reason : perm.label}
                                                         onClick={isEditable ? () => toggle(perm.key) : undefined}
-                                                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-left w-full transition-all ${!isEditable ? 'cursor-default' : ''}`}
+                                                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-left w-full transition-all ${!isEditable ? 'cursor-default' : 'cursor-pointer'}`}
                                                         style={{
-                                                            background: on ? T.successDim : T.surfaceRaised,
+                                                            background: block ? T.surfaceRaised : (on ? T.successDim : T.surfaceRaised),
                                                             border: `1px solid ${on ? T.success + '44' : 'transparent'}`,
-                                                            opacity: !isEditable && !on ? 0.6 : 1
+                                                            opacity: block ? 0.65 : (!isEditable && !on ? 0.6 : 1)
                                                         }}>
                                                         <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
-                                                            style={{ background: on ? T.success : T.border }}>
-                                                            {on && <span className="material-symbols-outlined text-[13px] text-white">check</span>}
+                                                            style={{ background: block ? T.warningDim : (on ? T.success : T.border) }}>
+                                                            {block ? (
+                                                                <span className="material-symbols-outlined text-[12px]" style={{ color: T.warning }}>lock</span>
+                                                            ) : (on && <span className="material-symbols-outlined text-[13px] text-white">check</span>)}
                                                         </div>
                                                         <span className="text-sm" style={{ color: on ? T.textPrimary : T.textSecondary }}>
                                                             {perm.label}
                                                         </span>
-                                                        <span className="ml-auto text-[10px] font-mono hidden sm:block"
-                                                            style={{ color: T.textMuted }}>{perm.key}</span>
+                                                        {block ? (
+                                                            <span className="ml-auto px-1.5 py-0.5 rounded text-[9px] font-black uppercase shrink-0" style={{ background: T.warningDim, color: T.warning }}>
+                                                                {block.code === 'PLAN_LOCKED' ? 'PRO · Upgrade' : 'Locked'}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="ml-auto text-[10px] font-mono hidden sm:block"
+                                                                style={{ color: T.textMuted }}>{perm.key}</span>
+                                                        )}
                                                     </button>
                                                 )
                                             })}

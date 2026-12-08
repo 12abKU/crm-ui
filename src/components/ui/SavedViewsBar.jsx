@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import api from '../../api'
 import { T } from '../../constants/theme'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 export default function SavedViewsBar({
     entityType,
@@ -17,18 +18,24 @@ export default function SavedViewsBar({
     const [shared, setShared] = useState(false)
     const [saving, setSaving] = useState(false)
     const role = useSelector(state => state.auth.role)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const userId = useSelector(state => state.auth.user?.id || state.auth.userId)
     const isAdmin = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN' || role === 'SUPER_ADMIN'
+    const savedViewsLocked = role !== 'SUPER_ADMIN' && !isFeatureEnabled(entitlements, 'savedViews')
 
     useEffect(() => {
+        if (savedViewsLocked) {
+            setViews([])
+            return
+        }
         let mounted = true
-        api.get(`/api/saved-views?entityType=${entityType}`)
+        api.get(`/api/saved-views?entityType=${entityType}`, { suppressErrorToast: true })
             .then(res => {
                 if (mounted) setViews(res.data ?? [])
             })
             .catch(() => {})
         return () => { mounted = false }
-    }, [entityType])
+    }, [entityType, savedViewsLocked])
 
     const handleSave = async (e) => {
         e.preventDefault()
@@ -123,12 +130,24 @@ export default function SavedViewsBar({
             {!savingOpen ? (
                 <button
                     type="button"
-                    onClick={() => setSavingOpen(true)}
+                    onClick={() => {
+                        if (savedViewsLocked) {
+                            const meta = resolveFeatureMeta(entitlements, 'savedViews', 'Saved Views & Filters')
+                            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                            return
+                        }
+                        setSavingOpen(true)
+                    }}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-dashed cursor-pointer hover:opacity-80"
-                    style={{ borderColor: T.primary, color: T.primaryText, background: 'transparent' }}
+                    style={{ borderColor: savedViewsLocked ? T.border : T.primary, color: savedViewsLocked ? T.textMuted : T.primaryText, background: 'transparent' }}
                 >
-                    <span className="material-symbols-outlined text-[14px]">add</span>
+                    <span className="material-symbols-outlined text-[14px]">{savedViewsLocked ? 'lock' : 'add'}</span>
                     Save View
+                    {savedViewsLocked && (
+                        <span className="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>
+                            PRO
+                        </span>
+                    )}
                 </button>
             ) : (
                 <form onSubmit={handleSave} className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>

@@ -7,6 +7,8 @@ import { useSelector } from 'react-redux'
 import AssignLeadModal from './AssignLeadModal'
 import ConvertLeadModal from './ConvertLeadModal'
 import CustomFieldsDisplay from '../CustomFieldsDisplay'
+import { usePipelineStages } from '../../hooks/usePipelineStages'
+import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 const InfoCard = ({ label, children }) => (
     <div className="flex flex-col gap-1.5 p-3.5 rounded-xl" style={{ background: T.borderSubtle }}>
@@ -23,7 +25,10 @@ export default function LeadPanelOverview({ profile, onUpdate, canEdit }) {
     const [showConvertModal, setShowConvertModal] = useState(false)
 
     const role = useSelector(state => state.auth.role)
+    const entitlements = useSelector(state => state.auth.entitlements)
     const isAdminOrAbove = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN'
+    const dealsUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'deals')
+    const { stages: pipelineLeadStages } = usePipelineStages('LEAD')
     
     const assignees = profile.assignees ?? []
 
@@ -41,7 +46,7 @@ export default function LeadPanelOverview({ profile, onUpdate, canEdit }) {
         }
     }
 
-    const LEAD_STAGES = [
+    const LEAD_STAGES = pipelineLeadStages && pipelineLeadStages.length > 0 ? pipelineLeadStages : [
         { stageKey: 'NEW', label: 'New' },
         { stageKey: 'CONTACTED', label: 'Contacted' },
         { stageKey: 'QUALIFIED', label: 'Qualified' },
@@ -66,10 +71,17 @@ export default function LeadPanelOverview({ profile, onUpdate, canEdit }) {
                             Change Status
                         </p>
                         {profile.status !== 'CONVERTED' && (
-                            <button onClick={() => setShowConvertModal(true)}
-                                className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-md"
-                                style={{ background: T.primaryDim, color: T.primary }}>
-                                <span className="material-symbols-outlined text-[14px]">swap_horiz</span>
+                            <button onClick={() => {
+                                if (!dealsUnlocked) {
+                                    const meta = resolveFeatureMeta(entitlements, 'deals', 'Deals & Pipelines')
+                                    triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+                                    return
+                                }
+                                setShowConvertModal(true)
+                            }}
+                                className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-md cursor-pointer"
+                                style={{ background: dealsUnlocked ? T.primaryDim : T.warningDim, color: dealsUnlocked ? T.primary : T.warning }}>
+                                <span className="material-symbols-outlined text-[14px]">{dealsUnlocked ? 'swap_horiz' : 'lock'}</span>
                                 Convert to Deal
                             </button>
                         )}

@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { T } from '../../constants/theme'
 import CustomSelect from '../ui/CustomSelect'
 import api, { extractApiErrorMessage } from '../../api'
+import { triggerUpgradePrompt } from '../../utils/licensing'
 import {
     ARCHETYPE_OPTIONS,
     getArchetypeConfig,
@@ -28,6 +29,7 @@ export default function InviteUserModal({
     onSubmit,
     allowAdminRole = false,
     users: propUsers = [],
+    accessPolicy: propPolicy = null,
 }) {
     const currentUserRole = useSelector(state => state.auth.role)
     const isCompanySuperAdmin = currentUserRole === 'COMPANY_SUPER_ADMIN' || currentUserRole === 'SUPER_ADMIN'
@@ -49,11 +51,17 @@ export default function InviteUserModal({
     const [error, setError] = useState('')
     const [designations, setDesignations] = useState(DEFAULT_DESIGNATIONS)
     const [managers, setManagers] = useState(propUsers || [])
+    const [policy, setPolicy] = useState(propPolicy)
     const [showPermissionsAccordion, setShowPermissionsAccordion] = useState(false)
-    const [customPermissions, setCustomPermissions] = useState(
-        new Set(ARCHETYPE_DEFAULT_PERMISSIONS.STANDARD_REP || [])
-    )
+    const [customPermissions, setCustomPermissions] = useState(() => {
+        const defaults = ARCHETYPE_DEFAULT_PERMISSIONS.STANDARD_REP || []
+        const blocked = propPolicy?.blockedPermissions || {}
+        return new Set(defaults.filter(p => !blocked[p]))
+    })
     const [isCustomOverrides, setIsCustomOverrides] = useState(false)
+
+    const blockedMap = policy?.blockedPermissions || {}
+    const filterAllowedPerms = (permList) => new Set((permList || []).filter(p => !blockedMap[p]))
 
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
@@ -66,7 +74,7 @@ export default function InviteUserModal({
                 nextArchetype = 'STANDARD_REP'
             }
             if (!isCustomOverrides) {
-                setCustomPermissions(new Set(ARCHETYPE_DEFAULT_PERMISSIONS[nextArchetype] || []))
+                setCustomPermissions(filterAllowedPerms(ARCHETYPE_DEFAULT_PERMISSIONS[nextArchetype] || []))
             }
             return { ...f, role: newRole, archetype: nextArchetype }
         })
@@ -75,11 +83,18 @@ export default function InviteUserModal({
     const handleArchetypeChange = (newArchetype) => {
         setForm(f => ({ ...f, archetype: newArchetype }))
         if (!isCustomOverrides) {
-            setCustomPermissions(new Set(ARCHETYPE_DEFAULT_PERMISSIONS[newArchetype] || []))
+            setCustomPermissions(filterAllowedPerms(ARCHETYPE_DEFAULT_PERMISSIONS[newArchetype] || []))
         }
     }
 
     const togglePermission = (key) => {
+        const block = blockedMap[key]
+        if (block) {
+            if (block.code === 'PLAN_LOCKED' && block.featureKey) {
+                triggerUpgradePrompt({ featureKey: block.featureKey, featureLabel: block.featureLabel })
+            }
+            return
+        }
         setIsCustomOverrides(true)
         setCustomPermissions(prev => {
             const next = new Set(prev)
@@ -90,12 +105,21 @@ export default function InviteUserModal({
     }
 
     const toggleGroup = (perms) => {
+        const allowedPerms = perms.filter(p => !blockedMap[p.key])
+        if (allowedPerms.length === 0) {
+            const firstBlocked = perms.find(p => blockedMap[p.key]?.code === 'PLAN_LOCKED')
+            if (firstBlocked) {
+                const b = blockedMap[firstBlocked.key]
+                triggerUpgradePrompt({ featureKey: b.featureKey, featureLabel: b.featureLabel })
+            }
+            return
+        }
         setIsCustomOverrides(true)
         setCustomPermissions(prev => {
             const next = new Set(prev)
-            const allOn = perms.every(p => next.has(p.key))
-            if (allOn) perms.forEach(p => next.delete(p.key))
-            else perms.forEach(p => next.add(p.key))
+            const allOn = allowedPerms.every(p => next.has(p.key))
+            if (allOn) allowedPerms.forEach(p => next.delete(p.key))
+            else allowedPerms.forEach(p => next.add(p.key))
             return next
         })
     }
@@ -139,16 +163,35 @@ export default function InviteUserModal({
             setManagers(propUsers.filter(u => u.active !== false))
         }
 
+        if (!propPolicy) {
+            api.get('/api/management/access-policy', { suppressErrorToast: true })
+                .then(res => {
+                    if (!mounted || !res?.data) return
+                    setPolicy(res.data)
+                    const bMap = res.data.blockedPermissions || {}
+                    setCustomPermissions(prev => new Set([...prev].filter(k => !bMap[k])))
+                })
+                .catch(() => {})
+        }
+
         return () => {
             mounted = false
         }
-    }, [propUsers])
+    }, [propUsers, propPolicy])
 
     const submit = async (e) => {
         e.preventDefault()
+        if (policy?.seatLimitReached) {
+            triggerUpgradePrompt({
+                reason: 'quota',
+                message: `Your ${policy.planName || 'current'} plan has reached its ${policy.maxUsers}-user limit. Upgrade your plan to add more seats.`,
+            })
+            return
+        }
         setError('')
         setLoading(true)
         try {
+            const selectedAllowed = [...customPermissions].filter(k => !blockedMap[k])
             const payload = {
                 name: form.name.trim(),
                 email: form.email.trim(),
@@ -157,17 +200,9 @@ export default function InviteUserModal({
                 archetype: form.archetype,
                 designation: form.designation?.trim() || null,
                 managerId: form.managerId ? Number(form.managerId) : null,
+                permissions: isCustomOverrides ? selectedAllowed : null,
             }
-            const res = await onSubmit(payload)
-            if (isCustomOverrides && res?.id) {
-                try {
-                    await api.put(`/api/permissions/user/${res.id}`, {
-                        permissions: [...customPermissions],
-                    })
-                } catch (permErr) {
-                    console.warn('Could not apply custom permission overrides:', permErr)
-                }
-            }
+            await onSubmit(payload)
             onClose()
         } catch (err) {
             setError(extractApiErrorMessage(err, 'Failed to create user'))
@@ -218,6 +253,37 @@ export default function InviteUserModal({
 
                     {/* Scrollable Form */}
                     <form onSubmit={submit} className="p-6 flex flex-col gap-4 overflow-y-auto">
+                        {policy && (
+                            <div
+                                className="px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs"
+                                style={{
+                                    background: policy.seatLimitReached ? T.errorDim : T.primaryFaint,
+                                    borderColor: policy.seatLimitReached ? `${T.error}40` : `${T.primary}30`,
+                                    color: policy.seatLimitReached ? T.error : T.textPrimary,
+                                }}
+                            >
+                                <div className="min-w-0">
+                                    <p className="font-extrabold truncate">
+                                        Access Policy: {policy.planName || 'Active Plan'}
+                                    </p>
+                                    <p className="text-[11px]" style={{ color: policy.seatLimitReached ? T.error : T.textSecondary }}>
+                                        {policy.seatLimitReached
+                                            ? `Seat quota full (${policy.usedUsers}/${policy.maxUsers} seats used).`
+                                            : `${policy.remainingUsers} of ${policy.maxUsers} user seats remaining · Plan-gated capabilities applied`}
+                                    </p>
+                                </div>
+                                {policy.seatLimitReached && (
+                                    <button
+                                        type="button"
+                                        onClick={() => triggerUpgradePrompt({ reason: 'quota' })}
+                                        className="px-2.5 py-1 rounded-lg text-[11px] font-black text-white shrink-0 cursor-pointer"
+                                        style={{ background: T.primary }}
+                                    >
+                                        Upgrade
+                                    </button>
+                                )}
+                            </div>
+                        )}
                         {error && (
                             <div
                                 className="px-4 py-3 rounded-xl text-sm font-medium"
@@ -415,20 +481,35 @@ export default function InviteUserModal({
                                                 </div>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                                                     {group.perms.map(p => {
-                                                        const checked = customPermissions.has(p.key)
+                                                        const block = blockedMap[p.key]
+                                                        const checked = !block && customPermissions.has(p.key)
                                                         return (
                                                             <label
                                                                 key={p.key}
-                                                                className="flex items-center gap-2 p-1.5 rounded-lg cursor-pointer text-xs transition-colors hover:bg-black/5"
-                                                                style={{ color: checked ? T.textPrimary : T.textMuted }}
+                                                                onClick={block ? (e) => { e.preventDefault(); togglePermission(p.key) } : undefined}
+                                                                title={block ? block.reason : p.label}
+                                                                className="flex items-center justify-between gap-2 p-1.5 rounded-lg cursor-pointer text-xs transition-colors hover:bg-black/5"
+                                                                style={{
+                                                                    color: block ? T.textMuted : (checked ? T.textPrimary : T.textMuted),
+                                                                    opacity: block ? 0.65 : 1,
+                                                                }}
                                                             >
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={checked}
-                                                                    onChange={() => togglePermission(p.key)}
-                                                                    className="rounded text-primary focus:ring-0"
-                                                                />
-                                                                <span className="truncate">{p.label}</span>
+                                                                <span className="flex items-center gap-2 min-w-0">
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={checked}
+                                                                        disabled={Boolean(block)}
+                                                                        onChange={() => togglePermission(p.key)}
+                                                                        className="rounded text-primary focus:ring-0"
+                                                                    />
+                                                                    <span className="truncate">{p.label}</span>
+                                                                </span>
+                                                                {block && (
+                                                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black uppercase shrink-0" style={{ background: T.warningDim, color: T.warning }}>
+                                                                        <span className="material-symbols-outlined text-[10px]">lock</span>
+                                                                        {block.code === 'PLAN_LOCKED' ? 'PRO' : 'LOCK'}
+                                                                    </span>
+                                                                )}
                                                             </label>
                                                         )
                                                     })}

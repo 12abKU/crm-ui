@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { setPermissions, updateCompanyStatus, setEntitlements } from './store/authSlice'
 import { getTenantEntitlements } from './api/billing'
-import { ROUTE_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta } from './utils/licensing'
+import { ROUTE_FEATURE_MAP, isAnyFeatureEnabled, isFeatureEnabled, resolveFeatureMeta } from './utils/licensing'
 import api from './api'
 const Login = lazy(() => import('./pages/Login'))
 const SsoCallback = lazy(() => import('./pages/SsoCallback'))
@@ -175,32 +175,37 @@ function PipelineStagesLoader() {
   const dispatch = useDispatch()
   useEffect(() => {
     if (!token) return
-    
-    api.get('/api/pipelines?entityType=DEAL')
-      .then(r => {
-        if (r.data && r.data.length > 0) {
-          dispatch(setDealStages(r.data[0].stages))
-        }
-      })
-      .catch(() => {})
+    const loadPipelines = () => {
+      api.get('/api/pipelines?entityType=DEAL')
+        .then(r => {
+          if (r.data && r.data.length > 0) {
+            dispatch(setDealStages(r.data[0].stages))
+          }
+        })
+        .catch(() => {})
 
-    api.get('/api/pipelines?entityType=LEAD')
-      .then(r => {
-        if (r.data && r.data.length > 0) {
-          dispatch(setLeadStages(r.data[0].stages))
-        }
-      })
-      .catch(() => {})
+      api.get('/api/pipelines?entityType=LEAD')
+        .then(r => {
+          if (r.data && r.data.length > 0) {
+            dispatch(setLeadStages(r.data[0].stages))
+          }
+        })
+        .catch(() => {})
+    }
+    loadPipelines()
+    window.addEventListener('crm-pipelines-updated', loadPipelines)
+    return () => window.removeEventListener('crm-pipelines-updated', loadPipelines)
   }, [token, dispatch])
   return null
 }
 
-const FeatureRouteGate = ({ featureKey, children }) => {
+const FeatureRouteGate = ({ featureKey, anyOf, children }) => {
   const entitlements = useSelector(state => state.auth.entitlements)
   const role = useSelector(state => state.auth.role)
   const navigate = useNavigate()
   const isAdmin = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN'
-  if (!featureKey || role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, featureKey)) {
+  const allowed = anyOf?.length ? isAnyFeatureEnabled(entitlements, anyOf) : isFeatureEnabled(entitlements, featureKey)
+  if (!featureKey || role === 'SUPER_ADMIN' || allowed) {
     return children
   }
   const meta = resolveFeatureMeta(entitlements, featureKey)
@@ -235,13 +240,14 @@ const CrmLayout = ({ children }) => {
   if (!token) return <Navigate to="/login" />
   if (role === 'SUPER_ADMIN') return <Navigate to="/platform" />
   const matchedKey = Object.keys(ROUTE_FEATURE_MAP).find(p => pathname === p || pathname.startsWith(p + '/'))
-  const featureKey = matchedKey ? ROUTE_FEATURE_MAP[matchedKey].key : null
+  const matchedCfg = matchedKey ? ROUTE_FEATURE_MAP[matchedKey] : null
+  const featureKey = matchedCfg ? matchedCfg.key : null
   return (
     <div className="flex h-dvh overflow-hidden" style={{ background: T.bg }}>
       <Sidebar />
       <div className="pl-0 md:pl-64 flex-1 flex flex-col min-w-0 min-h-0 overflow-x-hidden overflow-y-auto">
         <LicenseBanner />
-        <FeatureRouteGate featureKey={featureKey}>
+        <FeatureRouteGate featureKey={featureKey} anyOf={matchedCfg?.anyOf}>
           {children}
         </FeatureRouteGate>
         <TrialUpgradePopup />

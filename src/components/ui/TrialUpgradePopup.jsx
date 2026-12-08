@@ -42,7 +42,7 @@ export default function TrialUpgradePopup() {
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
             <div 
                 className="w-full max-w-md rounded-3xl p-6 flex flex-col gap-6 relative overflow-hidden transition-all duration-300"
                 style={{
