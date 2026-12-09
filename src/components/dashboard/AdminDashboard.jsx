@@ -14,6 +14,7 @@ import RevenueTab from './tabs/RevenueTab'
 import BottlenecksTab from './tabs/BottlenecksTab'
 import api from '../../api'
 import DownloadReport from '../Downloadreport'
+import DataBackupButton from '../export/DataBackupButton'
 import { listCache, listCacheSet, isFresh, LIST_TTL, getCachePrefix } from '../../utils/cacheUtils'
 import CustomSelect from '../ui/CustomSelect'
 import usePermission from '../../hooks/usePermission'
@@ -141,7 +142,12 @@ export default function AdminDashboard() {
                         { label: 'Active Deals', value: loading ? '...' : fmt(summary?.activeDeals), icon: 'handshake', color: '#38BDF8' },
                         { label: 'Won Revenue', value: loading ? '...' : `₹${fmt(summary?.totalRevenue)}`, icon: 'payments', color: '#34D399' },
                     ]}
-                    actions={canExport && <DownloadReport stats={summary} />}
+                    actions={canExport && (
+                        <>
+                            <DataBackupButton />
+                            <DownloadReport stats={summary} />
+                        </>
+                    )}
                 />
 
                 {/* ── Sleek Floating Tab Navigation ─────────────── */}
