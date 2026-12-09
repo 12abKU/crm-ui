@@ -14,6 +14,7 @@ import CustomFieldsSettings from '../components/settings/CustomFieldsSettings'
 import CompanyIntegrationsSettings from '../components/settings/CompanyIntegrationsSettings'
 import ThemeAppearanceSettings from '../components/settings/ThemeAppearanceSettings'
 import BillingSettings from '../components/settings/BillingSettings'
+import DataExportCenter from '../components/export/DataExportCenter'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import { T } from '../constants/theme'
 import { SETTINGS_TAB_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
@@ -154,6 +155,9 @@ export default function Settings() {
             }
             return <CompanyIntegrationsSettings />
         }
+        if (activeTab === 'data_export') {
+            return <DataExportCenter />
+        }
         if (role === 'SUPER_ADMIN') return <SuperAdminSettings />
         if (role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') return <AdminSettings />
         return <AgentSettings />
@@ -195,6 +199,7 @@ export default function Settings() {
                             { id: 'agents', label: 'Team Management', icon: 'manage_accounts' },
                             { id: 'pipeline', label: 'Pipeline Stages', icon: 'linear_scale' },
                             { id: 'integrations', label: 'Webhooks & Integrations', icon: 'hub' },
+                            { id: 'data_export', label: 'Data Export', icon: 'cloud_download' },
                         ] : [])
                     ].map(tab => {
                         const active = activeTab === tab.id

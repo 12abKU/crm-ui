@@ -21,6 +21,7 @@ export const SETTINGS_TAB_FEATURE_MAP = {
   sequences: { key: 'workflows', label: 'Automated Sequences' },
   custom_fields: { key: 'customFields', label: 'Custom CRM Fields' },
   integrations: { key: 'webhooks', label: 'Webhooks & Integrations' },
+  data_export: { key: 'pdfReports', label: 'Full Data Export & Reports' },
   erp: { key: 'erpSync', label: 'Accounting & ERP Bridge' },
   tally: { key: 'erpSync', label: 'Accounting & ERP Bridge' },
 }
