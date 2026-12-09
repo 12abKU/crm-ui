@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { T } from '../constants/theme'
 import TopBar from '../components/TopBar'
 import api, { extractApiErrorMessage } from '../api'
-import { signOut, updateProfileSession } from '../store/authSlice'
+import { logoutAndSignOut, updateProfileSession } from '../store/authSlice'
 import AppIntegrationsSettings from '../components/settings/AppIntegrationsSettings'
 
 // ── Dot grid SVG ────────────────────────────────────────────────────────────
@@ -185,7 +185,7 @@ export default function PlatformProfile() {
 
                         {/* Right: sign out */}
                         <button
-                            onClick={() => { dispatch(signOut()); navigate('/login') }}
+                            onClick={() => { dispatch(logoutAndSignOut()); navigate('/login') }}
                             className="w-full md:w-auto justify-center flex items-center gap-2"
                             style={{
                                 flexShrink: 0,

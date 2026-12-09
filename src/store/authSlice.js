@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { clearAllCaches } from '../utils/cacheUtils'
+import { API_BASE_URL } from '../constants/config'
 
 const readSession = () => ({
     token: localStorage.getItem('token') || '',
@@ -98,4 +99,22 @@ const authSlice = createSlice({
 })
 
 export const { setCredentials, setPermissions, setEntitlements, updateProfileSession, updateCompanyStatus, signOut } = authSlice.actions
+
+export const logoutAndSignOut = () => (dispatch, getState) => {
+    const token = getState()?.auth?.token || localStorage.getItem('token')
+    if (token) {
+        const base = (API_BASE_URL || '').replace(/\/$/, '')
+        try {
+            fetch(`${base}/api/auth/logout`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}` },
+                keepalive: true,
+            }).catch(() => {})
+        } catch {
+            // Best-effort server-side session revocation
+        }
+    }
+    dispatch(signOut())
+}
+
 export default authSlice.reducer

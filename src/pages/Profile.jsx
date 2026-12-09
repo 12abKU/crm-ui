@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { T } from '../constants/theme'
 import TopBar from '../components/TopBar'
 import api, { extractApiErrorMessage } from '../api'
-import { signOut, updateProfileSession } from '../store/authSlice'
+import { logoutAndSignOut, updateProfileSession } from '../store/authSlice'
 import SignOutModal from '../components/SignOutModal'
 
 // ── Outside component — prevents focus loss on keystroke (unchanged) ──
@@ -244,7 +244,7 @@ export default function Profile() {
             {/* ── Sign-out confirmation modal ────────────────── */}
             <SignOutModal
                 open={showSignOut}
-                onConfirm={() => { setShowSignOut(false); dispatch(signOut()); navigate('/login') }}
+                onConfirm={() => { setShowSignOut(false); dispatch(logoutAndSignOut()); navigate('/login') }}
                 onCancel={() => setShowSignOut(false)}
                 userName={authName}
                 role={authRole}

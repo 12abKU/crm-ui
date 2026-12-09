@@ -4,7 +4,7 @@ import { T, getThemeName, getPaletteName, applyAppearanceConfig } from './consta
 import ApiErrorToast from './components/ui/ApiErrorToast'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { setPermissions, updateCompanyStatus, setEntitlements } from './store/authSlice'
+import { setPermissions, updateCompanyStatus, setEntitlements, signOut } from './store/authSlice'
 import { getTenantEntitlements } from './api/billing'
 import { ROUTE_FEATURE_MAP, isAnyFeatureEnabled, isFeatureEnabled, resolveFeatureMeta } from './utils/licensing'
 import api from './api'
@@ -49,7 +49,23 @@ import { DialogProvider } from './contexts/DialogContext'
 
 function WebSocketManager() {
   const token = useSelector(state => state.auth.token)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
   useWebSocket(token)
+
+  useEffect(() => {
+    const onSessionReplaced = (e) => {
+      const reason =
+        e?.detail?.message ||
+        'You were signed out because your account was logged in from another device.'
+      sessionStorage.setItem('logoutReason', reason)
+      dispatch(signOut())
+      navigate('/login', { replace: true })
+    }
+    window.addEventListener('crm-session-replaced', onSessionReplaced)
+    return () => window.removeEventListener('crm-session-replaced', onSessionReplaced)
+  }, [dispatch, navigate])
+
   return null
 }
 import { registerServiceWorkerAndSubscribe } from './utils/pushNotifications'

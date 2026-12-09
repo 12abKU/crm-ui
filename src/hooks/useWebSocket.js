@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Client } from '@stomp/stompjs'
 import { WS_BROKER_URL } from '../constants/config'
+import { getTokenSessionId, isImpersonatedToken } from '../utils/jwt'
 
 export function useWebSocket(token, onNotification) {
     const clientRef = useRef(null)
@@ -93,6 +94,22 @@ export function useWebSocket(token, onNotification) {
                     }
                 })
 
+                // Subscribe to single-device session replacement kicks for this user
+                client.subscribe('/user/queue/session-kicked', (message) => {
+                    if (!message.body) return
+                    try {
+                        const kick = JSON.parse(message.body)
+                        const activeToken = localStorage.getItem('token') || token
+                        if (isImpersonatedToken(activeToken)) return
+                        const currentSid = getTokenSessionId(activeToken)
+                        if (!kick.sessionId || (currentSid && kick.sessionId !== currentSid)) {
+                            window.dispatchEvent(new CustomEvent('crm-session-replaced', { detail: kick }))
+                        }
+                    } catch (e) {
+                        console.error('Failed to parse session-kicked WebSocket message', e)
+                    }
+                })
+
                 // Subscribe to real-time Tally connection status and deal sync (strict tenant destination)
                 const loggedCompanyId = localStorage.getItem('companyId')
                 if (loggedCompanyId) {
@@ -121,8 +138,19 @@ export function useWebSocket(token, onNotification) {
 
             },
             onStompError: (frame) => {
-                console.error('Broker reported error: ' + frame.headers['message'])
+                const brokerMsg = frame?.headers?.['message'] || ''
+                console.error('Broker reported error: ' + brokerMsg)
                 console.error('Additional details: ' + frame.body)
+                if (brokerMsg.includes('SESSION_REPLACED')) {
+                    const activeToken = localStorage.getItem('token') || token
+                    if (!isImpersonatedToken(activeToken)) {
+                        window.dispatchEvent(new CustomEvent('crm-session-replaced', {
+                            detail: {
+                                message: 'You were signed out because your account was logged in from another device.',
+                            },
+                        }))
+                    }
+                }
             },
             onWebSocketClose: () => {
                 console.log('WebSocket connection closed')

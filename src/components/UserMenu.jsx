@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { T } from '../constants/theme'
-import { signOut as signOutSession } from '../store/authSlice'
+import { logoutAndSignOut as signOutSession } from '../store/authSlice'
 import SignOutModal from './SignOutModal'
 
 // ── Role badge styles ──────────────────────────────────────────

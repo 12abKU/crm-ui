@@ -63,8 +63,13 @@ api.interceptors.response.use(
         const requestUrl = err.config?.url || ''
         const isAuthEndpoint = requestUrl.includes('/api/auth/')
 
-        // 401 — sign out silently
+        // 401 — sign out (preserve reason if session was replaced on another device)
         if (status === 401 && !isAuthEndpoint) {
+            if (message && err.response?.data?.code === 'SESSION_REPLACED') {
+                sessionStorage.setItem('logoutReason', message)
+            } else if (message && err.response?.data?.code === 'ACCOUNT_INACTIVE') {
+                sessionStorage.setItem('logoutReason', message)
+            }
             store.dispatch(signOut())
             window.location.href = '/login'
             return Promise.reject(err) // ← return early, no toast
