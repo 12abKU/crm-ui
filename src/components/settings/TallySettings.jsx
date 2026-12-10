@@ -32,13 +32,20 @@ export default function TallySettings() {
         autoCreateSalesOrder: true,
         autoCreateDeliveryNote: false,
         autoCreateSalesInvoice: false,
+        sqsQueueUrl: '',
+        requireQuoteApproval: false,
+        defaultMaxDiscountPercent: '',
     })
 
     const [godowns, setGodowns] = useState([])
     const [dlqMessages, setDlqMessages] = useState([])
+    const [queueData, setQueueData] = useState({ jobs: [], counts: { queued: 0, synced: 0, failed: 0 }, queueMode: 'FIFO_GROUP_ISOLATED', messageGroupId: '' })
+    const [queueFilter, setQueueFilter] = useState('ALL')
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [retryingId, setRetryingId] = useState(null)
+    const [cancellingId, setCancellingId] = useState(null)
+    const [retryingAll, setRetryingAll] = useState(false)
     const [errors, setErrors] = useState([])
     const [feedback, setFeedback] = useState(null)
     const [showApiKey, setShowApiKey] = useState(false)
@@ -73,11 +80,12 @@ export default function TallySettings() {
             setLoading(true)
             setErrors([])
             try {
-                const [cfgRes, gdRes, dlqRes, ledgersRes] = await Promise.allSettled([
+                const [cfgRes, gdRes, dlqRes, ledgersRes, qRes] = await Promise.allSettled([
                     tallyAPI.getConfig(),
                     tallyAPI.getGodowns(),
                     tallyAPI.getDlqMessages(),
                     tallyAPI.getLedgers(),
+                    tallyAPI.getCompanyQueue({ size: 25 }),
                 ])
 
                 if (!isMounted) return
@@ -89,6 +97,9 @@ export default function TallySettings() {
                         ...data,
                         syncEnabled: data.syncEnabled ?? true,
                         autoCreateSalesOrder: data.autoCreateSalesOrder ?? true,
+                        requireQuoteApproval: Boolean(data.requireQuoteApproval),
+                        defaultMaxDiscountPercent: data.defaultMaxDiscountPercent ?? '',
+                        sqsQueueUrl: data.sqsQueueUrl ?? '',
                         syncMode: data.syncMode || 'LOCAL_AGENT',
                         serverUrl: data.serverUrl || 'http://localhost:9000',
                         salesLedgerName: data.salesLedgerName || 'Sales Accounts',
@@ -108,6 +119,16 @@ export default function TallySettings() {
                 if (dlqRes.status === 'fulfilled') {
                     const dlqList = dlqRes.value?.data || dlqRes.value || []
                     setDlqMessages(Array.isArray(dlqList) ? dlqList : [])
+                }
+
+                if (qRes.status === 'fulfilled') {
+                    const qd = qRes.value?.data || qRes.value || {}
+                    setQueueData({
+                        jobs: Array.isArray(qd.jobs) ? qd.jobs : [],
+                        counts: qd.counts || { queued: 0, synced: 0, failed: 0 },
+                        queueMode: qd.queueMode || 'FIFO_GROUP_ISOLATED',
+                        messageGroupId: qd.messageGroupId || '',
+                    })
                 }
 
                 if (ledgersRes.status === 'fulfilled' && ledgersRes.value?.data) {
@@ -159,6 +180,11 @@ export default function TallySettings() {
                 autoCreateSalesOrder: Boolean(config.autoCreateSalesOrder),
                 autoCreateDeliveryNote: Boolean(config.autoCreateDeliveryNote),
                 autoCreateSalesInvoice: Boolean(config.autoCreateSalesInvoice),
+                sqsQueueUrl: config.sqsQueueUrl ? config.sqsQueueUrl.trim() : '',
+                requireQuoteApproval: Boolean(config.requireQuoteApproval),
+                defaultMaxDiscountPercent: config.defaultMaxDiscountPercent !== '' && config.defaultMaxDiscountPercent != null
+                    ? Number(config.defaultMaxDiscountPercent)
+                    : null,
             }
 
             const res = await tallyAPI.updateConfig(payload)
@@ -192,14 +218,28 @@ export default function TallySettings() {
         setTimeout(() => setCopiedKey(false), 2000)
     }
 
+    const refreshCompanyQueue = async (filter = queueFilter) => {
+        try {
+            const qRes = await tallyAPI.getCompanyQueue({ status: filter === 'ALL' ? undefined : filter, size: 25 })
+            const qd = qRes?.data || qRes || {}
+            setQueueData({
+                jobs: Array.isArray(qd.jobs) ? qd.jobs : [],
+                counts: qd.counts || { queued: 0, synced: 0, failed: 0 },
+                queueMode: qd.queueMode || 'FIFO_GROUP_ISOLATED',
+                messageGroupId: qd.messageGroupId || '',
+            })
+        } catch (_) {}
+    }
+
     const handleRetryDlq = async (dlqId) => {
         setRetryingId(dlqId)
         try {
             await tallyAPI.retryDlqMessage(dlqId)
             setDlqMessages(prev => prev.filter(m => m.id !== dlqId))
+            await refreshCompanyQueue()
             setFeedback({
                 type: 'success',
-                message: `Message #${dlqId} successfully re-enqueued to Cloud Sync Queue!`,
+                message: `Message #${dlqId} successfully re-enqueued to Company Sync Queue!`,
             })
         } catch (err) {
             console.error('Failed to retry DLQ message:', err)
@@ -209,6 +249,34 @@ export default function TallySettings() {
             })
         } finally {
             setRetryingId(null)
+        }
+    }
+
+    const handleCancelQueueJob = async (jobId) => {
+        setCancellingId(jobId)
+        try {
+            await tallyAPI.cancelQueueJob(jobId, 'Cancelled by admin in Company Queue Monitor')
+            await refreshCompanyQueue()
+            setFeedback({ type: 'success', message: `Queued job #${jobId} cancelled.` })
+        } catch (err) {
+            setFeedback({ type: 'error', message: err?.response?.data?.message || `Failed to cancel job #${jobId}` })
+        } finally {
+            setCancellingId(null)
+        }
+    }
+
+    const handleRetryAllFailed = async () => {
+        setRetryingAll(true)
+        try {
+            const res = await tallyAPI.retryAllFailedJobs()
+            const cnt = res?.data?.retriedCount ?? 0
+            setDlqMessages([])
+            await refreshCompanyQueue()
+            setFeedback({ type: 'success', message: `Re-enqueued ${cnt} failed company job(s).` })
+        } catch (err) {
+            setFeedback({ type: 'error', message: err?.response?.data?.message || 'Failed to retry failed queue jobs' })
+        } finally {
+            setRetryingAll(false)
         }
     }
 
@@ -825,89 +893,194 @@ export default function TallySettings() {
                             </span>
                         </div>
                     </label>
+
+                    <label className="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
+                        <input
+                            type="checkbox"
+                            checked={config.requireQuoteApproval ?? false}
+                            onChange={e => handleInputChange('requireQuoteApproval', e.target.checked)}
+                            className="mt-0.5 h-4 w-4 rounded"
+                            style={{ accentColor: T.primary }}
+                        />
+                        <div>
+                            <span className="text-xs font-bold block" style={{ color: T.textPrimary }}>Require Customer Quote Approval Before SO</span>
+                            <span className="text-[11px]" style={{ color: T.textMuted }}>
+                                Holds Sales Order creation until Quote is manually approved (call/email/WhatsApp).
+                            </span>
+                        </div>
+                    </label>
+
+                    <div className="p-3.5 rounded-xl border flex flex-col gap-2" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold" style={{ color: T.textPrimary }}>Max Item Discount Cap (%)</span>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.5"
+                                placeholder="100 (No Cap)"
+                                value={config.defaultMaxDiscountPercent ?? ''}
+                                onChange={e => handleInputChange('defaultMaxDiscountPercent', e.target.value)}
+                                className="w-28 px-2.5 py-1 rounded-lg border text-xs font-semibold text-right outline-none"
+                                style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                            />
+                        </div>
+                        <span className="text-[11px]" style={{ color: T.textMuted }}>
+                            Company/industry ceiling combining Tally item trade discount + extra CRM discount.
+                        </span>
+                    </div>
+                </div>
+
+                <div className="pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
+                    <label className="block text-xs font-bold mb-1" style={{ color: T.textSecondary }}>
+                        Dedicated AWS SQS FIFO Queue URL (Optional Enterprise Tenant Isolation)
+                    </label>
+                    <input
+                        type="text"
+                        placeholder="Leave blank to use default isolated MessageGroupId FIFO queue"
+                        value={config.sqsQueueUrl || ''}
+                        onChange={e => handleInputChange('sqsQueueUrl', e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                    />
                 </div>
             </div>
 
-            {/* 4. SQS Queue Health & DLQ Message Monitor */}
+            {/* 4. Per-Company SQS Queue & Failed Jobs Monitor */}
             <div
                 data-testid="tally-queue-health-card"
                 className="p-6 rounded-2xl border shadow-sm flex flex-col gap-4"
                 style={{ background: T.surface, borderColor: T.border }}
             >
-                <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
+                <div className="flex flex-wrap items-center justify-between pb-3 border-b gap-2" style={{ borderColor: T.borderSubtle }}>
                     <div className="flex items-center gap-2">
                         <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>dns</span>
-                        <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>4. Cloud Sync Queue & Failed Jobs Monitor</h4>
+                        <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>4. Per-Company SQS Queue &amp; Jobs Monitor</h4>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style={{ background: T.successDim, color: T.success }}>
                             <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: T.success }}></span>
-                            Queue Operational
+                            {queueData.queueMode === 'DEDICATED_SQS' ? 'Dedicated Tenant Queue' : `Group #${queueData.messageGroupId || config.companyId || '-'} Isolated`}
                         </span>
-                        <span className="text-xs font-mono" style={{ color: T.textMuted }}>tally-sync-queue.fifo</span>
+                        <button
+                            type="button"
+                            onClick={() => refreshCompanyQueue(queueFilter)}
+                            className="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                        >
+                            Refresh
+                        </button>
+                        {(queueData.counts?.failed > 0 || dlqMessages.length > 0) && (
+                            <button
+                                type="button"
+                                onClick={handleRetryAllFailed}
+                                disabled={retryingAll}
+                                className="px-2.5 py-1 rounded-lg text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                                style={{ background: T.primary }}
+                            >
+                                {retryingAll ? 'Retrying...' : 'Retry All Failed'}
+                            </button>
+                        )}
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="p-3.5 rounded-xl border" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
-                        <p className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Deduplication Mode</p>
-                        <p className="text-xs font-black mt-1" style={{ color: T.textPrimary }}>Native SQS FIFO ID</p>
+                        <p className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Queued / Uploading</p>
+                        <p className="text-base font-black mt-1" style={{ color: '#f59e0b' }}>{queueData.counts?.queued ?? 0}</p>
                     </div>
                     <div className="p-3.5 rounded-xl border" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
-                        <p className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Message Ordering</p>
-                        <p className="text-xs font-black mt-1" style={{ color: T.textPrimary }}>Tenant Group ID</p>
+                        <p className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Synced Vouchers</p>
+                        <p className="text-base font-black mt-1" style={{ color: '#10b981' }}>{queueData.counts?.synced ?? 0}</p>
                     </div>
                     <div className="p-3.5 rounded-xl border" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
-                        <p className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Failed Messages (DLQ)</p>
-                        <p className="text-xs font-black mt-1" style={{ color: dlqMessages.length > 0 ? T.error : T.success }}>
-                            {dlqMessages.length} Messages
+                        <p className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Failed / DLQ</p>
+                        <p className="text-base font-black mt-1" style={{ color: (queueData.counts?.failed ?? dlqMessages.length) > 0 ? T.error : T.success }}>
+                            {queueData.counts?.failed ?? dlqMessages.length}
                         </p>
                     </div>
                 </div>
 
-                {/* DLQ Messages Table */}
-                <div className="mt-2">
-                    <h5 className="text-xs font-bold mb-2" style={{ color: T.textSecondary }}>Dead-Letter Queue (DLQ) Diagnostic Table</h5>
-                    {dlqMessages.length === 0 ? (
+                {/* Company Queue Filter Tabs */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {['ALL', 'QUEUED', 'FAILED', 'SYNCED'].map(tab => (
+                        <button
+                            key={tab}
+                            type="button"
+                            onClick={() => { setQueueFilter(tab); refreshCompanyQueue(tab) }}
+                            className="px-3 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer"
+                            style={queueFilter === tab
+                                ? { background: T.primary, borderColor: T.primary, color: '#fff' }
+                                : { background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textSecondary }}
+                        >
+                            {tab}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Company Queue Jobs Table */}
+                <div className="mt-1">
+                    {queueData.jobs.length === 0 ? (
                         <div className="p-6 text-center rounded-xl border text-xs" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textMuted }}>
-                            Zero failed messages in DLQ. All vouchers processed cleanly.
+                            No queue jobs matching filter "{queueFilter}" for your company.
                         </div>
                     ) : (
                         <div className="overflow-x-auto rounded-xl border" style={{ borderColor: T.border }}>
                             <table className="w-full text-left text-xs border-collapse">
                                 <thead>
                                     <tr style={{ background: T.surfaceHigh, color: T.textMuted }}>
-                                        <th className="p-2.5">ID</th>
-                                        <th className="p-2.5">Stage</th>
-                                        <th className="p-2.5">Error Diagnostic</th>
-                                        <th className="p-2.5">Failed At</th>
+                                        <th className="p-2.5">Job ID</th>
+                                        <th className="p-2.5">Deal / Stage</th>
+                                        <th className="p-2.5">Status</th>
+                                        <th className="p-2.5">Group / Voucher</th>
                                         <th className="p-2.5 text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {dlqMessages.map(msg => (
-                                        <tr key={msg.id} style={{ borderTop: '1px solid ' + T.borderSubtle, color: T.textPrimary }}>
-                                            <td className="p-2.5 font-mono" style={{ color: T.textMuted }}>#{msg.id}</td>
-                                            <td className="p-2.5 font-bold" style={{ color: T.textPrimary }}>{msg.stage || 'VOUCHER'}</td>
-                                            <td className="p-2.5 max-w-xs truncate" style={{ color: T.error }} title={msg.errorMessage || msg.error}>
-                                                {msg.errorMessage || msg.error || 'Sync execution failed'}
+                                    {queueData.jobs.map(job => (
+                                        <tr key={job.id} style={{ borderTop: '1px solid ' + T.borderSubtle, color: T.textPrimary }}>
+                                            <td className="p-2.5 font-mono" style={{ color: T.textMuted }}>#{job.id}</td>
+                                            <td className="p-2.5">
+                                                <span className="font-semibold block truncate max-w-[180px]">{job.dealTitle || `Deal #${job.dealId || '-'}`}</span>
+                                                <span className="text-[10px]" style={{ color: T.textMuted }}>{job.voucherType || job.stage}</span>
                                             </td>
-                                            <td className="p-2.5" style={{ color: T.textMuted }}>
-                                                {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString() : 'Recent'}
+                                            <td className="p-2.5">
+                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                                    job.status === 'SYNCED' ? 'bg-emerald-500/10 text-emerald-500'
+                                                    : (job.status === 'QUEUED' || job.status === 'PENDING') ? 'bg-amber-500/10 text-amber-500'
+                                                    : 'bg-rose-500/10 text-rose-500'
+                                                }`}>{job.status}</span>
+                                                {job.errorMessage && (
+                                                    <span className="block text-[10px] truncate max-w-[200px] mt-0.5" style={{ color: T.error }} title={job.errorMessage}>{job.errorMessage}</span>
+                                                )}
+                                            </td>
+                                            <td className="p-2.5 font-mono text-[10px]" style={{ color: T.textMuted }}>
+                                                {job.voucherNumber || `grp-${job.messageGroupId}`}
                                             </td>
                                             <td className="p-2.5 text-center">
-                                                <button
-                                                    type="button"
-                                                    data-testid="tally-dlq-retry-btn"
-                                                    onClick={() => handleRetryDlq(msg.id)}
-                                                    disabled={retryingId === msg.id}
-                                                    className="px-2.5 py-1 rounded text-white font-bold text-[10px] transition cursor-pointer disabled:opacity-50"
-                                                    style={{ background: T.primary }}
-                                                    onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
-                                                    onMouseLeave={e => e.currentTarget.style.background = T.primary}
-                                                >
-                                                    {retryingId === msg.id ? 'Retrying...' : 'Retry'}
-                                                </button>
+                                                {(job.status === 'QUEUED' || job.status === 'PENDING') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleCancelQueueJob(job.id)}
+                                                        disabled={cancellingId === job.id}
+                                                        className="px-2.5 py-1 rounded border text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                                                        style={{ background: T.errorDim, borderColor: T.error + '40', color: T.error }}
+                                                    >
+                                                        {cancellingId === job.id ? 'Cancelling...' : 'Cancel'}
+                                                    </button>
+                                                )}
+                                                {(job.status === 'FAILED' || job.isDlq) && (
+                                                    <button
+                                                        type="button"
+                                                        data-testid="tally-dlq-retry-btn"
+                                                        onClick={() => handleRetryDlq(job.id)}
+                                                        disabled={retryingId === job.id}
+                                                        className="px-2.5 py-1 rounded text-white font-bold text-[10px] transition cursor-pointer disabled:opacity-50"
+                                                        style={{ background: T.primary }}
+                                                    >
+                                                        {retryingId === job.id ? 'Retrying...' : 'Retry'}
+                                                    </button>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}

@@ -421,24 +421,31 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                 </span>
 
                 {isCompleted && docType && (
-                    <div className="flex items-center justify-center gap-1 mt-1.5">
+                    <div
+                        className="inline-flex items-center mt-2 rounded-lg border shadow-xs overflow-hidden divide-x"
+                        style={{
+                            background: T.surfaceRaised,
+                            borderColor: T.borderSubtle,
+                            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+                        }}
+                    >
                         <button
                             type="button"
                             onClick={() => openStepDoc(docType, 'preview')}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
-                            style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textPrimary }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
+                            style={{ color: T.textPrimary }}
                         >
-                            <span className="material-symbols-outlined text-[12px]">visibility</span>
-                            PDF
+                            <span className="material-symbols-outlined text-[13px]" style={{ color: T.textMuted }}>visibility</span>
+                            <span>PDF</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => openStepDoc(docType, 'send')}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
-                            style={{ background: T.primaryDim, borderColor: T.primary + '40', color: T.primary }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer hover:bg-indigo-500/10"
+                            style={{ color: T.primary, borderColor: T.borderSubtle }}
                         >
-                            <span className="material-symbols-outlined text-[12px]">send</span>
-                            Send
+                            <span className="material-symbols-outlined text-[13px]">send</span>
+                            <span>Send</span>
                         </button>
                     </div>
                 )}

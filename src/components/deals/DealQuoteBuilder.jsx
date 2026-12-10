@@ -73,6 +73,21 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     const [successMsg, setSuccessMsg] = useState(null)
     const [docModal, setDocModal] = useState({ isOpen: false, docType: 'QUOTE', initialTab: 'preview' })
     const [convertingSo, setConvertingSo] = useState(false)
+    const [companyDefaultMaxDisc, setCompanyDefaultMaxDisc] = useState(100)
+    const [quoteMeta, setQuoteMeta] = useState({
+        quoteVersion: deal?.quoteVersion || 1,
+        quoteStatus: deal?.quoteStatus || 'DRAFT',
+        quoteApprovedBy: deal?.quoteApprovedBy || null,
+        quoteApprovalChannel: deal?.quoteApprovalChannel || null,
+        quoteApprovalNote: deal?.quoteApprovalNote || null,
+    })
+    const [approvalModal, setApprovalModal] = useState({
+        isOpen: false,
+        channel: 'PHONE_CALL',
+        approvedBy: deal?.contact?.firstName ? `${deal.contact.firstName} ${deal.contact.lastName || ''}`.trim() : '',
+        note: '',
+    })
+    const [lifecycleLoading, setLifecycleLoading] = useState(false)
 
     // Fetch tenant-scoped active ERP
     useEffect(() => {
@@ -210,8 +225,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             try {
                 const api = isBusy ? busyAPI : tallyAPI
 
-                const [itemsRes, invRes, locsRes, configRes] = await Promise.allSettled([
-                    api.getDealLineItems(deal.id),
+                const [summaryRes, invRes, locsRes, configRes] = await Promise.allSettled([
+                    tallyAPI.getDealQuoteSummary(deal.id),
                     erpUnlocked ? (isBusy ? busyAPI.getItems({ size: 100 }) : tallyAPI.getInventory({ size: 100 })) : Promise.resolve({ data: [] }),
                     erpUnlocked ? (isBusy ? busyAPI.getMaterialCenters() : tallyAPI.getGodowns()) : Promise.resolve({ data: [] }),
                     erpUnlocked ? api.getConfig() : Promise.resolve({ data: {} }),
@@ -219,18 +234,40 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
                 if (!isMounted) return
 
-                if (itemsRes.status === 'fulfilled') {
-                    const loadedItems = itemsRes.value?.data || itemsRes.value || []
+                let defaultMaxCap = 100
+                if (configRes.status === 'fulfilled') {
+                    const cfg = configRes.value?.data || configRes.value || {}
+                    setSellerGstin(cfg.companyGstin || '')
+                    if (cfg.defaultMaxDiscountPercent != null && Number(cfg.defaultMaxDiscountPercent) < 100) {
+                        defaultMaxCap = Number(cfg.defaultMaxDiscountPercent)
+                    }
+                    setCompanyDefaultMaxDisc(defaultMaxCap)
+                }
+
+                if (summaryRes.status === 'fulfilled') {
+                    const sum = summaryRes.value?.data || summaryRes.value || {}
+                    const loadedItems = Array.isArray(sum.lineItems) ? sum.lineItems : []
+                    setQuoteMeta({
+                        quoteVersion: sum.quoteVersion || deal?.quoteVersion || 1,
+                        quoteStatus: sum.quoteStatus || deal?.quoteStatus || 'DRAFT',
+                        quoteApprovedBy: sum.quoteApprovedBy || deal?.quoteApprovedBy || null,
+                        quoteApprovalChannel: sum.quoteApprovalChannel || deal?.quoteApprovalChannel || null,
+                        quoteApprovalNote: sum.quoteApprovalNote || deal?.quoteApprovalNote || null,
+                    })
                     setLineItems(
-                        Array.isArray(loadedItems) && loadedItems.length > 0
+                        loadedItems.length > 0
                             ? loadedItems.map(item => ({
                                   id: item.id || `item-${Date.now()}-${Math.random()}`,
+                                  itemId: item.itemId || null,
                                   itemName: item.itemName || item.busyItemName || item.tallyItemName || item.productName || '',
                                   partNumber: item.partNumber || item.itemCode || item.sku || '',
                                   godownName: item.godownName || defaultLocation,
                                   quantity: Number(item.quantity) || 1,
                                   rate: Number(item.rate ?? item.unitPrice ?? 0),
-                                  discountPercent: Number(item.discountPercent) || 0,
+                                  baseDiscountPercent: Number(item.baseDiscountPercent ?? item.discountPercent ?? 0),
+                                  extraDiscountPercent: Number(item.extraDiscountPercent ?? 0),
+                                  discountPercent: Number(item.discountPercent ?? 0),
+                                  maxDiscountPercent: Number(item.maxDiscountPercent ?? defaultMaxCap),
                                   taxRate: Number(item.taxRate ?? item.gstRate ?? 18.0),
                               }))
                             : []
@@ -250,11 +287,6 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                     const lList = locsRes.value?.data || locsRes.value || []
                     setLocations(Array.isArray(lList) ? lList : [])
                 }
-
-                if (configRes.status === 'fulfilled') {
-                    const cfg = configRes.value?.data || configRes.value || {}
-                    setSellerGstin(cfg.companyGstin || '')
-                }
             } catch (err) {
                 console.error('Failed to load quote builder data:', err)
                 if (isMounted) setErrorMsg('Failed to load inventory or quote items.')
@@ -271,18 +303,29 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     }, [deal?.id, isBusy, defaultLocation, erpUnlocked])
 
     // Line items mutations
+    const resolveEffectiveCap = (invItem) => {
+        const itemCap = invItem?.maxDiscountPercent != null ? Number(invItem.maxDiscountPercent) : 100
+        if (itemCap < 100) return itemCap
+        return companyDefaultMaxDisc < 100 ? companyDefaultMaxDisc : 100
+    }
+
     const handleAddItem = (preset = null) => {
         const defaultItem = preset || inventory[0]
         const defaultName = defaultItem?.itemName || defaultItem?.busyItemName || defaultItem?.tallyItemName || ''
         const defaultLocName = (typeof locations[0] === 'string' ? locations[0] : (locations[0]?.centerName || locations[0]?.materialCenterName || locations[0]?.godownName || locations[0]?.name)) || defaultLocation
+        const baseDisc = defaultItem?.defaultDiscountPercent != null ? Number(defaultItem.defaultDiscountPercent) : 0
         const newItem = {
             id: `temp-${Date.now()}-${Math.random()}`,
+            itemId: defaultItem?.id || null,
             itemName: defaultName,
             partNumber: defaultItem?.partNumber || defaultItem?.itemCode || '',
             godownName: defaultLocName,
             quantity: 1,
             rate: (defaultItem?.closingRate != null && Number(defaultItem.closingRate) > 0) ? Number(defaultItem.closingRate) : 0,
-            discountPercent: 0,
+            baseDiscountPercent: baseDisc,
+            extraDiscountPercent: 0,
+            discountPercent: baseDisc,
+            maxDiscountPercent: resolveEffectiveCap(defaultItem),
             taxRate: (defaultItem?.gstRate != null && Number(defaultItem.gstRate) > 0) ? Number(defaultItem.gstRate) : 18.0,
         }
         setLineItems(prev => [...prev, newItem])
@@ -293,15 +336,32 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             prev.map(item => {
                 if (item.id !== id) return item
 
-                // Auto-fill rate, partNumber, taxRate on item selection
+                // Auto-fill live rate, partNumber, taxRate, and Tally default/max discount on item selection
                 if (field === 'itemName') {
                     const found = inventory.find(inv => (inv.itemName || inv.busyItemName || inv.tallyItemName) === value)
+                    const baseDisc = found?.defaultDiscountPercent != null ? Number(found.defaultDiscountPercent) : 0
+                    const extraDisc = Number(item.extraDiscountPercent) || 0
                     return {
                         ...item,
+                        itemId: found?.id || null,
                         itemName: value,
                         partNumber: found?.partNumber || found?.itemCode || item.partNumber || '',
                         rate: (found?.closingRate != null && Number(found.closingRate) > 0) ? Number(found.closingRate) : 0,
+                        baseDiscountPercent: baseDisc,
+                        discountPercent: baseDisc + extraDisc,
+                        maxDiscountPercent: resolveEffectiveCap(found),
                         taxRate: (found?.gstRate != null && Number(found.gstRate) > 0) ? Number(found.gstRate) : 18.0,
+                    }
+                }
+
+                if (field === 'baseDiscountPercent' || field === 'extraDiscountPercent') {
+                    const numVal = value === '' ? '' : Number(value)
+                    const nextBase = field === 'baseDiscountPercent' ? (numVal === '' ? 0 : numVal) : (Number(item.baseDiscountPercent) || 0)
+                    const nextExtra = field === 'extraDiscountPercent' ? (numVal === '' ? 0 : numVal) : (Number(item.extraDiscountPercent) || 0)
+                    return {
+                        ...item,
+                        [field]: numVal,
+                        discountPercent: Number((nextBase + nextExtra).toFixed(2)),
                     }
                 }
 
@@ -379,12 +439,24 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             return
         }
 
+        const exceededCapItem = lineItems.find(i => {
+            const tot = Number(i.discountPercent) || 0
+            const cap = Number(i.maxDiscountPercent ?? companyDefaultMaxDisc ?? 100)
+            return tot > cap
+        })
+        if (exceededCapItem) {
+            const cap = Number(exceededCapItem.maxDiscountPercent ?? companyDefaultMaxDisc ?? 100)
+            setErrorMsg(`Total discount (${exceededCapItem.discountPercent}%) exceeds allowed ceiling (${cap}%) for "${exceededCapItem.itemName}".`)
+            return
+        }
+
         setSaving(true)
         setErrorMsg(null)
         setSuccessMsg(null)
 
         try {
             const apiPayload = lineItems.map(item => ({
+                itemId: item.itemId || undefined,
                 itemName: item.itemName.trim(),
                 tallyItemName: item.itemName.trim(),
                 busyItemName: item.itemName.trim(),
@@ -393,6 +465,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                 quantity: Number(item.quantity) || 1,
                 unitPrice: Number(item.rate) || 0,
                 rate: Number(item.rate) || 0,
+                baseDiscountPercent: Number(item.baseDiscountPercent) || 0,
+                extraDiscountPercent: Number(item.extraDiscountPercent) || 0,
                 discountPercent: Number(item.discountPercent) || 0,
                 gstRate: Number(item.taxRate) || 18.0,
                 taxRate: Number(item.taxRate) || 18.0,
@@ -401,7 +475,16 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             const api = isBusy ? busyAPI : tallyAPI
             const res = await api.setDealLineItems(deal.id, apiPayload)
             const savedData = res?.data || res || {}
-            setSuccessMsg(`Quote successfully saved and synchronized with Deal (${erpLabel})!`)
+            if (savedData.quoteVersion) {
+                setQuoteMeta({
+                    quoteVersion: savedData.quoteVersion,
+                    quoteStatus: savedData.quoteStatus || 'DRAFT',
+                    quoteApprovedBy: savedData.quoteApprovedBy || null,
+                    quoteApprovalChannel: savedData.quoteApprovalChannel || null,
+                    quoteApprovalNote: savedData.quoteApprovalNote || null,
+                })
+            }
+            setSuccessMsg(`Quote v${savedData.quoteVersion || quoteMeta.quoteVersion || 1} saved and synchronized with Deal (${erpLabel})!`)
 
             if (onQuoteSaved) {
                 onQuoteSaved(savedData, gstSplit.netPayable)
@@ -477,12 +560,72 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                         <h3 className="text-base font-black" style={{ color: T.textPrimary }}>Manufacturing Deal Quote Builder</h3>
                         {isBusy ? <BusyConnectionBadge /> : (isTally ? <TallyConnectionBadge /> : null)}
                     </div>
-                    <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
-                        Configure itemized finished goods, select {locationHeader} with live stock, and calculate Indian GST.
+                    <p className="text-xs mt-0.5 flex items-center gap-2 flex-wrap" style={{ color: T.textMuted }}>
+                        <span>Configure itemized finished goods, {locationHeader}, Tally discounts & GST.</span>
+                        <span
+                            data-testid="quote-builder-status-pill"
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                quoteMeta.quoteStatus === 'APPROVED'
+                                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                                    : quoteMeta.quoteStatus === 'REVISION_REQUESTED'
+                                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                                    : quoteMeta.quoteStatus === 'SENT'
+                                    ? 'bg-sky-500/10 text-sky-500 border-sky-500/30'
+                                    : 'bg-slate-500/10 text-slate-500 border-slate-500/30'
+                            }`}
+                        >
+                            Quote v{quoteMeta.quoteVersion || 1} · {String(quoteMeta.quoteStatus || 'DRAFT').replace(/_/g, ' ')}
+                        </span>
+                        {quoteMeta.quoteApprovedBy && quoteMeta.quoteStatus === 'APPROVED' && (
+                            <span className="text-[10px] font-semibold text-emerald-500">
+                                Approved by {quoteMeta.quoteApprovedBy} ({String(quoteMeta.quoteApprovalChannel || 'MANUAL').replace(/_/g, ' ')})
+                            </span>
+                        )}
                     </p>
                 </div>
                 {canEdit && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {lineItems.length > 0 && quoteMeta.quoteStatus !== 'REVISION_REQUESTED' && (
+                            <button
+                                type="button"
+                                data-testid="quote-revise-btn"
+                                disabled={lifecycleLoading}
+                                onClick={async () => {
+                                    setLifecycleLoading(true)
+                                    setErrorMsg(null)
+                                    try {
+                                        const res = await tallyAPI.reviseQuote(deal.id, { reason: 'Customer requested revision during review call' })
+                                        const sum = res?.data || res || {}
+                                        setQuoteMeta(p => ({ ...p, quoteVersion: sum.quoteVersion || p.quoteVersion, quoteStatus: 'REVISION_REQUESTED', quoteApprovedBy: null }))
+                                        setSuccessMsg('Quote marked for revision. Update items or extra discount and save to create next version.')
+                                        window.dispatchEvent(new CustomEvent('crm-quote-saved', { detail: { dealId: deal.id } }))
+                                        if (onDealUpdated) onDealUpdated()
+                                    } catch (e) {
+                                        setErrorMsg(e?.response?.data?.message || 'Failed to mark revision')
+                                    } finally {
+                                        setLifecycleLoading(false)
+                                    }
+                                }}
+                                className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer"
+                                style={{ background: 'rgba(245,158,11,0.08)', borderColor: 'rgba(245,158,11,0.3)', color: '#d97706' }}
+                            >
+                                <span className="material-symbols-outlined text-[15px]">edit_note</span>
+                                <span>Request Revision</span>
+                            </button>
+                        )}
+                        {lineItems.length > 0 && quoteMeta.quoteStatus !== 'APPROVED' && (
+                            <button
+                                type="button"
+                                data-testid="quote-approve-btn"
+                                disabled={lifecycleLoading}
+                                onClick={() => setApprovalModal(p => ({ ...p, isOpen: true }))}
+                                className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
+                                style={{ background: 'rgba(16,185,129,0.1)', borderColor: 'rgba(16,185,129,0.35)', color: '#059669' }}
+                            >
+                                <span className="material-symbols-outlined text-[15px]">verified</span>
+                                <span>Approve on Call</span>
+                            </button>
+                        )}
                         {!isNone && (
                             <button
                                 type="button"
@@ -703,7 +846,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                     <th className="p-3">{locationHeader}</th>
                                     <th className="p-3 w-24">Qty</th>
                                     <th className="p-3 w-28">Rate (₹)</th>
-                                    <th className="p-3 w-24">Disc %</th>
+                                    <th className="p-3 w-44">Disc % (Tally + Extra)</th>
                                     <th className="p-3 w-28 text-right">Taxable (₹)</th>
                                     {canEdit && <th className="p-3 w-12 text-center"></th>}
                                 </tr>
@@ -898,22 +1041,63 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                             )}
                                         </td>
 
-                                        {/* Discount % */}
+                                        {/* Live Tally Discount + Extra Discount % */}
                                         <td className="p-3">
-                                            {canEdit ? (
-                                                <input
-                                                    type="number"
-                                                    min="0"
-                                                    max="100"
-                                                    step="0.1"
-                                                    value={row.discountPercent}
-                                                    onChange={e => handleUpdateItem(row.id, 'discountPercent', e.target.value)}
-                                                    className="w-full px-2 py-1.5 rounded-lg border text-xs font-medium text-right outline-none"
-                                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                                />
-                                            ) : (
-                                                <span>{row.discountPercent}%</span>
-                                            )}
+                                            {(() => {
+                                                const cap = Number(row.maxDiscountPercent ?? companyDefaultMaxDisc ?? 100)
+                                                const totalPct = Number(row.discountPercent) || 0
+                                                const overCap = totalPct > cap
+                                                return canEdit ? (
+                                                    <div className="flex flex-col gap-1">
+                                                        <div className="flex items-center gap-1">
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                max={cap}
+                                                                step="0.1"
+                                                                title="Base discount % (live from Tally)"
+                                                                data-testid="quote-base-disc-input"
+                                                                value={row.baseDiscountPercent ?? 0}
+                                                                onChange={e => handleUpdateItem(row.id, 'baseDiscountPercent', e.target.value)}
+                                                                className="w-16 px-1.5 py-1 rounded-lg border text-xs font-medium text-right outline-none"
+                                                                style={{ background: T.surfaceRaised, borderColor: overCap ? T.error : T.border, color: T.textPrimary }}
+                                                            />
+                                                            <span className="text-[10px] font-bold" style={{ color: T.textMuted }}>+</span>
+                                                            <input
+                                                                type="number"
+                                                                min="0"
+                                                                max={cap}
+                                                                step="0.1"
+                                                                title="Extra CRM negotiated discount %"
+                                                                data-testid="quote-extra-disc-input"
+                                                                value={row.extraDiscountPercent ?? 0}
+                                                                onChange={e => handleUpdateItem(row.id, 'extraDiscountPercent', e.target.value)}
+                                                                className="w-16 px-1.5 py-1 rounded-lg border text-xs font-medium text-right outline-none"
+                                                                style={{ background: T.surfaceRaised, borderColor: overCap ? T.error : T.border, color: T.textPrimary }}
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between text-[9px] font-semibold">
+                                                            <span style={{ color: overCap ? T.error : T.primary }}>
+                                                                Total: {totalPct.toFixed(1)}%
+                                                            </span>
+                                                            {cap < 100 && (
+                                                                <span style={{ color: overCap ? T.error : T.textMuted }}>
+                                                                    Max {cap}%
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <span className="font-medium">
+                                                        {totalPct}%
+                                                        {Number(row.extraDiscountPercent) > 0 && (
+                                                            <span className="block text-[9px]" style={{ color: T.textMuted }}>
+                                                                ({row.baseDiscountPercent || 0}% + {row.extraDiscountPercent}%)
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                )
+                                            })()}
                                         </td>
 
                                         {/* Taxable Amount */}
@@ -1100,8 +1284,103 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                 deal={deal}
                 docType={docModal.docType}
                 initialTab={docModal.initialTab}
-                onSent={() => { if (onDealUpdated) onDealUpdated() }}
+                onSent={() => {
+                    setQuoteMeta(p => ({ ...p, quoteStatus: p.quoteStatus === 'DRAFT' || p.quoteStatus === 'REVISION_REQUESTED' ? 'SENT' : p.quoteStatus }))
+                    window.dispatchEvent(new CustomEvent('crm-quote-saved', { detail: { dealId: deal.id } }))
+                    if (onDealUpdated) onDealUpdated()
+                }}
             />
+
+            {approvalModal.isOpen && (
+                <div className="fixed inset-0 z-[1150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <form
+                        onSubmit={async (e) => {
+                            e.preventDefault()
+                            setLifecycleLoading(true)
+                            setErrorMsg(null)
+                            try {
+                                const res = await tallyAPI.approveQuote(deal.id, {
+                                    channel: approvalModal.channel,
+                                    approvedBy: approvalModal.approvedBy?.trim() || undefined,
+                                    note: approvalModal.note?.trim() || undefined,
+                                })
+                                const sum = res?.data || res || {}
+                                setQuoteMeta({
+                                    quoteVersion: sum.quoteVersion || quoteMeta.quoteVersion,
+                                    quoteStatus: sum.quoteStatus || 'APPROVED',
+                                    quoteApprovedBy: sum.quoteApprovedBy || approvalModal.approvedBy,
+                                    quoteApprovalChannel: sum.quoteApprovalChannel || approvalModal.channel,
+                                    quoteApprovalNote: sum.quoteApprovalNote || approvalModal.note,
+                                })
+                                setApprovalModal(p => ({ ...p, isOpen: false }))
+                                setSuccessMsg(`Quote v${sum.quoteVersion || quoteMeta.quoteVersion} approved (${approvalModal.channel.replace('_', ' ')}). Ready to convert to Sales Order!`)
+                                window.dispatchEvent(new CustomEvent('crm-quote-saved', { detail: { dealId: deal.id } }))
+                                if (onDealUpdated) onDealUpdated()
+                            } catch (err) {
+                                setErrorMsg(err?.response?.data?.message || 'Failed to approve quotation')
+                            } finally {
+                                setLifecycleLoading(false)
+                            }
+                        }}
+                        className="w-full max-w-md rounded-2xl border p-5 shadow-2xl flex flex-col gap-3.5"
+                        style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                    >
+                        <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: T.borderSubtle }}>
+                            <h3 className="text-sm font-bold flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[18px] text-emerald-500">verified</span>
+                                Approve Quote v{quoteMeta.quoteVersion || 1}
+                            </h3>
+                            <button type="button" onClick={() => setApprovalModal(p => ({ ...p, isOpen: false }))} className="p-1 cursor-pointer" style={{ color: T.textMuted }}>
+                                <span className="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3">
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Confirmation Channel</label>
+                                <select
+                                    value={approvalModal.channel}
+                                    onChange={e => setApprovalModal(p => ({ ...p, channel: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                >
+                                    <option value="PHONE_CALL">Phone Call Confirmed</option>
+                                    <option value="WHATSAPP">WhatsApp Confirmation</option>
+                                    <option value="EMAIL">Email Sign-Off</option>
+                                    <option value="IN_PERSON">In-Person / PO Received</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Confirmed By</label>
+                                <input
+                                    type="text"
+                                    placeholder="Customer approver name"
+                                    value={approvalModal.approvedBy}
+                                    onChange={e => setApprovalModal(p => ({ ...p, approvedBy: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Approval Note</label>
+                                <input
+                                    type="text"
+                                    placeholder="Call confirmation notes"
+                                    value={approvalModal.note}
+                                    onChange={e => setApprovalModal(p => ({ ...p, note: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-end gap-2 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
+                            <button type="button" onClick={() => setApprovalModal(p => ({ ...p, isOpen: false }))} className="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer" style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}>Cancel</button>
+                            <button type="submit" disabled={lifecycleLoading} className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer" style={{ background: '#059669' }}>
+                                {lifecycleLoading ? 'Saving...' : 'Mark Approved'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     )
 }

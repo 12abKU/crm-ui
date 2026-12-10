@@ -20,6 +20,14 @@ export const tallyAPI = {
     setDealLineItems: (dealId, items) => api.put(`/api/deals/${dealId}/items`, items),
     getDealQuoteSummary: (dealId) => api.get(`/api/deals/${dealId}/quote-summary`),
     calculateQuote: (data) => api.post('/api/deals/calculate-quote', data),
+    approveQuote: (dealId, data = {}) => api.post(`/api/deals/${dealId}/quote/approve`, data),
+    reviseQuote: (dealId, data = {}) => api.post(`/api/deals/${dealId}/quote/revise`, data),
+
+    // Per-company Queue Monitor & Discount Policy
+    getCompanyQueue: (params) => api.get('/api/tally/queue', { params }),
+    cancelQueueJob: (id, reason) => api.post(`/api/tally/queue/${id}/cancel`, { reason }),
+    retryAllFailedJobs: () => api.post('/api/tally/queue/retry-all-failed'),
+    updateItemDiscountPolicy: (itemId, data) => api.put(`/api/tally/inventory/${itemId}/discount-policy`, data),
 }
 
 export const getConfig = tallyAPI.getConfig
@@ -38,5 +46,11 @@ export const getDealLineItems = tallyAPI.getDealLineItems
 export const setDealLineItems = tallyAPI.setDealLineItems
 export const getDealQuoteSummary = tallyAPI.getDealQuoteSummary
 export const calculateQuote = tallyAPI.calculateQuote
+export const approveQuote = tallyAPI.approveQuote
+export const reviseQuote = tallyAPI.reviseQuote
+export const getCompanyQueue = tallyAPI.getCompanyQueue
+export const cancelQueueJob = tallyAPI.cancelQueueJob
+export const retryAllFailedJobs = tallyAPI.retryAllFailedJobs
+export const updateItemDiscountPolicy = tallyAPI.updateItemDiscountPolicy
 
 export default tallyAPI

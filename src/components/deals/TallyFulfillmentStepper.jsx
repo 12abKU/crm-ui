@@ -25,6 +25,19 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     const [actionError, setActionError] = useState(null)
     const [actionSuccess, setActionSuccess] = useState(null)
     const [lineItems, setLineItems] = useState([])
+    const [quoteMeta, setQuoteMeta] = useState({
+        quoteVersion: deal?.quoteVersion || 1,
+        quoteStatus: deal?.quoteStatus || 'DRAFT',
+        quoteApprovedBy: deal?.quoteApprovedBy || null,
+        quoteApprovalChannel: deal?.quoteApprovalChannel || null,
+    })
+    const [approvalModal, setApprovalModal] = useState({
+        isOpen: false,
+        channel: 'PHONE_CALL',
+        approvedBy: deal?.contact?.firstName ? `${deal.contact.firstName} ${deal.contact.lastName || ''}`.trim() : '',
+        note: '',
+        createSoAfter: false,
+    })
     const [confirmModal, setConfirmModal] = useState({
         isOpen: false,
         title: '',
@@ -61,16 +74,28 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
 
     if (!deal) return null
 
-    // Fetch line items to verify if quotation is built
+    // Fetch line items & quote approval metadata
     useEffect(() => {
         if (!deal?.id || !erpUnlocked) return
         let mounted = true
         const fetchItems = async () => {
             try {
-                const res = await tallyAPI.getDealLineItems(deal.id)
+                const res = await tallyAPI.getDealQuoteSummary(deal.id)
                 if (mounted) {
-                    const items = res?.data || res || []
-                    setLineItems(Array.isArray(items) ? items : [])
+                    const sum = res?.data || res || {}
+                    if (Array.isArray(sum.lineItems)) {
+                        setLineItems(sum.lineItems)
+                    } else {
+                        const fallback = await tallyAPI.getDealLineItems(deal.id)
+                        const items = fallback?.data || fallback || []
+                        if (mounted) setLineItems(Array.isArray(items) ? items : [])
+                    }
+                    setQuoteMeta({
+                        quoteVersion: sum.quoteVersion || deal?.quoteVersion || 1,
+                        quoteStatus: sum.quoteStatus || deal?.quoteStatus || 'DRAFT',
+                        quoteApprovedBy: sum.quoteApprovedBy || deal?.quoteApprovedBy || null,
+                        quoteApprovalChannel: sum.quoteApprovalChannel || deal?.quoteApprovalChannel || null,
+                    })
                 }
             } catch (_) {}
         }
@@ -488,28 +513,35 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 </span>
 
                 {isCompleted && docType && (
-                    <div className="flex items-center justify-center gap-1 mt-1.5">
+                    <div
+                        className="inline-flex items-center mt-2 rounded-lg border shadow-xs overflow-hidden divide-x"
+                        style={{
+                            background: T.surfaceRaised,
+                            borderColor: T.borderSubtle,
+                            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
+                        }}
+                    >
                         <button
                             type="button"
                             data-testid={`tally-preview-${docType.toLowerCase()}-btn`}
                             onClick={() => openStepDoc(docType, 'preview')}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
-                            style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textPrimary }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer hover:bg-black/5 dark:hover:bg-white/10"
+                            style={{ color: T.textPrimary }}
                             title="Preview & Download PDF"
                         >
-                            <span className="material-symbols-outlined text-[12px]">visibility</span>
-                            PDF
+                            <span className="material-symbols-outlined text-[13px]" style={{ color: T.textMuted }}>visibility</span>
+                            <span>PDF</span>
                         </button>
                         <button
                             type="button"
                             data-testid={`tally-send-${docType.toLowerCase()}-btn`}
                             onClick={() => openStepDoc(docType, 'send')}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
-                            style={{ background: T.primaryDim, borderColor: T.primary + '40', color: T.primary }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer hover:bg-indigo-500/10"
+                            style={{ color: T.primary, borderColor: T.borderSubtle }}
                             title="Send to Customer (Email / WhatsApp)"
                         >
-                            <span className="material-symbols-outlined text-[12px]">send</span>
-                            Send
+                            <span className="material-symbols-outlined text-[13px]">send</span>
+                            <span>Send</span>
                         </button>
                     </div>
                 )}
@@ -529,22 +561,90 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
         progressWidth = '15%'
     }
 
+    const handleSubmitManualApproval = async (e) => {
+        e.preventDefault()
+        setActionLoading(true)
+        setActionError(null)
+        setActionSuccess(null)
+        try {
+            const res = await tallyAPI.approveQuote(deal.id, {
+                channel: approvalModal.channel,
+                approvedBy: approvalModal.approvedBy?.trim() || undefined,
+                note: approvalModal.note?.trim() || undefined,
+            })
+            const sum = res?.data || res || {}
+            setQuoteMeta({
+                quoteVersion: sum.quoteVersion || quoteMeta.quoteVersion,
+                quoteStatus: sum.quoteStatus || 'APPROVED',
+                quoteApprovedBy: sum.quoteApprovedBy || approvalModal.approvedBy,
+                quoteApprovalChannel: sum.quoteApprovalChannel || approvalModal.channel,
+            })
+            setApprovalModal(p => ({ ...p, isOpen: false }))
+            window.dispatchEvent(new CustomEvent('crm-quote-saved', { detail: { dealId: deal.id } }))
+            if (approvalModal.createSoAfter) {
+                await proceedCreateSalesOrder()
+            } else {
+                setActionSuccess(`Quote v${sum.quoteVersion || quoteMeta.quoteVersion} manually approved (${approvalModal.channel.replace('_', ' ')}). Ready for Sales Order!`)
+                if (onStatusUpdated) onStatusUpdated()
+            }
+        } catch (err) {
+            setActionError(err?.response?.data?.message || err?.message || 'Failed to approve quotation')
+        } finally {
+            setActionLoading(false)
+        }
+    }
+
     return (
         <div
             data-testid="tally-fulfillment-stepper"
             className="p-5 rounded-2xl border shadow-sm flex flex-col gap-4"
             style={{ background: T.surface, borderColor: T.border }}
         >
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>local_shipping</span>
-                    <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>TallyPrime Order-to-Cash Fulfillment</h4>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                    <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: T.primaryDim, color: T.primary }}>
+                        <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-bold tracking-tight" style={{ color: T.textPrimary }}>TallyPrime Order-to-Cash Fulfillment</h4>
+                    </div>
+                    {hasLineItems && (
+                        <span
+                            data-testid="stepper-quote-status-pill"
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                quoteMeta.quoteStatus === 'APPROVED'
+                                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                                    : quoteMeta.quoteStatus === 'REVISION_REQUESTED'
+                                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                                    : quoteMeta.quoteStatus === 'SENT'
+                                    ? 'bg-sky-500/10 text-sky-500 border-sky-500/30'
+                                    : 'bg-slate-500/10 text-slate-500 border-slate-500/30'
+                            }`}
+                        >
+                            Quote v{quoteMeta.quoteVersion || 1} · {String(quoteMeta.quoteStatus || 'DRAFT').replace(/_/g, ' ')}
+                        </span>
+                    )}
                 </div>
-                {isFailed && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: T.errorDim, color: T.error }}>
-                        Sync Error
-                    </span>
-                )}
+                <div className="flex items-center gap-1.5">
+                    {hasLineItems && quoteMeta.quoteStatus !== 'APPROVED' && !step1Completed && (
+                        <button
+                            type="button"
+                            data-testid="stepper-approve-quote-btn"
+                            onClick={() => setApprovalModal(p => ({ ...p, isOpen: true, createSoAfter: false }))}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer hover:opacity-90"
+                            style={{ background: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)', color: '#059669' }}
+                            title="Record customer approval (Call / Sign-off)"
+                        >
+                            <span className="material-symbols-outlined text-[13px]">verified</span>
+                            Approve on Call
+                        </button>
+                    )}
+                    {isFailed && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: T.errorDim, color: T.error }}>
+                            Sync Error
+                        </span>
+                    )}
+                </div>
             </div>
 
             {/* Stepper Nodes & Dynamic Illuminated Progress Bar */}
@@ -937,6 +1037,91 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 initialTab={docModal.initialTab}
                 onSent={() => { if (onStatusUpdated) onStatusUpdated() }}
             />
+
+            {/* Manual Quote Approval (Phone Call / Sign-off) Modal */}
+            {approvalModal.isOpen && (
+                <div className="fixed inset-0 z-[1150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <form
+                        onSubmit={handleSubmitManualApproval}
+                        data-testid="quote-approval-modal"
+                        className="w-full max-w-md rounded-2xl border p-5 shadow-2xl flex flex-col gap-3.5"
+                        style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                    >
+                        <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: T.borderSubtle }}>
+                            <div className="flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[18px] text-emerald-500">verified</span>
+                                <h3 className="text-sm font-bold">Approve Quote v{quoteMeta.quoteVersion || 1}</h3>
+                            </div>
+                            <button type="button" onClick={() => setApprovalModal(p => ({ ...p, isOpen: false }))} className="p-1 cursor-pointer" style={{ color: T.textMuted }}>
+                                <span className="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+
+                        <p className="text-xs leading-relaxed" style={{ color: T.textMuted }}>
+                            Confirm customer approval (for instance after a confirmation call or quote revision) before building Tally Sales Orders, Delivery Notes & Invoices.
+                        </p>
+
+                        <div className="grid grid-cols-1 gap-3">
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Confirmation Channel</label>
+                                <select
+                                    value={approvalModal.channel}
+                                    onChange={e => setApprovalModal(p => ({ ...p, channel: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                >
+                                    <option value="PHONE_CALL">Phone Call Confirmed</option>
+                                    <option value="WHATSAPP">WhatsApp Confirmation</option>
+                                    <option value="EMAIL">Email Sign-Off</option>
+                                    <option value="IN_PERSON">In-Person / PO Received</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Confirmed By (Customer Contact)</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Rajesh Sharma (Purchase Head)"
+                                    value={approvalModal.approvedBy}
+                                    onChange={e => setApprovalModal(p => ({ ...p, approvedBy: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Call / Revision Notes (Optional)</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Agreed on 5% extra discount on valve order"
+                                    value={approvalModal.note}
+                                    onChange={e => setApprovalModal(p => ({ ...p, note: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
+                            <button
+                                type="button"
+                                onClick={() => setApprovalModal(p => ({ ...p, isOpen: false }))}
+                                className="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer"
+                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                data-testid="quote-approval-submit-btn"
+                                disabled={actionLoading}
+                                className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                                style={{ background: '#059669' }}
+                            >
+                                {actionLoading ? 'Approving...' : 'Mark Approved'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     )
 }
