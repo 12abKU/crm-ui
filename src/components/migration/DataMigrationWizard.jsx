@@ -348,7 +348,7 @@ export default function DataMigrationWizard({ compact = false }) {
     }
 
     return (
-        <div className={compact ? 'space-y-6' : 'space-y-6 max-w-6xl mx-auto'}>
+        <div className="w-full space-y-6">
             {/* Stepper Header */}
             <div className="rounded-2xl border p-4" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">

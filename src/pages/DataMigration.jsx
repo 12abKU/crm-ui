@@ -6,7 +6,7 @@ export default function DataMigration() {
     return (
         <div>
             <TopBar />
-            <main className="p-4 sm:p-8">
+            <main className="p-4 md:p-8 animate-fade-in">
                 <PageHeroBanner
                     icon="move_up"
                     title="CRM Data Migration"
