@@ -12,6 +12,7 @@ import { checkMaterialCenterAvailability } from '../../utils/busyGstUtils'
 import { T } from '../../constants/theme'
 import TallyConnectionBadge from './TallyConnectionBadge'
 import BusyConnectionBadge from './BusyConnectionBadge'
+import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 /**
@@ -27,11 +28,12 @@ import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } fro
  * 
  * Styled with CRM Central Theme (T) to adapt seamlessly to both Light and Dark modes.
  */
-export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true }) {
+export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, canEdit = true }) {
     const dispatch = useDispatch()
     const role = useSelector(state => state.auth?.role)
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
+    const pdfUnlocked = isFeatureUnlockedStrict(entitlements, 'pdfReports', role)
     const companyId = useSelector(state => state.auth?.companyId || localStorage.getItem('companyId') || '')
     const tallyConnection = useSelector(state => state.deals?.tallyConnection || {})
     const busyConnection = useSelector(state => state.deals?.busyConnection || {})
@@ -69,6 +71,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
     const [refreshing, setRefreshing] = useState(false)
     const [errorMsg, setErrorMsg] = useState(null)
     const [successMsg, setSuccessMsg] = useState(null)
+    const [docModal, setDocModal] = useState({ isOpen: false, docType: 'QUOTE', initialTab: 'preview' })
+    const [convertingSo, setConvertingSo] = useState(false)
 
     // Fetch tenant-scoped active ERP
     useEffect(() => {
@@ -194,12 +198,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
         setPrevConnected(isConnected)
     }, [isConnected, prevConnected, isBusy, erpLabel, erpUnlocked])
 
-    // Load initial data
+    // Load initial data (always load saved quote line items; load ERP catalog/locations only if erpSync is licensed)
     useEffect(() => {
-        if (!erpUnlocked) {
-            setLoading(false)
-            return
-        }
         let isMounted = true
 
         const loadData = async () => {
@@ -212,9 +212,9 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
 
                 const [itemsRes, invRes, locsRes, configRes] = await Promise.allSettled([
                     api.getDealLineItems(deal.id),
-                    isBusy ? busyAPI.getItems({ size: 100 }) : tallyAPI.getInventory({ size: 100 }),
-                    isBusy ? busyAPI.getMaterialCenters() : tallyAPI.getGodowns(),
-                    api.getConfig(),
+                    erpUnlocked ? (isBusy ? busyAPI.getItems({ size: 100 }) : tallyAPI.getInventory({ size: 100 })) : Promise.resolve({ data: [] }),
+                    erpUnlocked ? (isBusy ? busyAPI.getMaterialCenters() : tallyAPI.getGodowns()) : Promise.resolve({ data: [] }),
+                    erpUnlocked ? api.getConfig() : Promise.resolve({ data: {} }),
                 ])
 
                 if (!isMounted) return
@@ -319,12 +319,15 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
         setLineItems(prev => prev.filter(item => item.id !== id))
     }
 
-    // Calculations & aggregation
+    // Calculations & aggregation (line-by-line GST prevents mixed-rate drift)
     const buyerGstin = deal?.account?.gstin || ''
     let totalGross = 0
     let totalDiscount = 0
     let totalTaxable = 0
-    let maxGstRate = 18.0
+    let totalCgst = 0
+    let totalSgst = 0
+    let totalIgst = 0
+    const distinctRates = new Set()
 
     const computedRows = lineItems.map(item => {
         const { gross, discount, taxable } = computeLineItemAmounts(
@@ -333,13 +336,16 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
             Number(item.discountPercent) || 0
         )
 
+        const lineRate = item.taxRate !== '' && item.taxRate != null ? Number(item.taxRate) : 18.0
+        distinctRates.add(lineRate)
+        const lineGst = computeGstSplit(sellerGstin, buyerGstin, taxable, lineRate)
+
         totalGross += gross
         totalDiscount += discount
         totalTaxable += taxable
-
-        if (item.taxRate) {
-            maxGstRate = Math.max(maxGstRate, Number(item.taxRate))
-        }
+        totalCgst += lineGst.cgstAmount
+        totalSgst += lineGst.sgstAmount
+        totalIgst += lineGst.igstAmount
 
         // Live location stock availability
         const matchedCatalog = inventory.find(inv => (inv.itemName || inv.busyItemName || inv.tallyItemName) === item.itemName)
@@ -361,7 +367,26 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
         }
     })
 
-    const gstSplit = computeGstSplit(sellerGstin, buyerGstin, totalTaxable, maxGstRate)
+    const baseCtx = computeGstSplit(sellerGstin, buyerGstin, 0, 0)
+    const totalGst = Math.round((totalCgst + totalSgst + totalIgst) * 100) / 100
+    const exactGross = totalTaxable + totalGst
+    const netPayableVal = Math.round(exactGross)
+    const singleRate = distinctRates.size === 1 ? Array.from(distinctRates)[0] : null
+    const gstSplit = {
+        sellerState: baseCtx.sellerState,
+        buyerState: baseCtx.buyerState,
+        isIntrastate: baseCtx.isIntrastate,
+        cgstRate: singleRate !== null ? singleRate / 2 : 'Mixed',
+        sgstRate: singleRate !== null ? singleRate / 2 : 'Mixed',
+        igstRate: singleRate !== null ? singleRate : 'Mixed',
+        cgstAmount: Math.round(totalCgst * 100) / 100,
+        sgstAmount: Math.round(totalSgst * 100) / 100,
+        igstAmount: Math.round(totalIgst * 100) / 100,
+        totalGst,
+        exactGross,
+        roundOff: Math.round((netPayableVal - exactGross) * 100) / 100,
+        netPayable: netPayableVal,
+    }
 
     const handleSaveQuote = async () => {
         if (!deal?.id) return
@@ -430,31 +455,42 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
         }
     }
 
-    if (!erpUnlocked) {
-        return (
-            <div className="p-8 flex flex-col items-center justify-center text-center gap-4">
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: T.warningDim, color: T.warning }}>
-                    <span className="material-symbols-outlined text-[26px]">lock</span>
-                </div>
-                <div className="max-w-md">
-                    <h4 className="text-base font-black" style={{ color: T.textPrimary }}>Accounting & ERP Quote Builder Locked</h4>
-                    <p className="text-xs mt-1 leading-relaxed" style={{ color: T.textMuted }}>
-                        Upgrade your subscription to build itemized quotes with GST calculation and live TallyPrime / BUSY ERP stock sync.
-                    </p>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => {
-                        const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
-                        triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
-                    }}
-                    className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer"
-                    style={{ background: T.primary }}
-                >
-                    Upgrade Plan in Billing
-                </button>
-            </div>
-        )
+    const openQuoteModal = async (initialTab = 'preview') => {
+        if (!pdfUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'pdfReports', 'PDF & Excel Reports')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
+        if (lineItems.length === 0) {
+            setErrorMsg('Please add and save at least one line item before previewing or sending.')
+            return
+        }
+        setDocModal({ isOpen: true, docType: 'QUOTE', initialTab })
+    }
+
+    const handleConvertToSalesOrder = async () => {
+        if (!erpUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
+        if (lineItems.length === 0) {
+            setErrorMsg('Please save at least one line item first.')
+            return
+        }
+        setConvertingSo(true)
+        setErrorMsg(null)
+        setSuccessMsg(null)
+        try {
+            const api = isBusy ? busyAPI : tallyAPI
+            await api.createSalesOrder(deal.id)
+            setSuccessMsg(`Sales Order enqueued for ${erpLabel}! Track progress on Deal Overview.`)
+            if (onDealUpdated) onDealUpdated()
+        } catch (err) {
+            setErrorMsg(err?.userMessage || err?.response?.data?.message || err?.message || 'Failed to convert quote to Sales Order')
+        } finally {
+            setConvertingSo(false)
+        }
     }
 
     if (loading) {
@@ -1018,27 +1054,70 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
                         </div>
 
                         {canEdit && (
-                            <div className="flex flex-col items-end gap-1.5">
-                                <button
-                                    type="button"
-                                    data-testid="quote-save-btn"
-                                    onClick={handleSaveQuote}
-                                    disabled={saving || lineItems.length === 0}
-                                    className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-black text-sm transition shadow-md disabled:opacity-50 cursor-pointer"
-                                    style={{
-                                        background: isConnected ? '#10b981' : '#f59e0b',
-                                        color: isConnected ? '#fff' : '#000',
-                                    }}
-                                    onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
-                                    onMouseLeave={e => e.currentTarget.style.opacity = '1.0'}
-                                >
-                                    <span className="material-symbols-outlined text-[18px]">
-                                        {saving ? 'sync' : (isConnected ? 'save' : 'cloud_upload')}
-                                    </span>
-                                    {saving
-                                        ? 'Saving Quote...'
-                                        : (isConnected ? 'Save Quote & Update Deal' : `Save Offline Quote (Queues for ${isBusy ? 'BUSY' : 'Tally'} Sync)`)}
-                                </button>
+                            <div className="flex flex-col items-end gap-2">
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        data-testid="quote-preview-pdf-btn"
+                                        onClick={() => openQuoteModal('preview')}
+                                        disabled={lineItems.length === 0}
+                                        className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    >
+                                        <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                                        <span>Preview Quote PDF</span>
+                                        {!pdfUnlocked && <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-400">PRO</span>}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-testid="quote-send-btn"
+                                        onClick={() => openQuoteModal('send')}
+                                        disabled={lineItems.length === 0}
+                                        className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    >
+                                        <span className="material-symbols-outlined text-[16px]">send</span>
+                                        <span>Send Quote</span>
+                                        {!pdfUnlocked && <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-400">PRO</span>}
+                                    </button>
+
+                                    {!isNone && !(deal?.tallySalesOrderNo || deal?.busySalesOrderNo) && (
+                                        <button
+                                            type="button"
+                                            data-testid="quote-convert-so-btn"
+                                            onClick={handleConvertToSalesOrder}
+                                            disabled={convertingSo || lineItems.length === 0}
+                                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
+                                            style={{ background: '#2563eb' }}
+                                        >
+                                            <span className="material-symbols-outlined text-[16px]">{convertingSo ? 'sync' : 'receipt_long'}</span>
+                                            <span>{convertingSo ? 'Converting...' : 'Convert to Sales Order'}</span>
+                                            {!erpUnlocked && <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-white/20 text-white">PRO</span>}
+                                        </button>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        data-testid="quote-save-btn"
+                                        onClick={handleSaveQuote}
+                                        disabled={saving || lineItems.length === 0}
+                                        className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl font-black text-sm transition shadow-md disabled:opacity-50 cursor-pointer"
+                                        style={{
+                                            background: isConnected ? '#10b981' : '#f59e0b',
+                                            color: isConnected ? '#fff' : '#000',
+                                        }}
+                                        onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
+                                        onMouseLeave={e => e.currentTarget.style.opacity = '1.0'}
+                                    >
+                                        <span className="material-symbols-outlined text-[18px]">
+                                            {saving ? 'sync' : (isConnected ? 'save' : 'cloud_upload')}
+                                        </span>
+                                        {saving
+                                            ? 'Saving Quote...'
+                                            : (isConnected ? 'Save Quote & Update Deal' : `Save Offline Quote (Queues for ${isBusy ? 'BUSY' : 'Tally'} Sync)`)}
+                                    </button>
+                                </div>
                                 <span className="text-[10px]" style={{ color: T.textMuted }}>
                                     {isConnected
                                         ? `✓ Live ${erpLabel} connection verified · Stock will be reserved.`
@@ -1050,6 +1129,15 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, canEdit = true })
                 </div>
                 </>
             )}
+
+            <DealDocumentPreviewModal
+                isOpen={docModal.isOpen}
+                onClose={() => setDocModal(prev => ({ ...prev, isOpen: false }))}
+                deal={deal}
+                docType={docModal.docType}
+                initialTab={docModal.initialTab}
+                onSent={() => { if (onDealUpdated) onDealUpdated() }}
+            />
         </div>
     )
 }

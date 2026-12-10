@@ -6,8 +6,9 @@ import { setDealSyncStatus } from '../../store/dealsSlice'
 import { profileCache, getCachePrefix } from '../../utils/cacheUtils'
 import { T } from '../../constants/theme'
 import ConfirmModal from '../ui/ConfirmModal'
+import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
-import { isFeatureUnlockedStrict } from '../../utils/licensing'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 /**
  * BusyFulfillmentStepper
@@ -38,6 +39,22 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
     const role = useSelector(state => state.auth?.role)
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
+    const pdfUnlocked = isFeatureUnlockedStrict(entitlements, 'pdfReports', role)
+    const [docModal, setDocModal] = useState({ isOpen: false, docType: 'SALES_ORDER', initialTab: 'preview' })
+
+    const openStepDoc = (docType, initialTab = 'preview') => {
+        if (!pdfUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'pdfReports', 'PDF & Excel Reports')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
+        if (!erpUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
+        setDocModal({ isOpen: true, docType, initialTab })
+    }
     const reduxSync = useSelector(state => state.deals?.syncStatuses?.[deal?.id])
     const { isConfigured, isConnected, busyCompanyName } = useSelector(
         state => state.deals?.busyConnection || {}
@@ -327,7 +344,7 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
         }
     }
 
-    const renderStepNode = (stepNumber, title, subtext, status, testId) => {
+    const renderStepNode = (stepNumber, title, subtext, status, testId, docType) => {
         const isCompleted = status === 'COMPLETED'
         const isNodeQueued = status === 'QUEUED'
         const isReady = status === 'READY'
@@ -402,6 +419,29 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                 >
                     {status === 'QUEUED' ? 'Queued in SQS' : (status === 'QUOTE_NEEDED' ? 'Quote Needed' : status)}
                 </span>
+
+                {isCompleted && docType && (
+                    <div className="flex items-center justify-center gap-1 mt-1.5">
+                        <button
+                            type="button"
+                            onClick={() => openStepDoc(docType, 'preview')}
+                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
+                            style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textPrimary }}
+                        >
+                            <span className="material-symbols-outlined text-[12px]">visibility</span>
+                            PDF
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => openStepDoc(docType, 'send')}
+                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
+                            style={{ background: T.primaryDim, borderColor: T.primary + '40', color: T.primary }}
+                        >
+                            <span className="material-symbols-outlined text-[12px]">send</span>
+                            Send
+                        </button>
+                    </div>
+                )}
             </div>
         )
     }
@@ -457,7 +497,8 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                     '1. Sales Order',
                     liveSO || (step1Completed ? 'SO Created' : (!hasLineItems ? 'Quote Required' : 'Stock Reserved')),
                     step1Status,
-                    'stepper-step-sales-order'
+                    'stepper-step-sales-order',
+                    'SALES_ORDER'
                 )}
 
                 {/* Step 2 */}
@@ -466,7 +507,8 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                     '2. Sale Challan',
                     liveDN || (step2Completed ? 'Challan Dispatched' : 'Material Center Dispatch'),
                     step2Status,
-                    'stepper-step-dispatched'
+                    'stepper-step-dispatched',
+                    'DELIVERY_NOTE'
                 )}
 
                 {/* Step 3 */}
@@ -475,7 +517,8 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                     '3. Sales Invoice',
                     liveINV || (step3Completed ? 'Invoice Synced' : 'Tax Invoice & Dues'),
                     step3Status,
-                    'stepper-step-invoiced'
+                    'stepper-step-invoiced',
+                    'SALES_INVOICE'
                 )}
             </div>
 
@@ -659,6 +702,15 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                 confirmColor={confirmModal.confirmColor}
                 onConfirm={confirmModal.onConfirm}
                 onCancel={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+            />
+
+            <DealDocumentPreviewModal
+                isOpen={docModal.isOpen}
+                onClose={() => setDocModal(prev => ({ ...prev, isOpen: false }))}
+                deal={deal}
+                docType={docModal.docType}
+                initialTab={docModal.initialTab}
+                onSent={() => { if (onStatusUpdated) onStatusUpdated() }}
             />
         </div>
     )

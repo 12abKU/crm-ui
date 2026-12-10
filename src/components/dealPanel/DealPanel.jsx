@@ -230,6 +230,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                     onQuoteSaved={() => {
                         loadProfile(deal.id, true)
                     }}
+                    onDealUpdated={() => loadProfile(deal.id, true)}
                 />
             )
             case 'account':      return <DealPanelAccount deal={activeDeal} />

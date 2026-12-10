@@ -6,8 +6,9 @@ import { setDealSyncStatus } from '../../store/dealsSlice'
 import { profileCache, getCachePrefix } from '../../utils/cacheUtils'
 import { T } from '../../constants/theme'
 import ConfirmModal from '../ui/ConfirmModal'
+import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
-import { isFeatureUnlockedStrict } from '../../utils/licensing'
+import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 
 /**
  * TallyFulfillmentStepper
@@ -38,6 +39,21 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     const role = useSelector(state => state.auth?.role)
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
+    const pdfUnlocked = isFeatureUnlockedStrict(entitlements, 'pdfReports', role)
+    const [docModal, setDocModal] = useState({ isOpen: false, docType: 'SALES_ORDER', initialTab: 'preview' })
+    const [complianceModal, setComplianceModal] = useState({
+        isOpen: false,
+        mode: 'DISPATCH', // 'DISPATCH' | 'INVOICE'
+        actionDate: new Date().toISOString().slice(0, 10),
+        trackingNumber: '',
+        transporterName: deal?.transporterName || '',
+        transporterId: deal?.transporterId || '',
+        vehicleNumber: deal?.vehicleNumber || '',
+        distanceKm: deal?.dispatchDistanceKm || '',
+        ewayBillNo: deal?.ewayBillNo || '',
+        irn: deal?.einvoiceIrn || '',
+        itemQtyOverrides: {},
+    })
     const reduxSync = useSelector(state => state.deals?.syncStatuses?.[deal?.id])
     const { isConfigured, isConnected, tallyCompanyName } = useSelector(
         state => state.deals?.tallyConnection || {}
@@ -221,13 +237,13 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
         proceedCreateSalesOrder()
     }
 
-    const proceedDispatch = async () => {
+    const proceedDispatch = async (payload = {}) => {
         setActionLoading(true)
         setActionError(null)
         setActionSuccess(null)
         try {
             try { profileCache.delete(`${getCachePrefix()}:${deal.id}`) } catch (_) {}
-            await tallyAPI.dispatchDeal(deal.id, {})
+            await tallyAPI.dispatchDeal(deal.id, payload)
             dispatch(setDealSyncStatus({ dealId: deal.id, tallySyncStatus: 'QUEUED' }))
             if (!isConnected) {
                 setActionSuccess('Delivery Note enqueued to AWS SQS! It will automatically sync to Tally when your Desktop Bridge connects.')
@@ -243,6 +259,26 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
         }
     }
 
+    const openComplianceModal = (mode) => {
+        const overrides = {}
+        ;(lineItems || []).forEach(it => {
+            overrides[it.itemName] = Number(it.quantity) || 1
+        })
+        setComplianceModal({
+            isOpen: true,
+            mode,
+            actionDate: new Date().toISOString().slice(0, 10),
+            trackingNumber: liveDN || `DN-CRM-${deal.id}`,
+            transporterName: deal?.transporterName || '',
+            transporterId: deal?.transporterId || '',
+            vehicleNumber: deal?.vehicleNumber || '',
+            distanceKm: deal?.dispatchDistanceKm || '',
+            ewayBillNo: deal?.ewayBillNo || '',
+            irn: deal?.einvoiceIrn || '',
+            itemQtyOverrides: overrides,
+        })
+    }
+
     const handleDispatch = () => {
         if (!isConfigured) {
             setActionError('Tally is not configured for your company. Please enter your Tally details in Settings first.')
@@ -253,25 +289,25 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 isOpen: true,
                 title: 'Deal Not Won Yet',
                 message: `This deal is currently in "${stageDisplay}" stage (not Closed Won). Are you sure you still want to generate a Delivery Challan in Tally before winning this deal?`,
-                confirmText: 'Yes, Dispatch Goods',
+                confirmText: 'Continue to Dispatch Details',
                 confirmColor: '#8b5cf6',
                 onConfirm: () => {
                     setConfirmModal(prev => ({ ...prev, isOpen: false }))
-                    proceedDispatch()
+                    openComplianceModal('DISPATCH')
                 }
             })
             return
         }
-        proceedDispatch()
+        openComplianceModal('DISPATCH')
     }
 
-    const proceedInvoice = async () => {
+    const proceedInvoice = async (payload = {}) => {
         setActionLoading(true)
         setActionError(null)
         setActionSuccess(null)
         try {
             try { profileCache.delete(`${getCachePrefix()}:${deal.id}`) } catch (_) {}
-            await tallyAPI.invoiceDeal(deal.id, {})
+            await tallyAPI.invoiceDeal(deal.id, payload)
             dispatch(setDealSyncStatus({ dealId: deal.id, tallySyncStatus: 'QUEUED' }))
             if (!isConnected) {
                 setActionSuccess('Sales Tax Invoice enqueued to AWS SQS! It will automatically sync to Tally when your Desktop Bridge connects.')
@@ -297,16 +333,64 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 isOpen: true,
                 title: 'Deal Not Won Yet',
                 message: `This deal is currently in "${stageDisplay}" stage (not Closed Won). Are you sure you still want to generate a Sales Invoice in Tally before winning this deal?`,
-                confirmText: 'Yes, Generate Invoice',
+                confirmText: 'Continue to Invoice Details',
                 confirmColor: '#10b981',
                 onConfirm: () => {
                     setConfirmModal(prev => ({ ...prev, isOpen: false }))
-                    proceedInvoice()
+                    openComplianceModal('INVOICE')
                 }
             })
             return
         }
-        proceedInvoice()
+        openComplianceModal('INVOICE')
+    }
+
+    const submitComplianceModal = (e) => {
+        e.preventDefault()
+        const m = complianceModal
+        setComplianceModal(prev => ({ ...prev, isOpen: false }))
+        if (m.mode === 'DISPATCH') {
+            const itemsPayload = (lineItems || []).map(it => ({
+                itemName: it.itemName,
+                dispatchQuantity: Number(m.itemQtyOverrides?.[it.itemName] ?? it.quantity) || 1,
+                godownName: it.godownName || 'Main Location',
+            }))
+            proceedDispatch({
+                dispatchDate: m.actionDate || null,
+                trackingNumber: m.trackingNumber?.trim() || null,
+                transporterName: m.transporterName?.trim() || null,
+                transporterId: m.transporterId?.trim() || null,
+                vehicleNumber: m.vehicleNumber?.trim() || null,
+                distanceKm: m.distanceKm !== '' ? Number(m.distanceKm) : null,
+                ewayBillNo: m.ewayBillNo?.trim() || null,
+                items: itemsPayload,
+            })
+        } else {
+            proceedInvoice({
+                invoiceDate: m.actionDate || null,
+                trackingNumber: m.trackingNumber?.trim() || null,
+                transporterName: m.transporterName?.trim() || null,
+                transporterId: m.transporterId?.trim() || null,
+                vehicleNumber: m.vehicleNumber?.trim() || null,
+                distanceKm: m.distanceKm !== '' ? Number(m.distanceKm) : null,
+                ewayBillNo: m.ewayBillNo?.trim() || null,
+                irn: m.irn?.trim() || null,
+            })
+        }
+    }
+
+    const openStepDoc = (docType, initialTab = 'preview') => {
+        if (!pdfUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'pdfReports', 'PDF & Excel Reports')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
+        if (!erpUnlocked) {
+            const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
+            triggerUpgradePrompt({ featureKey: meta.key, featureLabel: meta.label })
+            return
+        }
+        setDocModal({ isOpen: true, docType, initialTab })
     }
 
     const handleRetry = async () => {
@@ -327,7 +411,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
         }
     }
 
-    const renderStepNode = (stepNumber, title, subtext, status, testId) => {
+    const renderStepNode = (stepNumber, title, subtext, status, testId, docType) => {
         const isCompleted = status === 'COMPLETED'
         const isNodeQueued = status === 'QUEUED'
         const isReady = status === 'READY'
@@ -402,6 +486,33 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 >
                     {status === 'QUEUED' ? 'Queued in SQS' : (status === 'QUOTE_NEEDED' ? 'Quote Needed' : status)}
                 </span>
+
+                {isCompleted && docType && (
+                    <div className="flex items-center justify-center gap-1 mt-1.5">
+                        <button
+                            type="button"
+                            data-testid={`tally-preview-${docType.toLowerCase()}-btn`}
+                            onClick={() => openStepDoc(docType, 'preview')}
+                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
+                            style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textPrimary }}
+                            title="Preview & Download PDF"
+                        >
+                            <span className="material-symbols-outlined text-[12px]">visibility</span>
+                            PDF
+                        </button>
+                        <button
+                            type="button"
+                            data-testid={`tally-send-${docType.toLowerCase()}-btn`}
+                            onClick={() => openStepDoc(docType, 'send')}
+                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer hover:opacity-90"
+                            style={{ background: T.primaryDim, borderColor: T.primary + '40', color: T.primary }}
+                            title="Send to Customer (Email / WhatsApp)"
+                        >
+                            <span className="material-symbols-outlined text-[12px]">send</span>
+                            Send
+                        </button>
+                    </div>
+                )}
             </div>
         )
     }
@@ -457,7 +568,8 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     '1. Sales Order',
                     liveSO || (step1Completed ? 'SO Created' : (!hasLineItems ? 'Quote Required' : 'Stock Reserved')),
                     step1Status,
-                    'stepper-step-sales-order'
+                    'stepper-step-sales-order',
+                    'SALES_ORDER'
                 )}
 
                 {/* Step 2 */}
@@ -466,7 +578,8 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     '2. Delivery Note',
                     liveDN || (step2Completed ? 'Challan Dispatched' : 'Warehouse Dispatch'),
                     step2Status,
-                    'stepper-step-dispatched'
+                    'stepper-step-dispatched',
+                    'DELIVERY_NOTE'
                 )}
 
                 {/* Step 3 */}
@@ -475,7 +588,8 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     '3. Sales Invoice',
                     liveINV || (step3Completed ? 'Invoice Synced' : 'Tax Invoice & Dues'),
                     step3Status,
-                    'stepper-step-invoiced'
+                    'stepper-step-invoiced',
+                    'SALES_INVOICE'
                 )}
             </div>
 
@@ -659,6 +773,169 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 confirmColor={confirmModal.confirmColor}
                 onConfirm={confirmModal.onConfirm}
                 onCancel={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
+            />
+
+            {/* Dispatch & B2B Compliance Modal */}
+            {complianceModal.isOpen && (
+                <div className="fixed inset-0 z-[1150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <form
+                        onSubmit={submitComplianceModal}
+                        data-testid="tally-compliance-modal"
+                        className="w-full max-w-lg rounded-2xl border p-5 shadow-2xl flex flex-col gap-3.5 max-h-[90vh] overflow-y-auto"
+                        style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                    >
+                        <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: T.borderSubtle }}>
+                            <h3 className="text-sm font-black">
+                                {complianceModal.mode === 'DISPATCH' ? 'Delivery Challan & Dispatch Compliance' : 'Sales Tax Invoice & e-Way / e-Invoice Details'}
+                            </h3>
+                            <button type="button" onClick={() => setComplianceModal(p => ({ ...p, isOpen: false }))} className="p-1 cursor-pointer" style={{ color: T.textMuted }}>
+                                <span className="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+
+                        {(Number(deal?.amount) || 0) >= 50000 && (
+                            <div className="p-2.5 rounded-xl border text-[11px] font-semibold flex items-center gap-2" style={{ background: 'rgba(245, 158, 11, 0.1)', borderColor: 'rgba(245, 158, 11, 0.3)', color: '#d97706' }}>
+                                <span className="material-symbols-outlined text-[16px]">verified_user</span>
+                                <span>Deal value exceeds ₹50,000 — e-Way Bill, Vehicle No., and Distance (km) recommended for B2B compliance.</span>
+                            </div>
+                        )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>
+                                    {complianceModal.mode === 'DISPATCH' ? 'Dispatch Date' : 'Invoice Date'}
+                                </label>
+                                <input
+                                    type="date"
+                                    value={complianceModal.actionDate}
+                                    onChange={e => setComplianceModal(p => ({ ...p, actionDate: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Tracking / Challan No.</label>
+                                <input
+                                    type="text"
+                                    value={complianceModal.trackingNumber}
+                                    onChange={e => setComplianceModal(p => ({ ...p, trackingNumber: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Transporter Name</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Blue Dart / VRL Logistics"
+                                    value={complianceModal.transporterName}
+                                    onChange={e => setComplianceModal(p => ({ ...p, transporterName: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Vehicle Number</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. MH12AB1234"
+                                    value={complianceModal.vehicleNumber}
+                                    onChange={e => setComplianceModal(p => ({ ...p, vehicleNumber: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>Distance (km)</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    placeholder="e.g. 120"
+                                    value={complianceModal.distanceKm}
+                                    onChange={e => setComplianceModal(p => ({ ...p, distanceKm: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>e-Way Bill No. (Optional)</label>
+                                <input
+                                    type="text"
+                                    placeholder="12-digit e-Way Bill No."
+                                    value={complianceModal.ewayBillNo}
+                                    onChange={e => setComplianceModal(p => ({ ...p, ewayBillNo: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                        </div>
+
+                        {complianceModal.mode === 'INVOICE' && (
+                            <div>
+                                <label className="block text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>e-Invoice IRN (Optional)</label>
+                                <input
+                                    type="text"
+                                    placeholder="64-character GST Invoice Reference Number"
+                                    value={complianceModal.irn}
+                                    onChange={e => setComplianceModal(p => ({ ...p, irn: e.target.value }))}
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                        )}
+
+                        {complianceModal.mode === 'DISPATCH' && Array.isArray(lineItems) && lineItems.length > 0 && (
+                            <div className="border rounded-xl p-2.5 flex flex-col gap-2" style={{ borderColor: T.borderSubtle, background: T.surfaceRaised }}>
+                                <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>Dispatch Quantities (Partial Dispatch Supported)</p>
+                                {lineItems.map(it => (
+                                    <div key={it.id || it.itemName} className="flex items-center justify-between gap-2 text-xs">
+                                        <span className="truncate font-semibold">{it.itemName}</span>
+                                        <input
+                                            type="number"
+                                            min="0.01"
+                                            step="0.01"
+                                            value={complianceModal.itemQtyOverrides?.[it.itemName] ?? it.quantity}
+                                            onChange={e => setComplianceModal(p => ({
+                                                ...p,
+                                                itemQtyOverrides: { ...p.itemQtyOverrides, [it.itemName]: e.target.value }
+                                            }))}
+                                            className="w-24 px-2 py-1 rounded-lg border text-right text-xs"
+                                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <div className="flex items-center justify-end gap-2 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
+                            <button
+                                type="button"
+                                onClick={() => setComplianceModal(p => ({ ...p, isOpen: false }))}
+                                className="px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer"
+                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                data-testid="tally-compliance-submit-btn"
+                                className="px-5 py-2 rounded-xl text-white text-xs font-black cursor-pointer"
+                                style={{ background: complianceModal.mode === 'DISPATCH' ? '#8b5cf6' : '#10b981' }}
+                            >
+                                {complianceModal.mode === 'DISPATCH' ? 'Enqueue Delivery Note' : 'Enqueue Sales Invoice'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            <DealDocumentPreviewModal
+                isOpen={docModal.isOpen}
+                onClose={() => setDocModal(prev => ({ ...prev, isOpen: false }))}
+                deal={deal}
+                docType={docModal.docType}
+                initialTab={docModal.initialTab}
+                onSent={() => { if (onStatusUpdated) onStatusUpdated() }}
             />
         </div>
     )
