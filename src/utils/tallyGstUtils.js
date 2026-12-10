@@ -79,6 +79,58 @@ export function computeGstSplit(sellerGstin, buyerGstin, taxableAmount, gstRate)
     }
 }
 
+export function computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems = []) {
+    const base = computeGstSplit(sellerGstin, buyerGstin, 0, 0)
+    let totalGross = 0
+    let totalDiscount = 0
+    let totalTaxable = 0
+    let totalCgst = 0
+    let totalSgst = 0
+    let totalIgst = 0
+    const rates = new Set()
+
+    ;(Array.isArray(lineItems) ? lineItems : []).forEach(item => {
+        const qty = Number(item.quantity) || 0
+        const rate = Number(item.rate ?? item.unitPrice ?? 0)
+        const discPct = Number(item.discountPercent) || 0
+        const { gross, discount, taxable } = computeLineItemAmounts(qty, rate, discPct)
+        const rawRate = item.taxRate ?? item.gstRate
+        const gstRate = (rawRate !== '' && rawRate != null) ? Number(rawRate) : 18.0
+        rates.add(gstRate)
+
+        const split = computeGstSplit(sellerGstin, buyerGstin, taxable, gstRate)
+        totalGross += gross
+        totalDiscount += discount
+        totalTaxable += taxable
+        totalCgst += split.cgstAmount
+        totalSgst += split.sgstAmount
+        totalIgst += split.igstAmount
+    })
+
+    const round2 = (n) => Math.round(n * 100) / 100
+    const totalGst = round2(totalCgst + totalSgst + totalIgst)
+    const exactGross = totalTaxable + totalGst
+    const netPayable = Math.round(exactGross)
+    const singleRate = rates.size === 1 ? Array.from(rates)[0] : null
+
+    return {
+        ...base,
+        totalGross: round2(totalGross),
+        totalDiscount: round2(totalDiscount),
+        totalTaxable: round2(totalTaxable),
+        cgstRate: singleRate !== null ? singleRate / 2 : 'Mixed',
+        sgstRate: singleRate !== null ? singleRate / 2 : 'Mixed',
+        igstRate: singleRate !== null ? singleRate : 'Mixed',
+        cgstAmount: round2(totalCgst),
+        sgstAmount: round2(totalSgst),
+        igstAmount: round2(totalIgst),
+        totalGst,
+        exactGross,
+        roundOff: round2(netPayable - exactGross),
+        netPayable,
+    }
+}
+
 export function getStepperStepStatus(currentStatus, step) {
     const stageOrder = {
         'NONE': 0,

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
-import { computeGstSplit } from '../../utils/tallyGstUtils'
+import { computeMixedQuoteSummary } from '../../utils/tallyGstUtils'
 import { T } from '../../constants/theme'
 import TallyConnectionBadge from './TallyConnectionBadge'
 import BusyConnectionBadge from './BusyConnectionBadge'
@@ -78,24 +78,10 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder }) {
         }
     }, [deal?.id, erpUnlocked, isBusy])
 
-    // Compute aggregated totals
+    // Compute aggregated totals line-by-line (handles mixed GST rates accurately)
     const buyerGstin = deal?.account?.gstin || ''
-    let totalTaxable = 0
-    let maxGstRate = 18.0
-
-    lineItems.forEach(item => {
-        const qty = Number(item.quantity) || 0
-        const rate = Number(item.rate ?? item.unitPrice ?? 0)
-        const discPct = Number(item.discountPercent) || 0
-        const gross = qty * rate
-        const discount = gross * (discPct / 100)
-        totalTaxable += (gross - discount)
-        if (item.taxRate || item.gstRate) {
-            maxGstRate = Math.max(maxGstRate, Number(item.taxRate || item.gstRate))
-        }
-    })
-
-    const taxSplit = computeGstSplit(sellerGstin, buyerGstin, totalTaxable, maxGstRate)
+    const taxSplit = computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems)
+    const totalTaxable = taxSplit.totalTaxable
 
     const promptUpgrade = () => {
         const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')

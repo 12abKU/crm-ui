@@ -6,7 +6,7 @@ import { fetchTallyConnectionStatus, fetchBusyConnectionStatus } from '../../sto
 import {
     checkGodownAvailability,
     computeLineItemAmounts,
-    computeGstSplit,
+    computeMixedQuoteSummary,
 } from '../../utils/tallyGstUtils'
 import { checkMaterialCenterAvailability } from '../../utils/busyGstUtils'
 import { T } from '../../constants/theme'
@@ -321,14 +321,6 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
     // Calculations & aggregation (line-by-line GST prevents mixed-rate drift)
     const buyerGstin = deal?.account?.gstin || ''
-    let totalGross = 0
-    let totalDiscount = 0
-    let totalTaxable = 0
-    let totalCgst = 0
-    let totalSgst = 0
-    let totalIgst = 0
-    const distinctRates = new Set()
-
     const computedRows = lineItems.map(item => {
         const { gross, discount, taxable } = computeLineItemAmounts(
             Number(item.quantity) || 0,
@@ -336,18 +328,6 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             Number(item.discountPercent) || 0
         )
 
-        const lineRate = item.taxRate !== '' && item.taxRate != null ? Number(item.taxRate) : 18.0
-        distinctRates.add(lineRate)
-        const lineGst = computeGstSplit(sellerGstin, buyerGstin, taxable, lineRate)
-
-        totalGross += gross
-        totalDiscount += discount
-        totalTaxable += taxable
-        totalCgst += lineGst.cgstAmount
-        totalSgst += lineGst.sgstAmount
-        totalIgst += lineGst.igstAmount
-
-        // Live location stock availability
         const matchedCatalog = inventory.find(inv => (inv.itemName || inv.busyItemName || inv.tallyItemName) === item.itemName)
         let availability = null
         if (matchedCatalog) {
@@ -367,26 +347,10 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
         }
     })
 
-    const baseCtx = computeGstSplit(sellerGstin, buyerGstin, 0, 0)
-    const totalGst = Math.round((totalCgst + totalSgst + totalIgst) * 100) / 100
-    const exactGross = totalTaxable + totalGst
-    const netPayableVal = Math.round(exactGross)
-    const singleRate = distinctRates.size === 1 ? Array.from(distinctRates)[0] : null
-    const gstSplit = {
-        sellerState: baseCtx.sellerState,
-        buyerState: baseCtx.buyerState,
-        isIntrastate: baseCtx.isIntrastate,
-        cgstRate: singleRate !== null ? singleRate / 2 : 'Mixed',
-        sgstRate: singleRate !== null ? singleRate / 2 : 'Mixed',
-        igstRate: singleRate !== null ? singleRate : 'Mixed',
-        cgstAmount: Math.round(totalCgst * 100) / 100,
-        sgstAmount: Math.round(totalSgst * 100) / 100,
-        igstAmount: Math.round(totalIgst * 100) / 100,
-        totalGst,
-        exactGross,
-        roundOff: Math.round((netPayableVal - exactGross) * 100) / 100,
-        netPayable: netPayableVal,
-    }
+    const gstSplit = computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems)
+    const totalGross = gstSplit.totalGross
+    const totalDiscount = gstSplit.totalDiscount
+    const totalTaxable = gstSplit.totalTaxable
 
     const handleSaveQuote = async () => {
         if (!deal?.id) return
