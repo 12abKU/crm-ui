@@ -1,6 +1,5 @@
 import React from 'react'
 import {
-    IconActivity,
     IconAddressBook,
     IconAdjustments,
     IconAlertCircle,
@@ -47,6 +46,7 @@ import {
     IconChecks,
     IconChevronDown,
     IconChevronLeft,
+    IconChevronRight,
     IconChevronsDown,
     IconChevronUp,
     IconCircle,
