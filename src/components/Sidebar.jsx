@@ -369,6 +369,7 @@ export default function Sidebar() {
                                         if (
                                             item.to === '/documents' ||
                                             item.to === '/de-duplication' ||
+                                            item.to === '/migration' ||
                                             item.to === '/org' ||
                                             item.to === '/audit-log' ||
                                             item.to === '/privacy' ||

@@ -95,9 +95,46 @@ export default function ImportProgressToast() {
             }, 9000)
         }
 
+        const onMigrationProgress = (e) => {
+            const p = e?.detail
+            if (!p) return
+            clearTimeout(progressTimerRef.current)
+            clearTimeout(closeTimerRef.current)
+            const st = p.status || 'RUNNING'
+            if (st === 'COMPLETED' || st === 'COMPLETED_WITH_ERRORS') {
+                setState({
+                    visible: true,
+                    status: st === 'COMPLETED_WITH_ERRORS' ? 'error' : 'success',
+                    progress: 100,
+                    fileName: `Migration #${p.jobId}`,
+                    message: `Finished: ${p.moduleCreated ?? 0} created, ${p.moduleUpdated ?? 0} updated, ${p.moduleFailed ?? 0} failed`,
+                })
+                closeTimerRef.current = setTimeout(() => {
+                    setState(prev => ({ ...prev, visible: false }))
+                }, 8000)
+            } else if (st === 'FAILED') {
+                setState({
+                    visible: true,
+                    status: 'error',
+                    progress: 100,
+                    fileName: `Migration #${p.jobId}`,
+                    message: 'Migration failed. Check Migration History for error details.',
+                })
+            } else {
+                setState({
+                    visible: true,
+                    status: 'importing',
+                    progress: 65,
+                    fileName: `Migration #${p.jobId}`,
+                    message: `Migrating ${p.currentModule || 'records'} (${p.moduleProcessed ?? 0} processed)...`,
+                })
+            }
+        }
+
         window.addEventListener('crm-import-start', onStart)
         window.addEventListener('crm-import-success', onSuccess)
         window.addEventListener('crm-import-error', onError)
+        window.addEventListener('crm-migration-progress', onMigrationProgress)
 
         return () => {
             clearTimeout(progressTimerRef.current)
@@ -105,6 +142,7 @@ export default function ImportProgressToast() {
             window.removeEventListener('crm-import-start', onStart)
             window.removeEventListener('crm-import-success', onSuccess)
             window.removeEventListener('crm-import-error', onError)
+            window.removeEventListener('crm-migration-progress', onMigrationProgress)
         }
     }, [])
 

@@ -134,6 +134,17 @@ export function useWebSocket(token, onNotification) {
                             }
                         }
                     })
+
+                    client.subscribe(`/topic/company/${loggedCompanyId}/migration`, (message) => {
+                        if (message.body) {
+                            try {
+                                const migProgress = JSON.parse(message.body)
+                                window.dispatchEvent(new CustomEvent('crm-migration-progress', { detail: migProgress }))
+                            } catch (e) {
+                                console.error('Failed to parse migration progress message', e)
+                            }
+                        }
+                    })
                 }
 
             },

@@ -11,6 +11,7 @@ export const ROUTE_FEATURE_MAP = {
   '/org': { key: 'orgHierarchy', label: 'Org Chart & Hierarchy' },
   '/documents': { key: 'documents', label: 'Document Vault' },
   '/de-duplication': { key: 'deduplication', label: 'De-Duplication Engine' },
+  '/migration': { key: 'dataMigration', label: 'CRM Data Migration' },
   '/erp': { key: 'erpSync', label: 'Accounting & ERP Bridge' },
   '/audit-log': { key: 'auditLogs', label: 'Audit Log Trail' },
   '/privacy': { key: 'privacyCompliance', label: 'DPDP Privacy & Compliance' },
@@ -22,6 +23,7 @@ export const SETTINGS_TAB_FEATURE_MAP = {
   custom_fields: { key: 'customFields', label: 'Custom CRM Fields' },
   integrations: { key: 'webhooks', label: 'Webhooks & Integrations' },
   data_export: { key: 'pdfReports', label: 'Full Data Export & Reports' },
+  data_migration: { key: 'dataMigration', label: 'CRM Data Migration' },
   erp: { key: 'erpSync', label: 'Accounting & ERP Bridge' },
   tally: { key: 'erpSync', label: 'Accounting & ERP Bridge' },
 }

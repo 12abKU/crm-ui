@@ -33,6 +33,7 @@ const PlatformTickets = lazy(() => import('./pages/PlatformTickets'))
 const Support = lazy(() => import('./pages/Support'))
 const AuditLogPage = lazy(() => import('./pages/AuditLogPage'))
 const DeDuplicationPage = lazy(() => import('./pages/DeDuplicationPage'))
+const DataMigration = lazy(() => import('./pages/DataMigration'))
 const DocumentList = lazy(() => import('./pages/DocumentList'))
 const TeammatesChat = lazy(() => import('./pages/TeammatesChat'))
 const PrivacyCompliance = lazy(() => import('./pages/PrivacyCompliance'))
@@ -395,6 +396,7 @@ export default function App() {
         <Route path="/support" element={<CrmLayout><Support /></CrmLayout>} />
         <Route path="/audit-log" element={<CrmLayout><AuditLogPage /></CrmLayout>} />
         <Route path="/de-duplication" element={<CrmLayout><DeDuplicationPage /></CrmLayout>} />
+        <Route path="/migration" element={<CrmLayout><DataMigration /></CrmLayout>} />
         <Route path="/documents" element={<CrmLayout><DocumentList /></CrmLayout>} />
         <Route path="/privacy" element={<CrmLayout><PrivacyCompliance /></CrmLayout>} />
 

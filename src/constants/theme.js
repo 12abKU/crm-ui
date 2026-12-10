@@ -932,6 +932,7 @@ export const NAV_GROUPS = [
             { to: '/org', icon: 'corporate_fare', label: 'Organization', adminOnly: true },
             { to: '/documents', icon: 'description', label: 'Documents', adminOnly: true },
             { to: '/de-duplication', icon: 'cleaning_services', label: 'De-Duplication', adminOnly: true },
+            { to: '/migration', icon: 'move_up', label: 'Data Migration', adminOnly: true },
         ],
     },
     {
@@ -961,6 +962,7 @@ export const NAV_LINKS = [
     { to: '/org', icon: 'corporate_fare', label: 'Organization' },
     { to: '/documents', icon: 'description', label: 'Documents' },
     { to: '/de-duplication', icon: 'cleaning_services', label: 'De-Duplication' },
+    { to: '/migration', icon: 'move_up', label: 'Data Migration', adminOnly: true },
     { to: '/erp', icon: 'account_balance', label: 'Accounting & ERP', adminOnly: true },
     { to: '/settings', icon: 'settings', label: 'Settings' },
 ]
