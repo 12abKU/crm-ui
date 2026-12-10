@@ -11,6 +11,7 @@ import { timeAgo } from '../utils/date'
 import { usePermissions } from '../hooks/usePermission'
 import SearchableSelect from '../components/SearchableSelect'
 import InlineEdit from '../components/InlineEdit'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── InfoCard ──────────────────────────────────────────────────
 const InfoCard = ({ label, children, value }) => (
@@ -31,7 +32,7 @@ const LinkedCard = ({ icon, iconBg, iconColor, label, title, subtitle, badge, on
             style={{ background: T.borderSubtle, border: `1px dashed ${T.border}` }}>
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                 style={{ background: T.surfaceHigh }}>
-                <span className="material-symbols-outlined text-[18px]" style={{ color: T.border }}>{icon}</span>
+                <AppIcon name={icon} className="text-[18px]" style={{ color: T.border }} />
             </div>
             <div>
                 <p className="text-[10px] font-black uppercase tracking-widest mb-0.5" style={{ color: T.textMuted }}>{label}</p>
@@ -65,8 +66,8 @@ const LinkedCard = ({ icon, iconBg, iconColor, label, title, subtitle, badge, on
                 {subtitle && <p className="text-[11px] mt-0.5" style={{ color: T.textMuted }}>{subtitle}</p>}
                 {badge}
             </div>
-            <span className="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                style={{ color: T.primary }}>arrow_forward</span>
+            <AppIcon name="arrow_forward" className="text-[16px] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                style={{ color: T.primary }} />
         </button>
     )
 }
@@ -254,8 +255,8 @@ export default function ActivityProfile() {
                 <div className="flex flex-col items-center gap-3">
                     <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
                         style={{ background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[30px]"
-                            style={{ color: T.primary }}>event_note</span>
+                        <AppIcon name="event_note" className="filled text-[30px]"
+                            style={{ color: T.primary }} />
                     </div>
                     <p className="text-sm font-bold" style={{ color: T.textPrimary }}>Activity not found</p>
                     <p className="text-[12px]" style={{ color: T.textMuted }}>
@@ -266,7 +267,7 @@ export default function ActivityProfile() {
                         style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                         onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                         onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                        <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                        <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                         Back
                     </button>
                 </div>
@@ -290,7 +291,7 @@ export default function ActivityProfile() {
                     style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                     onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                     onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                    <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                    <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                     Back
                 </button>
 
@@ -322,8 +323,8 @@ export default function ActivityProfile() {
                                     border: `1.5px solid ${s.color}40`,
                                     boxShadow: `0 0 20px ${s.color}20`,
                                 }}>
-                                <span className="material-symbols-outlined filled text-[28px]"
-                                    style={{ color: s.color }}>{s.icon}</span>
+                                <AppIcon name={s.icon} className="filled text-[28px]"
+                                    style={{ color: s.color }} />
                             </div>
 
                             <div>
@@ -377,9 +378,7 @@ export default function ActivityProfile() {
                             onMouseLeave={e => e.currentTarget.style.background = activity.completed
                                 ? 'rgba(34,197,94,0.18)'
                                 : T.heroBadgeBg}>
-                            <span className="material-symbols-outlined text-[16px]">
-                                {activity.completed ? 'undo' : 'check_circle'}
-                            </span>
+                            <AppIcon name={activity.completed ? 'undo' : 'check_circle'} className="text-[16px]" />
                             {completing ? 'Saving...' : activity.completed ? 'Mark Incomplete' : 'Mark Complete'}
                         </button>
                     </div>
@@ -394,8 +393,8 @@ export default function ActivityProfile() {
                         {/* Activity details card */}
                         <div className="rounded-2xl p-6" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                             <div className="flex items-center gap-2 mb-5">
-                                <span className="material-symbols-outlined filled text-[16px]"
-                                    style={{ color: T.primary }}>info</span>
+                                <AppIcon name="info" className="filled text-[16px]"
+                                    style={{ color: T.primary }} />
                                 <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Activity Details</h3>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -407,8 +406,8 @@ export default function ActivityProfile() {
                                         onSave={v => updateField('type', v)}
                                     >
                                         <div className="flex items-center gap-2 mt-0.5">
-                                            <span className="material-symbols-outlined filled text-[14px]"
-                                                style={{ color: s.color }}>{s.icon}</span>
+                                            <AppIcon name={s.icon} className="filled text-[14px]"
+                                                style={{ color: s.color }} />
                                             <span className="text-sm font-semibold" style={{ color: T.textPrimary }}>
                                                 {activity.type}
                                             </span>
@@ -449,7 +448,7 @@ export default function ActivityProfile() {
                                         {activity.reminderAt ? (
                                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold mt-0.5 w-fit"
                                                 style={{ background: T.warningDim, color: T.warning }}>
-                                                <span className="material-symbols-outlined text-[12px]">notifications_active</span>
+                                                <AppIcon name="notifications_active" className="text-[12px]" />
                                                 {fmtScheduled(activity.reminderAt)}
                                             </span>
                                         ) : (
@@ -484,9 +483,7 @@ export default function ActivityProfile() {
                                             background: activity.completed ? T.successDim : T.errorDim,
                                             color: activity.completed ? T.success : T.error,
                                         }}>
-                                        <span className="material-symbols-outlined text-[12px]">
-                                            {activity.completed ? 'check_circle' : 'radio_button_unchecked'}
-                                        </span>
+                                        <AppIcon name={activity.completed ? 'check_circle' : 'radio_button_unchecked'} className="text-[12px]" />
                                         {activity.completed ? 'Yes' : 'No'}
                                     </span>
                                 </InfoCard>
@@ -515,15 +512,15 @@ export default function ActivityProfile() {
                         <div className="rounded-2xl p-6" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                             <div className="flex items-center justify-between mb-5">
                                 <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined filled text-[16px]"
-                                        style={{ color: T.primary }}>link</span>
+                                    <AppIcon name="link" className="filled text-[16px]"
+                                        style={{ color: T.primary }} />
                                     <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Related To</h3>
                                 </div>
                                 {(can.ACTIVITIES_EDIT || isAdmin) && !editingRelations && (
                                     <button onClick={startEditingRelations}
                                         className="p-1.5 rounded-lg transition-colors hover:bg-surface-raised flex items-center justify-center"
                                         style={{ color: T.primary }}>
-                                        <span className="material-symbols-outlined text-[16px]">edit</span>
+                                        <AppIcon name="edit" className="text-[16px]" />
                                     </button>
                                 )}
                             </div>
@@ -602,7 +599,7 @@ export default function ActivityProfile() {
                                     {/* Deal (unchanged navigate logic) */}
                                     {activity.deal ? (
                                         <LinkedCard
-                                            icon={<span className="material-symbols-outlined filled text-[18px]">handshake</span>}
+                                            icon={<AppIcon name="handshake" className="filled text-[18px]" />}
                                             iconBg={T.tertiaryDim} iconColor={T.tertiaryText}
                                             label="Deal"
                                             title={activity.deal.title}
@@ -631,8 +628,8 @@ export default function ActivityProfile() {
                         {/* Created by */}
                         <div className="rounded-2xl p-5" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                             <div className="flex items-center gap-2 mb-4">
-                                <span className="material-symbols-outlined filled text-[15px]"
-                                    style={{ color: T.primary }}>person</span>
+                                <AppIcon name="person" className="filled text-[15px]"
+                                    style={{ color: T.primary }} />
                                 <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Created By</h3>
                             </div>
                             {activity.owner ? (
@@ -679,8 +676,8 @@ export default function ActivityProfile() {
                         {/* Timeline */}
                         <div className="rounded-2xl p-5" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                             <div className="flex items-center gap-2 mb-4">
-                                <span className="material-symbols-outlined filled text-[15px]"
-                                    style={{ color: T.primary }}>timeline</span>
+                                <AppIcon name="timeline" className="filled text-[15px]"
+                                    style={{ color: T.primary }} />
                                 <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Timeline</h3>
                             </div>
                             <div className="flex flex-col">
@@ -724,8 +721,8 @@ export default function ActivityProfile() {
                                         )}
                                         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10"
                                             style={{ background: item.bg }}>
-                                            <span className="material-symbols-outlined filled text-[14px]"
-                                                style={{ color: item.color }}>{item.icon}</span>
+                                            <AppIcon name={item.icon} className="filled text-[14px]"
+                                                style={{ color: item.color }} />
                                         </div>
                                         <div className="pb-5">
                                             <p className="text-[10px] font-black uppercase tracking-widest"
@@ -743,8 +740,8 @@ export default function ActivityProfile() {
                         {outcomes.length > 0 && (
                             <div className="rounded-2xl p-5" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                                 <div className="flex items-center gap-2 mb-4">
-                                    <span className="material-symbols-outlined filled text-[15px]"
-                                        style={{ color: T.primary }}>flag</span>
+                                    <AppIcon name="flag" className="filled text-[15px]"
+                                        style={{ color: T.primary }} />
                                     <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Possible Outcomes</h3>
                                 </div>
                                 <div className="flex flex-col gap-2">
@@ -755,10 +752,8 @@ export default function ActivityProfile() {
                                                 background: activity.outcome === o ? T.primaryDim : T.borderSubtle,
                                                 border: `1.5px solid ${activity.outcome === o ? T.primary + '40' : 'transparent'}`,
                                             }}>
-                                            <span className="material-symbols-outlined text-[14px]"
-                                                style={{ color: activity.outcome === o ? T.primary : T.textMuted }}>
-                                                {activity.outcome === o ? 'check_circle' : 'radio_button_unchecked'}
-                                            </span>
+                                            <AppIcon name={activity.outcome === o ? 'check_circle' : 'radio_button_unchecked'} className="text-[14px]"
+                                                style={{ color: activity.outcome === o ? T.primary : T.textMuted }} />
                                             <span className="text-[12px] font-semibold"
                                                 style={{ color: activity.outcome === o ? T.primary : T.textSecondary }}>
                                                 {o}

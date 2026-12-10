@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import api from '../../api'
 import { T } from '../../constants/theme'
 import { trackEvent } from '../../utils/telemetry'
+import AppIcon from '../ui/AppIcon'
 
 export default function OnboardingWizardCard({ onSampleDataChanged }) {
     const navigate = useNavigate()
@@ -60,7 +61,7 @@ export default function OnboardingWizardCard({ onSampleDataChanged }) {
                         className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                         style={{ background: T.primaryFaint, color: T.primary }}
                     >
-                        <span className="material-symbols-outlined text-[22px]">rocket_launch</span>
+                        <AppIcon name="rocket_launch" className="text-[22px]" />
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
@@ -92,9 +93,7 @@ export default function OnboardingWizardCard({ onSampleDataChanged }) {
                             borderColor: status.hasSampleData ? 'rgba(239,68,68,0.25)' : `${T.primary}40`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">
-                            {status.hasSampleData ? 'cleaning_services' : 'science'}
-                        </span>
+                        <AppIcon name={status.hasSampleData ? 'cleaning_services' : 'science'} className="text-[16px]" />
                         {busy
                             ? 'Working...'
                             : status.hasSampleData
@@ -135,12 +134,8 @@ export default function OnboardingWizardCard({ onSampleDataChanged }) {
                             borderColor: step.done ? 'rgba(22,163,74,0.25)' : T.border,
                         }}
                     >
-                        <span
-                            className="material-symbols-outlined text-[18px] shrink-0"
-                            style={{ color: step.done ? '#16A34A' : T.textMuted }}
-                        >
-                            {step.done ? 'check_circle' : 'radio_button_unchecked'}
-                        </span>
+                        <AppIcon name={step.done ? 'check_circle' : 'radio_button_unchecked'} className="text-[18px] shrink-0"
+                            style={{ color: step.done ? '#16A34A' : T.textMuted }} />
                         <span className="text-xs font-bold leading-snug" style={{ color: T.textPrimary }}>
                             {step.label}
                         </span>

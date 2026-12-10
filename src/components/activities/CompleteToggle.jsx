@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function CompleteToggle({ activityId, completed, onToggle }) {
     const [hovered, setHovered] = useState(false)
@@ -16,10 +17,7 @@ export default function CompleteToggle({ activityId, completed, onToggle }) {
                 background: completed ? T.success : hovered ? 'rgba(22,163,74,0.15)' : 'transparent',
             }}>
             {(completed || hovered) && (
-                <span className="material-symbols-outlined"
-                    style={{ fontSize: 12, color: completed ? '#fff' : T.success }}>
-                    check
-                </span>
+                <AppIcon name="check" style={{ fontSize: 12, color: completed ? '#fff' : T.success }} />
             )}
         </button>
     )

@@ -12,6 +12,7 @@ import {
 } from '../DashboardWidgets'
 import { DASHBOARD_ACCENTS, fmt, fmtK, tableSurface } from '../dashboardDesign'
 import OrgChartTab from '../orgchart/OrgChartTab'
+import AppIcon from '../../ui/AppIcon'
 
 export default function TeamTab({ data, onAgentClick }) {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -98,12 +99,8 @@ export default function TeamTab({ data, onAgentClick }) {
                             border: `1px solid ${DASHBOARD_ACCENTS.violet}30`,
                         }}
                     >
-                        <span
-                            className="material-symbols-outlined text-[22px]"
-                            style={{ color: DASHBOARD_ACCENTS.violet }}
-                        >
-                            {view === 'orgchart' ? 'account_tree' : 'people'}
-                        </span>
+                        <AppIcon name={view === 'orgchart' ? 'account_tree' : 'people'} className="text-[22px]"
+                            style={{ color: DASHBOARD_ACCENTS.violet }} />
                     </div>
                     <div>
                         <h3
@@ -238,12 +235,8 @@ export default function TeamTab({ data, onAgentClick }) {
                                                 border: `1px solid ${T.primary}20`,
                                             }}
                                         >
-                                            <span
-                                                className="material-symbols-outlined text-[15px]"
-                                                style={{ color: T.primary }}
-                                            >
-                                                arrow_forward
-                                            </span>
+                                            <AppIcon name="arrow_forward" className="text-[15px]"
+                                                style={{ color: T.primary }} />
                                         </div>
                                     </TableCell>
                                 </TableRow>

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 const InfoCard = ({ label, children }) => (
     <div className="flex flex-col gap-1.5 p-3.5 rounded-xl" style={{ background: T.borderSubtle }}>
@@ -16,8 +17,8 @@ export default function DealPanelContacts({ deal }) {
         <div className="px-7 py-16 flex flex-col items-center gap-3">
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
                 style={{ background: T.secondaryDim }}>
-                <span className="material-symbols-outlined filled text-[26px]"
-                    style={{ color: T.secondary }}>person</span>
+                <AppIcon name="person" className="filled text-[26px]"
+                    style={{ color: T.secondary }} />
             </div>
             <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No contact linked</p>
         </div>
@@ -58,9 +59,7 @@ export default function DealPanelContacts({ deal }) {
                         <p className="text-[12px] truncate mt-0.5" style={{ color: T.primary }}>{contact.email}</p>
                     )}
                 </div>
-                <span className="material-symbols-outlined text-[18px] shrink-0" style={{ color: T.textMuted }}>
-                    arrow_forward
-                </span>
+                <AppIcon name="arrow_forward" className="text-[18px] shrink-0" style={{ color: T.textMuted }} />
             </button>
 
             {/* Contact details grid */}
@@ -88,7 +87,7 @@ export default function DealPanelContacts({ deal }) {
                             <a href={`mailto:${contact.email}`}
                                 className="hover:underline flex items-center gap-1 w-fit font-bold"
                                 style={{ color: T.primary }}>
-                                <span className="material-symbols-outlined text-[13px]">mail</span>
+                                <AppIcon name="mail" className="text-[13px]" />
                                 {contact.email}
                             </a>
                         ) : <span style={{ color: T.textMuted }}>Not provided</span>}
@@ -99,7 +98,7 @@ export default function DealPanelContacts({ deal }) {
                             <a href={`tel:${contact.phone}`}
                                 className="hover:underline flex items-center gap-1 w-fit font-bold"
                                 style={{ color: T.primary }}>
-                                <span className="material-symbols-outlined text-[13px]">call</span>
+                                <AppIcon name="call" className="text-[13px]" />
                                 {contact.phone}
                             </a>
                         ) : <span style={{ color: T.textMuted }}>Not provided</span>}

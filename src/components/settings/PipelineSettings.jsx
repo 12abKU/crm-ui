@@ -4,6 +4,7 @@ import api, { extractApiErrorMessage } from '../../api'
 import { useDispatch } from 'react-redux'
 import { setDealStages, setLeadStages } from '../../store/pipelineSlice'
 import { useDialog } from '../../contexts/DialogContext'
+import AppIcon from '../ui/AppIcon'
 
 const DEFAULT_STAGES_FOR_NEW = {
     DEAL: [
@@ -321,7 +322,7 @@ export default function PipelineSettings() {
                     onClick={() => setShowIndustryPicker((prev) => !prev)}
                     className="crm-btn-secondary text-xs py-2 px-3.5 flex items-center gap-1.5 shrink-0"
                 >
-                    <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>domain</span>
+                    <AppIcon name="domain" className="text-[16px]" style={{ color: T.primary }} />
                     {showIndustryPicker ? 'Hide Industry Templates' : 'Industry Templates'}
                 </button>
             </div>
@@ -332,7 +333,7 @@ export default function PipelineSettings() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: T.primaryDim, color: T.primary }}>
-                                <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
+                                <AppIcon name="auto_awesome" className="text-[18px]" />
                             </div>
                             <div>
                                 <p className="text-xs font-black" style={{ color: T.textPrimary }}>
@@ -437,7 +438,7 @@ export default function PipelineSettings() {
                     className="mb-1.5 px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer border"
                     style={{ background: T.primaryFaint, borderColor: `${T.primary}40`, color: T.primary }}
                 >
-                    <span className="material-symbols-outlined text-[15px]">add</span>
+                    <AppIcon name="add" className="text-[15px]" />
                     New {activeTab === 'DEAL' ? 'Deal' : 'Lead'} Pipeline
                 </button>
             </div>
@@ -506,7 +507,7 @@ export default function PipelineSettings() {
                 {/* Pipeline Title Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border" style={{ background: T.primaryFaint, borderColor: T.border }}>
                     <div className="flex items-center gap-3 flex-1">
-                        <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>linear_scale</span>
+                        <AppIcon name="linear_scale" className="text-[20px]" style={{ color: T.primary }} />
                         <div className="flex flex-col flex-1">
                             <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: T.textSecondary }}>Pipeline Name</span>
                             <input
@@ -528,7 +529,7 @@ export default function PipelineSettings() {
                             className="px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1 self-start sm:self-center cursor-pointer"
                             style={{ borderColor: `${T.error}40`, color: T.error, background: T.errorDim }}
                         >
-                            <span className="material-symbols-outlined text-[14px]">delete</span>
+                            <AppIcon name="delete" className="text-[14px]" />
                             Delete Pipeline
                         </button>
                     )}
@@ -560,20 +561,20 @@ export default function PipelineSettings() {
                                                 type="button"
                                                 onClick={() => moveStage(idx, 'up')}
                                                 disabled={idx === 0}
-                                                className="material-symbols-outlined text-[16px] hover:opacity-100 disabled:opacity-30 cursor-pointer"
+                                                className="text-[16px] hover:opacity-100 disabled:opacity-30 cursor-pointer inline-flex items-center justify-center"
                                                 style={{ color: T.primary }}
                                             >
-                                                keyboard_arrow_up
+                                                <AppIcon name="keyboard_arrow_up" />
                                             </button>
                                             <span className="text-xs font-extrabold" style={{ color: T.textPrimary }}>{idx + 1}</span>
                                             <button
                                                 type="button"
                                                 onClick={() => moveStage(idx, 'down')}
                                                 disabled={idx === stages.length - 1}
-                                                className="material-symbols-outlined text-[16px] hover:opacity-100 disabled:opacity-30 cursor-pointer"
+                                                className="text-[16px] hover:opacity-100 disabled:opacity-30 cursor-pointer inline-flex items-center justify-center"
                                                 style={{ color: T.primary }}
                                             >
-                                                keyboard_arrow_down
+                                                <AppIcon name="keyboard_arrow_down" />
                                             </button>
                                         </div>
 
@@ -621,7 +622,7 @@ export default function PipelineSettings() {
                                                 style={{ color: T.error }}
                                                 title={isTerminal ? 'Standard terminal stages cannot be deleted.' : 'Delete Stage'}
                                             >
-                                                <span className="material-symbols-outlined text-[16px]">delete</span>
+                                                <AppIcon name="delete" className="text-[16px]" />
                                             </button>
                                         </div>
                                     </div>
@@ -638,7 +639,7 @@ export default function PipelineSettings() {
                         onClick={handleAddStage}
                         className="crm-btn-secondary text-xs py-2 flex items-center gap-1.5"
                     >
-                        <span className="material-symbols-outlined text-[15px]">add</span>
+                        <AppIcon name="add" className="text-[15px]" />
                         Add Custom Stage
                     </button>
                     <button
@@ -648,7 +649,7 @@ export default function PipelineSettings() {
                     >
                         {saving ? (
                             <div className="w-3.5 h-3.5 rounded-full border-2 animate-spin" style={{ borderColor: 'white', borderTopColor: 'transparent' }} />
-                        ) : <span className="material-symbols-outlined text-[15px]">save</span>}
+                        ) : <AppIcon name="save" className="text-[15px]" />}
                         Save Pipeline Config
                     </button>
                 </div>

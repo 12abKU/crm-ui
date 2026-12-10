@@ -13,6 +13,7 @@ import TallyFulfillmentStepper from '../deals/TallyFulfillmentStepper'
 import BusyFulfillmentStepper from '../deals/BusyFulfillmentStepper'
 import DealQuoteSummaryCard from '../deals/DealQuoteSummaryCard'
 import { isFeatureEnabled, isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 // ── Shared InfoCard ───────────────────────────────────────────
 const InfoCard = ({ label, children }) => (
@@ -103,8 +104,8 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                 <div className="flex items-center gap-3">
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center"
                         style={{ background: currentStyle.badgeBg, border: `1.5px solid ${currentStyle.accent}30` }}>
-                        <span className="material-symbols-outlined filled text-[20px]"
-                            style={{ color: currentStyle.accent }}>handshake</span>
+                        <AppIcon name="handshake" className="filled text-[20px]"
+                            style={{ color: currentStyle.accent }} />
                     </div>
                     <div>
                         <p className="text-[10px] font-black uppercase tracking-widest"
@@ -138,7 +139,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                     style={{ background: T.surfaceRaised, borderColor: T.border }}
                 >
                     <div className="flex items-center gap-3 min-w-0">
-                        <span className="material-symbols-outlined text-[20px]" style={{ color: T.warning }}>lock</span>
+                        <AppIcon name="lock" className="text-[20px]" style={{ color: T.warning }} />
                         <div className="min-w-0">
                             <p className="text-xs font-extrabold" style={{ color: T.textPrimary }}>Accounting & ERP Fulfillment Sync Locked</p>
                             <p className="text-[11px] truncate" style={{ color: T.textMuted }}>Upgrade your subscription to sync Sales Orders, Challans & Invoices with TallyPrime or BUSY ERP.</p>
@@ -211,7 +212,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                 <div className="p-4 rounded-xl flex flex-col gap-2"
                     style={{ background: T.errorDim, border: `1px solid ${T.error}30` }}>
                     <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined filled text-[16px]" style={{ color: T.error }}>flag</span>
+                        <AppIcon name="flag" className="filled text-[16px]" style={{ color: T.error }} />
                         <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.error }}>Lost Reason</p>
                     </div>
                     <p className="text-sm font-black" style={{ color: T.textPrimary }}>{lostDetails.lostReason}</p>
@@ -354,7 +355,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                         style={{ background: T.borderSubtle, borderColor: T.border }}
                     >
                         <div className="flex items-center gap-3">
-                            <span className="material-symbols-outlined text-[20px]" style={{ color: T.warning }}>folder_off</span>
+                            <AppIcon name="folder_off" className="text-[20px]" style={{ color: T.warning }} />
                             <div>
                                 <p className="text-xs font-extrabold" style={{ color: T.textPrimary }}>Document Vault Locked</p>
                                 <p className="text-[11px]" style={{ color: T.textMuted }}>Upgrade your plan to upload & manage deal documents.</p>

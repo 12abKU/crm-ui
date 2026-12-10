@@ -6,6 +6,7 @@ import InlineEdit from '../InlineEdit'
 import CompleteToggle from './CompleteToggle'
 import OutcomePicker from './OutcomePicker'
 import { fmtScheduled, getStatus, STATUS_STYLES } from './activityUtils'
+import AppIcon from '../ui/AppIcon'
 
 export default function ActivityRow({ activity, highlighted, rowBg, onRemove, onUpdate, onComplete, onOutcome, showOwner, colWidths = [] }) {
     const navigate = useNavigate()
@@ -47,7 +48,7 @@ export default function ActivityRow({ activity, highlighted, rowBg, onRemove, on
                 <InlineEdit value={activity.type} options={ACTIVITY_TYPES} onSave={v => onUpdate(activity.id, 'type', v)}>
                     <span className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold w-fit"
                         style={{ background: s.bg, color: s.color }}>
-                        <span className="material-symbols-outlined text-[13px]">{s.icon}</span>
+                        <AppIcon name={s.icon} className="text-[13px]" />
                         {activity.type}
                     </span>
                 </InlineEdit>
@@ -118,13 +119,13 @@ export default function ActivityRow({ activity, highlighted, rowBg, onRemove, on
                 <div>{fmtScheduled(activity.scheduledAt)}</div>
                 {activity.reminderAt && (
                     <div className="flex items-center gap-1 mt-1 text-[10px] font-semibold" style={{ color: T.warning }}>
-                        <span className="material-symbols-outlined text-[11px]">notifications_active</span>
+                        <AppIcon name="notifications_active" className="text-[11px]" />
                         {fmtScheduled(activity.reminderAt)}
                     </div>
                 )}
                 {activity.remindHourlyOneDayBefore && (
                     <div className="flex items-center gap-1 mt-1 text-[10px] font-black uppercase tracking-wider" style={{ color: T.primary }}>
-                        <span className="material-symbols-outlined text-[11px]">update</span>
+                        <AppIcon name="update" className="text-[11px]" />
                         Hourly Reminder
                     </div>
                 )}

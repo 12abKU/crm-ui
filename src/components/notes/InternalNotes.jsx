@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useRef } from 'react'
 import { T } from '../../constants/theme'
 import { usePermissions } from '../../hooks/usePermission'
 import api from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 const NOTES_PAGE_SIZE = 20
 
@@ -43,8 +44,8 @@ function ClearAllModal({ noteCount, onConfirm, onCancel, clearing }) {
                         {/* Icon */}
                         <div className="w-14 h-14 rounded-2xl flex items-center justify-center"
                             style={{ background: T.errorDim, border: `1.5px solid ${T.error}30` }}>
-                            <span className="material-symbols-outlined filled text-[28px]"
-                                style={{ color: T.error }}>delete_sweep</span>
+                            <AppIcon name="delete_sweep" className="filled text-[28px]"
+                                style={{ color: T.error }} />
                         </div>
 
                         {/* Text */}
@@ -98,7 +99,7 @@ function ClearAllModal({ noteCount, onConfirm, onCancel, clearing }) {
 
                                 ) : (
                                     <>
-                                        <span className="material-symbols-outlined text-[15px]">delete_forever</span>
+                                        <AppIcon name="delete_forever" className="text-[15px]" />
                                         Yes, clear all
                                     </>
                                 )}
@@ -414,7 +415,7 @@ export default function InternalNotes({ dealId, contactId, leadId }) {
                     </div>
                 ) : notes.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-16 gap-2">
-                        <span className="material-symbols-outlined text-[36px]" style={{ color: T.border }}>forum</span>
+                        <AppIcon name="forum" className="text-[36px]" style={{ color: T.border }} />
                         <p className="text-xs font-bold" style={{ color: T.textMuted }}>No notes yet</p>
                         <p className="text-[10px]" style={{ color: T.textMuted }}>Collaborate with your team by posting comments here.</p>
                     </div>

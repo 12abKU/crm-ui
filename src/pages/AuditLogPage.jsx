@@ -7,6 +7,7 @@ import TopBar from '../components/TopBar'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import CustomSelect from '../components/ui/CustomSelect'
 import { useDialog } from '../contexts/DialogContext'
+import AppIcon from '../components/ui/AppIcon'
 
 const ACTION_META = {
     CREATED:       { label: 'Created',       color: '#10B981', bg: '#10B98120', icon: 'add_circle' },
@@ -76,7 +77,7 @@ function ActionBadge({ action }) {
             background: meta.bg, color: meta.color,
             fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap'
         }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 13 }}>{meta.icon}</span>
+            <AppIcon name={meta.icon} style={{ fontSize: 13 }} />
             {meta.label}
         </span>
     )
@@ -91,7 +92,7 @@ function EntityBadge({ entityType }) {
             background: meta.color + '15', color: meta.color,
             fontSize: 11, fontWeight: 600
         }}>
-            <span className="material-symbols-outlined filled" style={{ fontSize: 12 }}>{meta.icon}</span>
+            <AppIcon name={meta.icon} className="filled" style={{ fontSize: 12 }} />
             {meta.label}
         </span>
     )
@@ -254,10 +255,8 @@ export default function AuditLogPage() {
                                             color: entityFilter === chip ? '#fff' : T.textMuted,
                                         }}>
                                         {chip && (
-                                            <span className="material-symbols-outlined filled mr-1"
-                                                style={{ fontSize: 11, verticalAlign: 'middle' }}>
-                                                {ENTITY_META[chip]?.icon}
-                                            </span>
+                                            <AppIcon name={ENTITY_META[chip]?.icon} className="filled mr-1"
+                                                style={{ fontSize: 11, verticalAlign: 'middle' }} />
                                         )}
                                         {chipLabels[chip]}
                                     </button>
@@ -285,7 +284,7 @@ export default function AuditLogPage() {
                                     onClick={() => { setEntityFilter(''); setActorFilter('') }}
                                     className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer w-full sm:w-auto"
                                     style={{ background: '#EF444420', color: '#EF4444' }}>
-                                    <span className="material-symbols-outlined text-[13px]">close</span>
+                                    <AppIcon name="close" className="text-[13px]" />
                                     Clear
                                 </button>
                             )}
@@ -314,7 +313,7 @@ export default function AuditLogPage() {
                                 }
                             }}
                         >
-                            <span className="material-symbols-outlined text-[15px]">delete_sweep</span>
+                            <AppIcon name="delete_sweep" className="text-[15px]" />
                             Clear All Logs
                         </button>
                     </div>
@@ -349,8 +348,8 @@ export default function AuditLogPage() {
                             </div>
                         ) : logs.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-20 gap-3">
-                                <span className="material-symbols-outlined text-[52px]"
-                                    style={{ color: T.border }}>history</span>
+                                <AppIcon name="history" className="text-[52px]"
+                                    style={{ color: T.border }} />
                                 <p className="text-sm font-semibold" style={{ color: T.textMuted }}>
                                     No audit events found
                                 </p>
@@ -446,7 +445,7 @@ export default function AuditLogPage() {
                                         <div className="w-4 h-4 rounded-full border-2 animate-spin"
                                             style={{ borderColor: T.primary, borderTopColor: 'transparent' }} />
                                     ) : (
-                                        <span className="material-symbols-outlined text-[16px]">expand_more</span>
+                                        <AppIcon name="expand_more" className="text-[16px]" />
                                     )}
                                     {loading ? 'Loading...' : `Load more (${total - logs.length} remaining)`}
                                 </button>

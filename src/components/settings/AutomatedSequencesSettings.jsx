@@ -5,6 +5,7 @@ import SettingsSection from './SettingsSection'
 import api, { extractApiErrorMessage } from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
 import CustomSelect from '../ui/CustomSelect'
+import AppIcon from '../ui/AppIcon'
 
 // ─── Trigger Events ────────────────────────────────────────────────────────────
 const EVENTS = [
@@ -353,7 +354,7 @@ export default function AutomatedSequencesSettings() {
                     Sent to the contact's phone via WhatsApp. Supports: <code>{`{{contact.firstName}}`}</code>, <code>{`{{deal.title}}`}</code>, <code>{`{{account.name}}`}</code>, <code>{`{{user.name}}`}</code>
                 </span>
                 <div className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs" style={{ background: T.warningDim || '#FEF3C7', color: '#92400E' }}>
-                    <span className="material-symbols-outlined text-[16px]">info</span>
+                    <AppIcon name="info" className="text-[16px]" />
                     Requires WhatsApp integration configured in the Integrations panel.
                 </div>
             </div>
@@ -417,14 +418,14 @@ export default function AutomatedSequencesSettings() {
                                         boxShadow: viewMode === mode ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[14px]">{icon}</span>
+                                    <AppIcon name={icon} className="text-[14px]" />
                                     {label}
                                 </button>
                             ))}
                         </div>
                     </div>
                     <button onClick={openCreate} className="crm-btn-primary flex items-center justify-center gap-2 text-sm w-full sm:w-auto">
-                        <span className="material-symbols-outlined text-[16px]">bolt</span>
+                        <AppIcon name="bolt" className="text-[16px]" />
                         Create Automation Rule
                     </button>
                 </div>
@@ -436,12 +437,12 @@ export default function AutomatedSequencesSettings() {
                     </div>
                 ) : error ? (
                     <div className="py-12 text-center">
-                        <span className="material-symbols-outlined text-[36px] block mb-2" style={{ color: T.error }}>error</span>
+                        <AppIcon name="error" className="text-[36px] block mb-2" style={{ color: T.error }} />
                         <p className="text-sm" style={{ color: T.textMuted }}>{error}</p>
                     </div>
                 ) : rules.length === 0 ? (
                     <div className="py-16 text-center">
-                        <span className="material-symbols-outlined text-[56px] block mb-3" style={{ color: T.textMuted }}>settings_suggest</span>
+                        <AppIcon name="settings_suggest" className="text-[56px] block mb-3" style={{ color: T.textMuted }} />
                         <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No automation rules configured</p>
                         <p className="text-[12px] mt-1 max-w-xs mx-auto" style={{ color: T.textMuted }}>
                             Automate tasks, notifications, WhatsApp messages, stage updates, and more by clicking "Create Automation Rule".
@@ -468,7 +469,7 @@ export default function AutomatedSequencesSettings() {
                                             <td className="px-5 py-3 font-bold text-sm" style={{ color: T.textPrimary }}>{r.name}</td>
                                             <td className="px-5 py-3 text-sm" style={{ color: T.textSecondary }}>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>{getTriggerIcon(r.triggerEvent)}</span>
+                                                    <AppIcon name={getTriggerIcon(r.triggerEvent)} className="text-[16px]" style={{ color: T.primary }} />
                                                     <div className="flex flex-col">
                                                         <span className="text-xs font-semibold">{getTriggerLabel(r.triggerEvent)}</span>
                                                         {tvDisplay && <span className="text-[10px] font-bold" style={{ color: T.primary }}>{tvDisplay}</span>}
@@ -477,7 +478,7 @@ export default function AutomatedSequencesSettings() {
                                             </td>
                                             <td className="px-5 py-3 text-sm" style={{ color: T.textSecondary }}>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="material-symbols-outlined text-[16px]" style={{ color: '#059669' }}>{getActionIcon(r.actionType)}</span>
+                                                    <AppIcon name={getActionIcon(r.actionType)} className="text-[16px]" style={{ color: '#059669' }} />
                                                     <div className="flex flex-col">
                                                         <span className="text-xs font-semibold">{getActionLabel(r.actionType)}</span>
                                                         {adDisplay && <span className="text-[10px] font-medium text-emerald-600">{adDisplay}</span>}
@@ -508,10 +509,10 @@ export default function AutomatedSequencesSettings() {
                                             <td className="px-5 py-3 text-right">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <button onClick={() => openEdit(r)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-orange-100 transition-colors" style={{ color: T.primary }}>
-                                                        <span className="material-symbols-outlined text-[18px]">edit</span>
+                                                        <AppIcon name="edit" className="text-[18px]" />
                                                     </button>
                                                     <button onClick={() => setDeleteConfirmId(r.id)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-red-50 transition-colors" style={{ color: T.error }}>
-                                                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                                                        <AppIcon name="delete" className="text-[18px]" />
                                                     </button>
                                                 </div>
                                             </td>
@@ -542,13 +543,13 @@ export default function AutomatedSequencesSettings() {
                                         </div>
                                         <div className="flex items-center gap-1">
                                             <button type="button" onClick={() => toggleActive(r)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-neutral-100 transition-colors" style={{ color: T.textMuted }} title="Toggle">
-                                                <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+                                                <AppIcon name="power_settings_new" className="text-[18px]" />
                                             </button>
                                             <button type="button" onClick={() => openEdit(r)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-orange-100 transition-colors" style={{ color: T.primary }} title="Edit">
-                                                <span className="material-symbols-outlined text-[18px]">edit</span>
+                                                <AppIcon name="edit" className="text-[18px]" />
                                             </button>
                                             <button type="button" onClick={() => setDeleteConfirmId(r.id)} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-red-50 transition-colors" style={{ color: T.error }} title="Delete">
-                                                <span className="material-symbols-outlined text-[18px]">delete</span>
+                                                <AppIcon name="delete" className="text-[18px]" />
                                             </button>
                                         </div>
                                     </div>
@@ -557,7 +558,7 @@ export default function AutomatedSequencesSettings() {
                                         {/* Trigger Node */}
                                         <div onClick={() => openEdit(r)} className="flex-shrink-0 w-full md:w-52 p-3.5 rounded-xl border-2 flex items-center gap-3 cursor-pointer hover:shadow-sm transition-all" style={{ background: '#FFF8F5', borderColor: T.primary }}>
                                             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: T.primary, color: '#fff' }}>
-                                                <span className="material-symbols-outlined text-[20px]">{getTriggerIcon(r.triggerEvent)}</span>
+                                                <AppIcon name={getTriggerIcon(r.triggerEvent)} className="text-[20px]" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.primary }}>Trigger</div>
@@ -567,13 +568,13 @@ export default function AutomatedSequencesSettings() {
                                         </div>
 
                                         <div className="flex items-center justify-center rotate-90 md:rotate-0 text-neutral-300 shrink-0">
-                                            <span className="material-symbols-outlined text-[22px]">arrow_right_alt</span>
+                                            <AppIcon name="arrow_right_alt" className="text-[22px]" />
                                         </div>
 
                                         {/* Delay Node */}
                                         <div onClick={() => openEdit(r)} className="flex-shrink-0 w-full md:w-40 p-3.5 rounded-xl border-2 flex items-center gap-3 cursor-pointer hover:shadow-sm transition-all" style={{ background: '#F0F9FF', borderColor: '#0EA5E9' }}>
                                             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: '#0EA5E9', color: '#fff' }}>
-                                                <span className="material-symbols-outlined text-[20px]">schedule</span>
+                                                <AppIcon name="schedule" className="text-[20px]" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-[10px] font-black uppercase tracking-widest text-sky-600">Wait</div>
@@ -584,13 +585,13 @@ export default function AutomatedSequencesSettings() {
                                         </div>
 
                                         <div className="flex items-center justify-center rotate-90 md:rotate-0 text-neutral-300 shrink-0">
-                                            <span className="material-symbols-outlined text-[22px]">arrow_right_alt</span>
+                                            <AppIcon name="arrow_right_alt" className="text-[22px]" />
                                         </div>
 
                                         {/* Action Node */}
                                         <div onClick={() => openEdit(r)} className="flex-shrink-0 w-full md:w-64 p-3.5 rounded-xl border-2 flex items-center gap-3 cursor-pointer hover:shadow-sm transition-all" style={{ background: '#ECFDF5', borderColor: T.success }}>
                                             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: T.success, color: '#fff' }}>
-                                                <span className="material-symbols-outlined text-[20px]">{getActionIcon(r.actionType)}</span>
+                                                <AppIcon name={getActionIcon(r.actionType)} className="text-[20px]" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="text-[10px] font-black uppercase tracking-widest text-emerald-600">Action</div>
@@ -621,7 +622,7 @@ export default function AutomatedSequencesSettings() {
                                 <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>Map trigger events to automated actions in your pipeline.</p>
                             </div>
                             <button onClick={() => setEditorOpen(false)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-orange-100 transition-colors" style={{ color: T.textSecondary }}>
-                                <span className="material-symbols-outlined text-[20px]">close</span>
+                                <AppIcon name="close" className="text-[20px]" />
                             </button>
                         </div>
 
@@ -643,7 +644,7 @@ export default function AutomatedSequencesSettings() {
                             <div className="p-4 rounded-xl flex flex-col gap-3" style={{ background: T.primaryFaint, border: `1px solid ${T.primary}33` }}>
                                 <div className="flex items-center gap-2 mb-1">
                                     <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: T.primary }}>
-                                        <span className="material-symbols-outlined text-[14px] text-white">bolt</span>
+                                        <AppIcon name="bolt" className="text-[14px] text-white" />
                                     </div>
                                     <span className="text-xs font-black uppercase tracking-wider" style={{ color: T.primary }}>When this happens (Trigger)</span>
                                 </div>
@@ -668,7 +669,7 @@ export default function AutomatedSequencesSettings() {
                             <div className="p-4 rounded-xl flex flex-col gap-3" style={{ background: T.successFaint, border: `1px solid ${T.success}33` }}>
                                 <div className="flex items-center gap-2 mb-1">
                                     <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: T.success }}>
-                                        <span className="material-symbols-outlined text-[14px] text-white">play_arrow</span>
+                                        <AppIcon name="play_arrow" className="text-[14px] text-white" />
                                     </div>
                                     <span className="text-xs font-black uppercase tracking-wider" style={{ color: T.success }}>Do this (Action)</span>
                                 </div>
@@ -702,7 +703,7 @@ export default function AutomatedSequencesSettings() {
                         <div className="px-6 py-4 flex items-center justify-end gap-3" style={{ borderTop: `1px solid ${T.border}`, background: T.surfaceRaised }}>
                             <button type="button" onClick={() => setEditorOpen(false)} className="crm-btn-secondary" disabled={saving}>Cancel</button>
                             <button type="button" onClick={handleSave} className="crm-btn-primary flex items-center gap-2" disabled={saving}>
-                                {saving ? <div className="w-4 h-4 rounded-full border-2 animate-spin" style={{ borderColor: 'white', borderTopColor: 'transparent' }} /> : <span className="material-symbols-outlined text-[16px]">save</span>}
+                                {saving ? <div className="w-4 h-4 rounded-full border-2 animate-spin" style={{ borderColor: 'white', borderTopColor: 'transparent' }} /> : <AppIcon name="save" className="text-[16px]" />}
                                 {saving ? 'Saving...' : 'Save Automation Rule'}
                             </button>
                         </div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 const fmt = (s) => {
     if (!s) return 'No value'
@@ -50,11 +51,11 @@ function NotesPopover({ notes, onClose }) {
             style={{ background: T.surface, border: `1px solid ${T.border}`, boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
             <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[14px]" style={{ color: T.secondary }}>sticky_note_2</span>
+                    <AppIcon name="sticky_note_2" className="text-[14px]" style={{ color: T.secondary }} />
                     <p className="text-[11px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Call Note</p>
                 </div>
                 <button onClick={onClose} style={{ color: T.textMuted }}>
-                    <span className="material-symbols-outlined text-[14px]">close</span>
+                    <AppIcon name="close" className="text-[14px]" />
                 </button>
             </div>
             <p className="text-[13px] leading-relaxed whitespace-pre-wrap" style={{ color: T.textPrimary }}>{notes}</p>
@@ -81,7 +82,7 @@ export default function CallLogTable({ logs = [], loading, compact = false }) {
             <div className="flex flex-col items-center gap-3 py-12">
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
                     style={{ background: T.primaryDim }}>
-                    <span className="material-symbols-outlined text-[24px]" style={{ color: T.primary }}>call</span>
+                    <AppIcon name="call" className="text-[24px]" style={{ color: T.primary }} />
                 </div>
                 <p className="text-sm font-semibold" style={{ color: T.textMuted }}>No call logs yet</p>
             </div>
@@ -105,10 +106,8 @@ export default function CallLogTable({ logs = [], loading, compact = false }) {
                             {/* Direction icon */}
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                                 style={{ background: isOut ? T.primaryDim : T.secondaryDim }}>
-                                <span className="material-symbols-outlined text-[18px]"
-                                    style={{ color: isOut ? T.primary : T.secondary }}>
-                                    {isOut ? 'call_made' : 'call_received'}
-                                </span>
+                                <AppIcon name={isOut ? 'call_made' : 'call_received'} className="text-[18px]"
+                                    style={{ color: isOut ? T.primary : T.secondary }} />
                             </div>
 
                             {/* Contact */}
@@ -152,7 +151,7 @@ export default function CallLogTable({ logs = [], loading, compact = false }) {
                                     <a href={log.recordingUrl} target="_blank" rel="noreferrer"
                                         className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
                                         style={{ background: T.primaryDim, color: T.primary }}>
-                                        <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                                        <AppIcon name="play_arrow" className="text-[16px]" />
                                     </a>
                                 )}
 
@@ -166,7 +165,7 @@ export default function CallLogTable({ logs = [], loading, compact = false }) {
                                                 color: noteOpen ? '#fff' : T.secondary,
                                             }}
                                             title="View note">
-                                            <span className="material-symbols-outlined text-[16px]">sticky_note_2</span>
+                                            <AppIcon name="sticky_note_2" className="text-[16px]" />
                                         </button>
                                         {noteOpen && (
                                             <NotesPopover

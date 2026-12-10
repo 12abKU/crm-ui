@@ -9,6 +9,7 @@ import ConvertLeadModal from './ConvertLeadModal'
 import CustomFieldsDisplay from '../CustomFieldsDisplay'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
 import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 const InfoCard = ({ label, children }) => (
     <div className="flex flex-col gap-1.5 p-3.5 rounded-xl" style={{ background: T.borderSubtle }}>
@@ -81,7 +82,7 @@ export default function LeadPanelOverview({ profile, onUpdate, canEdit }) {
                             }}
                                 className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-md cursor-pointer"
                                 style={{ background: dealsUnlocked ? T.primaryDim : T.warningDim, color: dealsUnlocked ? T.primary : T.warning }}>
-                                <span className="material-symbols-outlined text-[14px]">{dealsUnlocked ? 'swap_horiz' : 'lock'}</span>
+                                <AppIcon name={dealsUnlocked ? 'swap_horiz' : 'lock'} className="text-[14px]" />
                                 Convert to Deal
                             </button>
                         )}
@@ -259,7 +260,7 @@ export default function LeadPanelOverview({ profile, onUpdate, canEdit }) {
                                 style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}
                                 onClick={() => navigate(`/accounts/${profile.accountId}`)}>
                                 <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: T.primaryDim }}>
-                                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>business</span>
+                                    <AppIcon name="business" className="text-[20px]" style={{ color: T.primary }} />
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Account</p>
@@ -272,7 +273,7 @@ export default function LeadPanelOverview({ profile, onUpdate, canEdit }) {
                                 style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}
                                 onClick={() => navigate(`/contacts/${profile.contactId}`)}>
                                 <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: T.primaryDim }}>
-                                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>person</span>
+                                    <AppIcon name="person" className="text-[20px]" style={{ color: T.primary }} />
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Contact</p>

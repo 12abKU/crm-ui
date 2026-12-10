@@ -4,6 +4,7 @@ import DashboardStatCard from '../DashboardStatCard'
 import { Card, CardTitle, TabSkeleton } from '../DashboardWidgets'
 import { DASHBOARD_ACCENTS, fmtK } from '../dashboardDesign'
 import { ForecastChart, RevenueDonut } from '../DashboardCharts'
+import AppIcon from '../../ui/AppIcon'
 
 export default function RevenueTab({ data, activeStages = [] }) {
     const navigate = useNavigate()
@@ -52,9 +53,7 @@ export default function RevenueTab({ data, activeStages = [] }) {
                             border: `1px solid ${DASHBOARD_ACCENTS.green}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined filled text-[20px]" style={{ color: DASHBOARD_ACCENTS.green }}>
-                            account_balance
-                        </span>
+                        <AppIcon name="account_balance" className="filled text-[20px]" style={{ color: DASHBOARD_ACCENTS.green }} />
                     </div>
                     <div>
                         <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
@@ -70,7 +69,7 @@ export default function RevenueTab({ data, activeStages = [] }) {
                     onClick={() => navigate('/deals')}
                     className="crm-btn-primary text-xs whitespace-nowrap shrink-0 flex items-center gap-1.5"
                 >
-                    <span className="material-symbols-outlined text-[16px]">visibility</span>
+                    <AppIcon name="visibility" className="text-[16px]" />
                     Explore Pipeline Deals
                 </button>
             </div>

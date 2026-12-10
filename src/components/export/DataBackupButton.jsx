@@ -7,6 +7,7 @@ import { extractApiErrorMessage } from '../../api'
 import { downloadAuthenticatedBlob } from '../../utils/csvExport'
 import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import DataExportCenter from './DataExportCenter'
+import AppIcon from '../ui/AppIcon'
 
 export default function DataBackupButton() {
     const [open, setOpen] = useState(false)
@@ -81,16 +82,10 @@ export default function DataBackupButton() {
                 }}
                 title="Backup & export all CRM data (Leads, Contacts, Accounts, Deals, Chats, Audit)"
             >
-                <span className="material-symbols-outlined text-[16px]">
-                    {zipDownloading ? 'hourglass_empty' : 'cloud_download'}
-                </span>
+                <AppIcon name={zipDownloading ? 'hourglass_empty' : 'cloud_download'} className="text-[16px]" />
                 <span>{zipDownloading ? 'Backing up...' : 'Data Backup'}</span>
-                <span
-                    className="material-symbols-outlined text-[14px]"
-                    style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                >
-                    expand_more
-                </span>
+                <AppIcon name="expand_more" className="text-[14px]"
+                    style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
             </button>
 
             {open && (
@@ -119,7 +114,7 @@ export default function DataBackupButton() {
                             onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh || '#f8f9ff'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                         >
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: T.primary }}>archive</span>
+                            <AppIcon name="archive" className="text-[18px]" style={{ color: T.primary }} />
                             <span>Full Backup (.zip)</span>
                             <span className="ml-auto text-[10px] font-normal" style={{ color: T.textMuted }}>All 24 Modules</span>
                         </button>
@@ -138,7 +133,7 @@ export default function DataBackupButton() {
                             onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh || '#f8f9ff'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                         >
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: '#0284c7' }}>dataset</span>
+                            <AppIcon name="dataset" className="text-[18px]" style={{ color: '#0284c7' }} />
                             <span>Leads, Contacts, Deals CSVs</span>
                             <span className="ml-auto text-[10px] font-normal" style={{ color: T.textMuted }}>Select</span>
                         </button>
@@ -165,7 +160,7 @@ export default function DataBackupButton() {
                                 style={{ background: T.surface, borderColor: T.border }}
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>cloud_download</span>
+                                    <AppIcon name="cloud_download" className="text-[20px]" style={{ color: T.primary }} />
                                     <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Company Data Backup &amp; Export Center</h3>
                                 </div>
                                 <button
@@ -174,7 +169,7 @@ export default function DataBackupButton() {
                                     className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer"
                                     style={{ color: T.textMuted }}
                                 >
-                                    <span className="material-symbols-outlined text-[20px]">close</span>
+                                    <AppIcon name="close" className="text-[20px]" />
                                 </button>
                             </div>
                             <div className="p-5 overflow-y-auto flex-1">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function SearchInput({ value, onChange, placeholder, minWidth = 280 }) {
     const [isMobile, setIsMobile] = useState(false)
@@ -21,7 +22,7 @@ export default function SearchInput({ value, onChange, placeholder, minWidth = 2
                 borderRadius: 12,
                 minWidth: isMobile ? undefined : minWidth 
             }}>
-            <span className="material-symbols-outlined text-[18px] transition-colors" style={{ color: focused ? T.primary : T.textMuted }}>search</span>
+            <AppIcon name="search" className="text-[18px] transition-colors" style={{ color: focused ? T.primary : T.textMuted }} />
             <input
                 type="text"
                 value={value}
@@ -38,7 +39,7 @@ export default function SearchInput({ value, onChange, placeholder, minWidth = 2
                     onClick={() => onChange('')}
                     className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 hover:opacity-80 transition-opacity"
                     style={{ background: T.surfaceHigh, color: T.textMuted }}>
-                    <span className="material-symbols-outlined text-[13px]">close</span>
+                    <AppIcon name="close" className="text-[13px]" />
                 </button>
             )}
         </div>

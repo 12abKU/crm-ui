@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../../constants/theme'
 import { luxeSurface, luxeShadow } from '../dashboard/dashboardDesign'
+import AppIcon from './AppIcon'
 
 export default function TrialUpgradePopup() {
     const navigate = useNavigate()
@@ -72,8 +73,8 @@ export default function TrialUpgradePopup() {
                             border: '1.5px solid rgba(217,119,6,0.35)',
                             boxShadow: '0 8px 24px rgba(217,119,6,0.15)',
                         }}>
-                        <span className="material-symbols-outlined filled text-[32px] animate-pulse"
-                            style={{ color: '#D97706' }}>warning</span>
+                        <AppIcon name="warning" className="filled text-[32px] animate-pulse"
+                            style={{ color: '#D97706' }} />
                     </div>
 
                     <div className="flex flex-col gap-1.5">

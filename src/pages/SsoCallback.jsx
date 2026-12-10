@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import { setCredentials } from '../store/authSlice'
 import api from '../api'
 import { T } from '../constants/theme'
+import AppIcon from '../components/ui/AppIcon'
 
 export default function SsoCallback() {
   const [searchParams] = useSearchParams()
@@ -55,7 +56,7 @@ export default function SsoCallback() {
               className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"
               style={{ background: T.errorDim, color: T.error }}
             >
-              <span className="material-symbols-outlined text-[24px]">lock_clock</span>
+              <AppIcon name="lock_clock" className="text-[24px]" />
             </div>
             <h1 className="text-xl font-black">Sign-In Link Expired</h1>
             <p className="text-sm" style={{ color: T.textSecondary }}>

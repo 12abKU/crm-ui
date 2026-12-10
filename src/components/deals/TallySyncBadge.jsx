@@ -5,6 +5,7 @@ import { formatTallyError } from '../../utils/tallyGstUtils'
 import { setDealSyncStatus } from '../../store/dealsSlice'
 import { profileCache, getCachePrefix } from '../../utils/cacheUtils'
 import { isFeatureUnlockedStrict } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * TallySyncBadge
@@ -118,7 +119,7 @@ export default function TallySyncBadge({
                 }}
                 title={effectiveInvoiceNo ? `Sales Invoice: ${effectiveInvoiceNo}` : 'Sales Tax Invoice Generated'}
             >
-                <span className="material-symbols-outlined text-[12px]">verified</span>
+                <AppIcon name="verified" className="text-[12px]" />
                 <span>{effectiveInvoiceNo ? `INV: ${effectiveInvoiceNo}` : 'Invoiced'}</span>
             </div>
         )
@@ -136,7 +137,7 @@ export default function TallySyncBadge({
                 }}
                 title="Order Queued in AWS SQS FIFO queue for Tally sync (syncing live...)"
             >
-                <span className="material-symbols-outlined text-[12px] animate-spin">sync</span>
+                <AppIcon name="sync" className="text-[12px] animate-spin" />
                 <span>Queued in SQS</span>
             </div>
         )
@@ -154,7 +155,7 @@ export default function TallySyncBadge({
                 }}
                 title={effectiveDeliveryNoteNo ? `Delivery Note: ${effectiveDeliveryNoteNo}` : 'Goods Dispatched'}
             >
-                <span className="material-symbols-outlined text-[12px]">local_shipping</span>
+                <AppIcon name="local_shipping" className="text-[12px]" />
                 <span>{effectiveDeliveryNoteNo ? `DN: ${effectiveDeliveryNoteNo}` : 'Dispatched'}</span>
             </div>
         )
@@ -172,7 +173,7 @@ export default function TallySyncBadge({
                 }}
                 title={effectiveSalesOrderNo ? `Sales Order: ${effectiveSalesOrderNo}` : 'Sales Order Created in Tally'}
             >
-                <span className="material-symbols-outlined text-[12px]">receipt_long</span>
+                <AppIcon name="receipt_long" className="text-[12px]" />
                 <span>{effectiveSalesOrderNo ? `SO: ${effectiveSalesOrderNo}` : 'Sales Order Created'}</span>
             </div>
         )
@@ -191,7 +192,7 @@ export default function TallySyncBadge({
                 }}
                 title={errorText}
             >
-                <span className="material-symbols-outlined text-[12px]">error</span>
+                <AppIcon name="error" className="text-[12px]" />
                 <span>Sync Failed</span>
                 <button
                     type="button"
@@ -201,9 +202,7 @@ export default function TallySyncBadge({
                     className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.25 rounded bg-red-600 text-white text-[9px] hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer"
                     title="Retry sending voucher to SQS/Tally"
                 >
-                    <span className={`material-symbols-outlined text-[10px] ${retrying ? 'animate-spin' : ''}`}>
-                        refresh
-                    </span>
+                    <AppIcon name="refresh" className={`text-[10px] ${retrying ? 'animate-spin' : ''}`} />
                     {retrying ? 'Retrying...' : 'Retry'}
                 </button>
             </div>

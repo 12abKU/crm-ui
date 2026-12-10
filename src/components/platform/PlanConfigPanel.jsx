@@ -7,6 +7,7 @@ import {
 } from '../../api/billing'
 import api from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
+import AppIcon from '../ui/AppIcon'
 
 const LIMIT_FIELDS = [
   { key: 'maxUsers', label: 'Max Users', icon: 'group', desc: 'Maximum users across all roles', color: T.primary, bg: T.primaryDim },
@@ -255,9 +256,7 @@ export default function PlanConfigPanel({ companyId, onSaved }) {
             border: `1px solid ${status.type === 'success' ? T.success + '40' : T.error + '40'}`,
             color: status.type === 'success' ? T.success : T.error,
           }}>
-          <span className="material-symbols-outlined text-[16px]">
-            {status.type === 'success' ? 'check_circle' : 'error'}
-          </span>
+          <AppIcon name={status.type === 'success' ? 'check_circle' : 'error'} className="text-[16px]" />
           {status.msg}
         </div>
       )}
@@ -329,7 +328,7 @@ export default function PlanConfigPanel({ companyId, onSaved }) {
               }}>
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: bg }}>
-                  <span className="material-symbols-outlined text-[17px]" style={{ color }}>{icon}</span>
+                  <AppIcon name={icon} className="text-[17px]" style={{ color }} />
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold truncate" style={{ color: T.textPrimary }}>{label}</p>
@@ -405,7 +404,7 @@ export default function PlanConfigPanel({ companyId, onSaved }) {
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
             style={{ background: T.errorDim, color: T.error, border: `1px solid ${T.error}30` }}
           >
-            {resetting ? <Spinner /> : <span className="material-symbols-outlined text-[15px]">restart_alt</span>}
+            {resetting ? <Spinner /> : <AppIcon name="restart_alt" className="text-[15px]" />}
             Clear Overrides
           </button>
 
@@ -415,7 +414,7 @@ export default function PlanConfigPanel({ companyId, onSaved }) {
             className="crm-btn-primary flex items-center gap-2 text-sm px-6"
             style={{ opacity: saving || !dirty ? 0.6 : 1 }}
           >
-            {saving ? <Spinner /> : <span className="material-symbols-outlined text-[15px]">save</span>}
+            {saving ? <Spinner /> : <AppIcon name="save" className="text-[15px]" />}
             {saving ? 'Saving…' : 'Save License & Quotas'}
           </button>
         </div>

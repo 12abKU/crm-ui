@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function DuplicateWarning({ matches = [], loading = false, onOpen }) {
     if (!loading && matches.length === 0) return null
@@ -9,9 +10,7 @@ export default function DuplicateWarning({ matches = [], loading = false, onOpen
             <div className="flex items-start gap-2.5">
                 <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
                     style={{ background: 'rgba(217,119,6,0.16)' }}>
-                    <span className="material-symbols-outlined text-[18px]" style={{ color: T.warning }}>
-                        content_copy
-                    </span>
+                    <AppIcon name="content_copy" className="text-[18px]" style={{ color: T.warning }} />
                 </div>
                 <div className="min-w-0">
                     <p className="text-sm font-black" style={{ color: T.textPrimary }}>
@@ -49,13 +48,11 @@ export default function DuplicateWarning({ matches = [], loading = false, onOpen
                                         </p>
                                     )}
                                 </div>
-                                <span className="material-symbols-outlined text-[16px] shrink-0" style={{ color: T.warning }}>
-                                    open_in_new
-                                </span>
+                                <AppIcon name="open_in_new" className="text-[16px] shrink-0" style={{ color: T.warning }} />
                             </div>
                             <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full text-[10px] font-black"
                                 style={{ background: 'rgba(217,119,6,0.12)', color: T.warning }}>
-                                <span className="material-symbols-outlined text-[11px]">warning</span>
+                                <AppIcon name="warning" className="text-[11px]" />
                                 {match.reason || 'Potential match'}
                             </span>
                         </button>

@@ -22,6 +22,7 @@ import { useSelector } from 'react-redux'
 import { usePermissions } from '../hooks/usePermission'
 import usePaginatedSearch from '../hooks/usePaginatedSearch'
 import { useDialog } from '../contexts/DialogContext'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Constants (unchanged) ──────────────────────────────────────
 const PAGE_SIZE = 20
@@ -258,7 +259,7 @@ export default function Activities() {
                         can.ACTIVITIES_CREATE && (
                             <button onClick={handleOpenModal}
                                 className="crm-btn-primary whitespace-nowrap shrink-0">
-                                <span className="material-symbols-outlined text-[18px]">add</span>
+                                <AppIcon name="add" className="text-[18px]" />
                                 Log Activity
                             </button>
                         )
@@ -301,7 +302,7 @@ export default function Activities() {
                                     background: viewMode === mode ? T.primary : 'transparent',
                                     color: viewMode === mode ? '#fff' : T.textMuted,
                                 }}>
-                                <span className="material-symbols-outlined text-[14px]">{icon}</span>
+                                <AppIcon name={icon} className="text-[14px]" />
                                 {label}
                             </button>
                         ))}
@@ -328,7 +329,7 @@ export default function Activities() {
                                                 background: isActive ? (type === 'ALL' ? T.primary : s?.bg) : 'transparent',
                                                 color: isActive ? (type === 'ALL' ? '#fff' : s?.color) : T.textMuted,
                                             }}>
-                                            {type !== 'ALL' && <span className="material-symbols-outlined text-[12px]">{s?.icon}</span>}
+                                            {type !== 'ALL' && <AppIcon name={s?.icon} className="text-[12px]" />}
                                             {type === 'ALL' ? 'All' : type.charAt(0) + type.slice(1).toLowerCase()}
                                         </button>
                                     )
@@ -466,7 +467,7 @@ export default function Activities() {
                                     border: `1px solid ${form.scheduledAt ? T.primary + '22' : T.border}`,
                                     cursor: form.scheduledAt ? 'pointer' : 'not-allowed',
                                 }}>
-                                <span className="material-symbols-outlined text-[13px]">notifications_active</span>
+                                <AppIcon name="notifications_active" className="text-[13px]" />
                                 {item.label}
                             </button>
                         ))}

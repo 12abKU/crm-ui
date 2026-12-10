@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { T } from '../../constants/theme'
 import dealDocumentsAPI from '../../api/dealDocuments'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 const DOC_LABELS = {
     QUOTE: 'Quotation PDF',
@@ -232,7 +233,7 @@ export default function DealDocumentPreviewModal({
                 <div className="px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3" style={{ borderColor: T.borderSubtle }}>
                     <div className="flex items-center gap-3 min-w-0">
                         <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: T.primaryDim, color: T.primary }}>
-                            <span className="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                            <AppIcon name="picture_as_pdf" className="text-[20px]" />
                         </div>
                         <div className="min-w-0">
                             <h3 className="text-sm font-black truncate">{DOC_LABELS[docType] || docType}</h3>
@@ -270,7 +271,7 @@ export default function DealDocumentPreviewModal({
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer hover:opacity-90"
                             style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                         >
-                            <span className="material-symbols-outlined text-[16px]">download</span>
+                            <AppIcon name="download" className="text-[16px]" />
                             Download
                         </button>
 
@@ -281,7 +282,7 @@ export default function DealDocumentPreviewModal({
                             style={{ color: T.textMuted }}
                             title="Close"
                         >
-                            <span className="material-symbols-outlined text-[20px]">close</span>
+                            <AppIcon name="close" className="text-[20px]" />
                         </button>
                     </div>
                 </div>
@@ -291,7 +292,7 @@ export default function DealDocumentPreviewModal({
                     {activeView === 'preview' ? (
                         loadingPdf ? (
                             <div className="h-[62vh] flex flex-col items-center justify-center gap-2 text-xs" style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[30px] animate-spin" style={{ color: T.primary }}>sync</span>
+                                <AppIcon name="sync" className="text-[30px] animate-spin" style={{ color: T.primary }} />
                                 <span>Rendering PDF document...</span>
                             </div>
                         ) : pdfError ? (

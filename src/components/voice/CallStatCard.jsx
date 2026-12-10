@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function CallStatCard({ icon, label, value, bg, color }) {
     return (
@@ -18,7 +19,7 @@ export default function CallStatCard({ icon, label, value, bg, color }) {
             }}>
             <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
                 style={{ background: bg }}>
-                <span className="material-symbols-outlined filled text-[22px]" style={{ color }}>{icon}</span>
+                <AppIcon name={icon} className="filled text-[22px]" style={{ color }} />
             </div>
             <div>
                 <p className="text-[10px] font-black uppercase tracking-widest mb-0.5"

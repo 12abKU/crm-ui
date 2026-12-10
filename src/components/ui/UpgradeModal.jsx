@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../../constants/theme'
 import { resolveFeatureMeta } from '../../utils/licensing'
+import AppIcon from './AppIcon'
 
 export default function UpgradeModal() {
   const navigate = useNavigate()
@@ -53,9 +54,7 @@ export default function UpgradeModal() {
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
             style={{ background: T.primaryDim, color: T.primary }}
           >
-            <span className="material-symbols-outlined text-[24px]">
-              {isQuota ? 'group_add' : 'workspace_premium'}
-            </span>
+            <AppIcon name={isQuota ? 'group_add' : 'workspace_premium'} className="text-[24px]" />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-black leading-snug" style={{ color: T.textPrimary }}>
@@ -76,7 +75,7 @@ export default function UpgradeModal() {
             className="p-1 rounded-lg cursor-pointer"
             style={{ color: T.textMuted }}
           >
-            <span className="material-symbols-outlined text-[18px]">close</span>
+            <AppIcon name="close" className="text-[18px]" />
           </button>
         </div>
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LOST_DEAL_REASONS, T } from '../../constants/theme'
 import CustomSelect from '../ui/CustomSelect'
+import AppIcon from '../ui/AppIcon'
 
 export default function LostDealReasonModal({ deal, open, saving = false, onClose, onConfirm }) {
     const [reason, setReason] = useState(deal?.lostReason || LOST_DEAL_REASONS[0])
@@ -31,9 +32,7 @@ export default function LostDealReasonModal({ deal, open, saving = false, onClos
                     <div className="flex items-start gap-3">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                             style={{ background: 'rgba(220,38,38,0.16)' }}>
-                            <span className="material-symbols-outlined filled text-[20px]" style={{ color: T.error }}>
-                                flag
-                            </span>
+                            <AppIcon name="flag" className="filled text-[20px]" style={{ color: T.error }} />
                         </div>
                         <div>
                             <h2 className="text-base font-black" style={{ color: T.textPrimary }}>Why was this deal lost?</h2>
@@ -43,9 +42,9 @@ export default function LostDealReasonModal({ deal, open, saving = false, onClos
                         </div>
                     </div>
                     <button type="button" onClick={onClose} disabled={saving}
-                        className="material-symbols-outlined text-[20px] p-1.5 rounded-lg"
+                        className="text-[20px] p-1.5 rounded-lg inline-flex items-center justify-center"
                         style={{ color: T.textMuted }}>
-                        close
+                        <AppIcon name="close" />
                     </button>
                 </div>
 
@@ -53,7 +52,7 @@ export default function LostDealReasonModal({ deal, open, saving = false, onClos
                     {deal?.title && (
                         <div className="rounded-xl px-3 py-2.5 flex items-center gap-2"
                             style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}>
-                            <span className="material-symbols-outlined text-[15px]" style={{ color: T.error }}>handshake</span>
+                            <AppIcon name="handshake" className="text-[15px]" style={{ color: T.error }} />
                             <span className="text-sm font-bold truncate" style={{ color: T.textPrimary }}>{deal.title}</span>
                         </div>
                     )}

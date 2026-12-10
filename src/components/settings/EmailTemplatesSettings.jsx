@@ -3,6 +3,7 @@ import { T } from '../../constants/theme'
 import SettingsSection from './SettingsSection'
 import api, { extractApiErrorMessage } from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
+import AppIcon from '../ui/AppIcon'
 
 const HELP_VARS = [
     { tag: '{{contact.firstName}}', label: 'Contact First Name' },
@@ -138,7 +139,7 @@ export default function EmailTemplatesSettings() {
                         {templates.length} template{templates.length !== 1 ? 's' : ''} available
                     </p>
                     <button onClick={openCreate} className="crm-btn-primary flex items-center justify-center gap-2 text-sm w-full sm:w-auto">
-                        <span className="material-symbols-outlined text-[16px]">add_circle</span>
+                        <AppIcon name="add_circle" className="text-[16px]" />
                         Create Template
                     </button>
                 </div>
@@ -151,12 +152,12 @@ export default function EmailTemplatesSettings() {
                     </div>
                 ) : error ? (
                     <div className="py-12 text-center">
-                        <span className="material-symbols-outlined text-[36px] block mb-2" style={{ color: T.error }}>error</span>
+                        <AppIcon name="error" className="text-[36px] block mb-2" style={{ color: T.error }} />
                         <p className="text-sm" style={{ color: T.textMuted }}>{error}</p>
                     </div>
                 ) : templates.length === 0 ? (
                     <div className="py-16 text-center">
-                        <span className="material-symbols-outlined text-[48px] block mb-2" style={{ color: T.textMuted }}>mail_outline</span>
+                        <AppIcon name="mail_outline" className="text-[48px] block mb-2" style={{ color: T.textMuted }} />
                         <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No templates created yet</p>
                         <p className="text-[12px] mt-1" style={{ color: T.textMuted }}>Templates allow you to automate sequences or quickly reply to leads.</p>
                     </div>
@@ -178,10 +179,10 @@ export default function EmailTemplatesSettings() {
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 <button onClick={() => openEdit(t)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-orange-100 transition-colors" style={{ color: T.primary }}>
-                                                    <span className="material-symbols-outlined text-[18px]">edit</span>
+                                                    <AppIcon name="edit" className="text-[18px]" />
                                                 </button>
                                                 <button onClick={() => handleDelete(t.id)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-red-50 transition-colors" style={{ color: T.error }}>
-                                                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                                                    <AppIcon name="delete" className="text-[18px]" />
                                                 </button>
                                             </div>
                                         </td>
@@ -208,7 +209,7 @@ export default function EmailTemplatesSettings() {
                                 <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>Define custom HTML message bodies and subject lines.</p>
                             </div>
                             <button onClick={() => setEditorOpen(false)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-orange-100 transition-colors" style={{ color: T.textSecondary }}>
-                                <span className="material-symbols-outlined text-[20px]">close</span>
+                                <AppIcon name="close" className="text-[20px]" />
                             </button>
                         </div>
 
@@ -270,7 +271,7 @@ export default function EmailTemplatesSettings() {
                                         ))}
                                     </div>
                                     <div className="mt-1 text-[10px] leading-relaxed" style={{ color: T.textMuted }}>
-                                        <span className="material-symbols-outlined text-[12px] align-middle mr-1" style={{ color: T.primary }}>info</span>
+                                        <AppIcon name="info" className="text-[12px] align-middle mr-1" style={{ color: T.primary }} />
                                         <span>Click a variable to insert it. HTML tags are supported.</span>
                                     </div>
                                 </div>
@@ -280,7 +281,7 @@ export default function EmailTemplatesSettings() {
                             <div className="flex-1 flex flex-col gap-4 p-5 rounded-xl shrink-0 border shadow-inner overflow-hidden" style={{ background: T.bg, borderColor: T.borderSubtle }}>
                                 <div>
                                     <h4 className="font-bold text-xs uppercase tracking-wider flex items-center gap-2" style={{ color: T.textSecondary }}>
-                                        <span className="material-symbols-outlined text-[16px]">visibility</span>
+                                        <AppIcon name="visibility" className="text-[16px]" />
                                         Live Preview
                                     </h4>
                                     <p className="text-[10px] mt-1" style={{ color: T.textMuted }}>This is how the email will look to your recipient with mock data.</p>
@@ -314,7 +315,7 @@ export default function EmailTemplatesSettings() {
                             <button type="button" onClick={handleSave} className="crm-btn-primary flex items-center gap-2" disabled={saving}>
                                 {saving ? (
                                     <div className="w-4 h-4 rounded-full border-2 animate-spin" style={{ borderColor: 'white', borderTopColor: 'transparent' }} />
-                                ) : <span className="material-symbols-outlined text-[16px]">save</span>}
+                                ) : <AppIcon name="save" className="text-[16px]" />}
                                 {saving ? 'Saving...' : 'Save Template'}
                             </button>
                         </div>

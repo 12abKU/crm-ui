@@ -4,6 +4,7 @@ import { T } from '../../constants/theme'
 import api from '../../api'
 import { toIsoDate } from '../../utils/cacheUtils'
 import CustomSelect from '../ui/CustomSelect'
+import AppIcon from '../ui/AppIcon'
 
 export default function CalendarView({ onLogActivity }) {
     const [currentDate, setCurrentDate] = useState(new Date())
@@ -223,14 +224,14 @@ export default function CalendarView({ onLogActivity }) {
                 <div className="flex items-center gap-2">
                     <button onClick={prevMonth} className="p-2 rounded-xl border hover:bg-neutral-800/10 transition-colors"
                         style={{ borderColor: T.border, color: T.textPrimary }}>
-                        <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                        <AppIcon name="chevron_left" className="text-[18px]" />
                     </button>
                     <h3 className="text-base font-black px-2 min-w-36 text-center" style={{ color: T.textPrimary }}>
                         {monthNames[month]} {year}
                     </h3>
                     <button onClick={nextMonth} className="p-2 rounded-xl border hover:bg-neutral-800/10 transition-colors"
                         style={{ borderColor: T.border, color: T.textPrimary }}>
-                        <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                        <AppIcon name="chevron_right" className="text-[18px]" />
                     </button>
                     <button onClick={goToToday} className="px-3.5 py-2 text-xs font-bold rounded-xl border hover:bg-neutral-800/10 transition-colors"
                         style={{ borderColor: T.border, color: T.textSecondary }}>
@@ -254,7 +255,7 @@ export default function CalendarView({ onLogActivity }) {
                     {/* Team Filter */}
                     {isAdmin && (
                         <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[16px]" style={{ color: T.textMuted }}>group</span>
+                            <AppIcon name="group" className="text-[16px]" style={{ color: T.textMuted }} />
                             <CustomSelect
                                 value={selectedOwnerId}
                                 onChange={e => setSelectedOwnerId(e.target.value)}
@@ -283,7 +284,7 @@ export default function CalendarView({ onLogActivity }) {
                         {syncing ? (
                             <div className="w-3.5 h-3.5 rounded-full border border-t-transparent animate-spin" style={{ borderColor: '#4F46E5' }} />
                         ) : (
-                            <span className="material-symbols-outlined text-[16px]">sync</span>
+                            <AppIcon name="sync" className="text-[16px]" />
                         )}
                         {syncStatus.connected ? `Sync Google Calendar (${syncStatus.email})` : 'Google Calendar Not Connected'}
                     </button>

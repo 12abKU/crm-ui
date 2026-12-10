@@ -1,6 +1,7 @@
 import Skeleton from 'react-loading-skeleton'
 import { T, ACTIVITY_STYLES } from '../../constants/theme'
 import { timeAgo } from '../../utils/date'
+import AppIcon from '../ui/AppIcon'
 
 const TYPE_LABELS = {
     CALL: 'Call',
@@ -34,8 +35,8 @@ export default function RecentActivityList({ activities, loading }) {
                     background: T.primaryDim,
                     border: `1px solid ${T.primary}20`,
                 }}>
-                <span className="material-symbols-outlined filled text-[28px]"
-                    style={{ color: T.primary }}>event_note</span>
+                <AppIcon name="event_note" className="filled text-[28px]"
+                    style={{ color: T.primary }} />
             </div>
             <div className="text-center">
                 <p className="text-sm font-black" style={{ color: T.textPrimary }}>No recent activity</p>
@@ -67,8 +68,8 @@ export default function RecentActivityList({ activities, loading }) {
                     >
                         <div className="w-10 h-10 flex items-center justify-center shrink-0"
                             style={{ borderRadius: 13, background: s.bg, border: `1px solid ${s.color}22` }}>
-                            <span className="material-symbols-outlined filled text-[16px]"
-                                style={{ color: s.color }}>{s.icon}</span>
+                            <AppIcon name={s.icon} className="filled text-[16px]"
+                                style={{ color: s.color }} />
                         </div>
 
                         <div className="flex-1 min-w-0">

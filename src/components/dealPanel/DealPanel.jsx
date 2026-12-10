@@ -22,6 +22,7 @@ import BusySyncBadge from '../deals/BusySyncBadge'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
 import { isFeatureEnabled, isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 // ── Tab config ──────────────────────────────────────────────────
 const TABS = [
@@ -276,7 +277,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                         style={{ color: T.heroSubText }}
                         onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.15)'; e.currentTarget.style.color = '#F87171' }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText }}>
-                        <span className="material-symbols-outlined text-[18px]">close</span>
+                        <AppIcon name="close" className="text-[18px]" />
                     </button>
 
                     {/* Divider */}
@@ -296,10 +297,10 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                                 }}
                                 onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background = T.sidebarBorder; e.currentTarget.style.color = T.sidebarActiveText } }}
                                 onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText } }}>
-                                <span className={`material-symbols-outlined text-[19px] ${isActive ? 'filled' : ''}`}>{tab.icon}</span>
+                                <AppIcon name={tab.icon} className={`text-[19px] ${isActive ? 'filled' : ''}`} />
                                 {locked && (
                                     <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center" style={{ background: T.warning, color: '#fff' }}>
-                                        <span className="material-symbols-outlined text-[9px]">lock</span>
+                                        <AppIcon name="lock" className="text-[9px]" />
                                     </span>
                                 )}
                                 {/* Tooltip */}
@@ -338,8 +339,8 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                                             background: T.heroBadgeBg,
                                             border: '1px solid rgba(255,255,255,0.18)',
                                         }}>
-                                        <span className="material-symbols-outlined filled text-[18px]"
-                                            style={{ color: s.accent ?? T.sidebarActiveText }}>handshake</span>
+                                        <AppIcon name="handshake" className="filled text-[18px]"
+                                            style={{ color: s.accent ?? T.sidebarActiveText }} />
                                     </div>
                                     <div className="min-w-0">
                                         <h2 className="text-base font-black truncate" style={{ color: '#fff' }}>
@@ -347,7 +348,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                                         </h2>
                                         {deal.account && (
                                             <p className="text-[12px] mt-0.5" style={{ color: T.heroSubText }}>
-                                                <span className="material-symbols-outlined text-[11px] align-middle mr-0.5">business</span>
+                                                <AppIcon name="business" className="text-[11px] align-middle mr-0.5" />
                                                 {deal.account.name}
                                             </p>
                                         )}
@@ -362,7 +363,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                                             style={{ color: T.heroSubText }}
                                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(59,130,246,0.18)'; e.currentTarget.style.color = '#60A5FA' }}
                                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText }}>
-                                            <span className="material-symbols-outlined text-[17px]">edit</span>
+                                            <AppIcon name="edit" className="text-[17px]" />
                                         </button>
                                     )}
                                     {canDelete && onDelete && (
@@ -371,7 +372,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                                             style={{ color: T.heroSubText }}
                                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.18)'; e.currentTarget.style.color = '#F87171' }}
                                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText }}>
-                                            <span className="material-symbols-outlined text-[17px]">delete</span>
+                                            <AppIcon name="delete" className="text-[17px]" />
                                         </button>
                                     )}
                                 </div>
@@ -391,7 +392,7 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                                 {deal.expectedCloseDate && (
                                     <span className="flex items-center gap-1 text-[11px]"
                                         style={{ color: T.heroSubText }}>
-                                        <span className="material-symbols-outlined text-[12px]">schedule</span>
+                                        <AppIcon name="schedule" className="text-[12px]" />
                                         Closes {deal.expectedCloseDate}
                                     </span>
                                 )}

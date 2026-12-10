@@ -7,6 +7,7 @@ import { TabSkeleton } from '../DashboardWidgets'
 import OrgChartCanvas from './OrgChartCanvas'
 import useOrgTreeState from './useOrgTreeState'
 import AgentDetailsDrawer from './AgentDetailsDrawer'
+import AppIcon from '../../ui/AppIcon'
 
 /**
  * OrgChartTab provides the main organizational hierarchy view.
@@ -208,7 +209,7 @@ export default function OrgChartTab({ onAgentClick }) {
                     className="w-12 h-12 rounded-2xl flex items-center justify-center text-red-500"
                     style={{ background: 'rgba(239, 68, 68, 0.12)' }}
                 >
-                    <span className="material-symbols-outlined text-2xl">error</span>
+                    <AppIcon name="error" className="text-2xl" />
                 </div>
                 <div>
                     <h3 className="font-extrabold text-base mb-1" style={{ color: T.textPrimary }}>
@@ -336,7 +337,7 @@ export default function OrgChartTab({ onAgentClick }) {
                             style={{ color: T.textSecondary }}
                             title="Expand all manager branches"
                         >
-                            <span className="material-symbols-outlined text-[15px]">unfold_more</span>
+                            <AppIcon name="unfold_more" className="text-[15px]" />
                             <span className="hidden sm:inline">Expand All</span>
                         </button>
                         <button
@@ -346,7 +347,7 @@ export default function OrgChartTab({ onAgentClick }) {
                             style={{ color: T.textSecondary }}
                             title="Collapse all manager branches"
                         >
-                            <span className="material-symbols-outlined text-[15px]">unfold_less</span>
+                            <AppIcon name="unfold_less" className="text-[15px]" />
                             <span className="hidden sm:inline">Collapse All</span>
                         </button>
                     </div>
@@ -366,7 +367,7 @@ export default function OrgChartTab({ onAgentClick }) {
                             style={{ color: T.textPrimary }}
                             title="Zoom Out"
                         >
-                            <span className="material-symbols-outlined text-[17px]">remove</span>
+                            <AppIcon name="remove" className="text-[17px]" />
                         </button>
 
                         <span
@@ -383,7 +384,7 @@ export default function OrgChartTab({ onAgentClick }) {
                             style={{ color: T.textPrimary }}
                             title="Zoom In"
                         >
-                            <span className="material-symbols-outlined text-[17px]">add</span>
+                            <AppIcon name="add" className="text-[17px]" />
                         </button>
 
                         <div className="w-px h-4 mx-1" style={{ background: T.border }} />
@@ -395,7 +396,7 @@ export default function OrgChartTab({ onAgentClick }) {
                             style={{ color: T.primary }}
                             title="Center and fit tree"
                         >
-                            <span className="material-symbols-outlined text-[17px]">center_focus_strong</span>
+                            <AppIcon name="center_focus_strong" className="text-[17px]" />
                         </button>
                     </div>
 
@@ -412,9 +413,7 @@ export default function OrgChartTab({ onAgentClick }) {
                         }}
                         title="Refresh hierarchy data from server"
                     >
-                        <span className={`material-symbols-outlined text-[19px] ${refreshing ? 'animate-spin' : ''}`}>
-                            refresh
-                        </span>
+                        <AppIcon name="refresh" className={`text-[19px] ${refreshing ? 'animate-spin' : ''}`} />
                     </button>
                 </div>
             </div>

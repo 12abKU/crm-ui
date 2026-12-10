@@ -5,6 +5,7 @@ import { formatBusyError } from '../../utils/busyGstUtils'
 import { setDealSyncStatus } from '../../store/dealsSlice'
 import { profileCache, getCachePrefix } from '../../utils/cacheUtils'
 import { isFeatureUnlockedStrict } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * BusySyncBadge
@@ -119,7 +120,7 @@ export default function BusySyncBadge({
                 }}
                 title={effectiveInvoiceNo ? `BUSY Sales Invoice: ${effectiveInvoiceNo}` : 'BUSY Sales Tax Invoice Generated'}
             >
-                <span className="material-symbols-outlined text-[12px]">verified</span>
+                <AppIcon name="verified" className="text-[12px]" />
                 <span>{effectiveInvoiceNo ? `INV: ${effectiveInvoiceNo}` : 'Invoiced'}</span>
             </div>
         )
@@ -138,7 +139,7 @@ export default function BusySyncBadge({
                 }}
                 title="Order Queued in AWS SQS FIFO queue for BUSY sync (syncing live...)"
             >
-                <span className="material-symbols-outlined text-[12px] animate-spin">sync</span>
+                <AppIcon name="sync" className="text-[12px] animate-spin" />
                 <span>Queued in SQS</span>
             </div>
         )
@@ -157,7 +158,7 @@ export default function BusySyncBadge({
                 }}
                 title={effectiveDeliveryNoteNo ? `Sale Challan: ${effectiveDeliveryNoteNo}` : 'Goods Dispatched (Sale Challan)'}
             >
-                <span className="material-symbols-outlined text-[12px]">local_shipping</span>
+                <AppIcon name="local_shipping" className="text-[12px]" />
                 <span>{effectiveDeliveryNoteNo ? `CH: ${effectiveDeliveryNoteNo}` : 'Dispatched'}</span>
             </div>
         )
@@ -176,7 +177,7 @@ export default function BusySyncBadge({
                 }}
                 title={effectiveSalesOrderNo ? `Sales Order: ${effectiveSalesOrderNo}` : 'Sales Order Created in BUSY'}
             >
-                <span className="material-symbols-outlined text-[12px]">receipt_long</span>
+                <AppIcon name="receipt_long" className="text-[12px]" />
                 <span>{effectiveSalesOrderNo ? `SO: ${effectiveSalesOrderNo}` : 'Sales Order Created'}</span>
             </div>
         )
@@ -196,7 +197,7 @@ export default function BusySyncBadge({
                 }}
                 title={errorText}
             >
-                <span className="material-symbols-outlined text-[12px]">error</span>
+                <AppIcon name="error" className="text-[12px]" />
                 <span>Sync Failed</span>
                 <button
                     type="button"
@@ -206,9 +207,7 @@ export default function BusySyncBadge({
                     className="ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.25 rounded bg-red-600 text-white text-[9px] hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer"
                     title="Retry sending voucher to SQS/BUSY"
                 >
-                    <span className={`material-symbols-outlined text-[10px] ${retrying ? 'animate-spin' : ''}`}>
-                        refresh
-                    </span>
+                    <AppIcon name="refresh" className={`text-[10px] ${retrying ? 'animate-spin' : ''}`} />
                     {retrying ? 'Retrying...' : 'Retry'}
                 </button>
             </div>

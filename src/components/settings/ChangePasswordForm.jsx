@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { T } from '../../constants/theme'
 import SettingsSection from './SettingsSection'
 import api, { extractApiErrorMessage } from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 export default function ChangePasswordForm() {
     const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirm: '' })
@@ -55,9 +56,7 @@ export default function ChangePasswordForm() {
                             borderColor: status.type === 'success' ? `${T.success}30` : `${T.error}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[18px]">
-                            {status.type === 'success' ? 'check_circle' : 'error'}
-                        </span>
+                        <AppIcon name={status.type === 'success' ? 'check_circle' : 'error'} className="text-[18px]" />
                         <span>{status.msg}</span>
                     </div>
                 )}
@@ -104,7 +103,7 @@ export default function ChangePasswordForm() {
                                 style={{ borderColor: 'white', borderTopColor: 'transparent' }}
                             />
                         ) : (
-                            <span className="material-symbols-outlined text-[17px]">shield</span>
+                            <AppIcon name="shield" className="text-[17px]" />
                         )}
                         <span>{loading ? 'Updating Password...' : 'Update Password'}</span>
                     </button>

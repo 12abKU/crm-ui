@@ -1,5 +1,6 @@
 import Skeleton from 'react-loading-skeleton'
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function ActivityStatCard({ icon, label, value, sub, loading, accent }) {
     const color = accent || T.primary
@@ -23,8 +24,8 @@ export default function ActivityStatCard({ icon, label, value, sub, loading, acc
             <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center"
                     style={{ background: bg }}>
-                    <span className="material-symbols-outlined filled text-[20px]"
-                        style={{ color }}>{icon}</span>
+                    <AppIcon name={icon} className="filled text-[20px]"
+                        style={{ color }} />
                 </div>
                 {/* Accent dot */}
                 <div className="w-2 h-2 rounded-full" style={{ background: color + '60' }} />

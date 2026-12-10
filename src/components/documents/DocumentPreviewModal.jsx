@@ -4,6 +4,7 @@ import { chatAPI } from '../../api/chat';
 import { T } from '../../constants/theme';
 import { extractApiErrorMessage } from '../../api';
 import { useDialog } from '../../contexts/DialogContext';
+import AppIcon from '../ui/AppIcon'
 
 export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachment = false }) {
   const [loading, setLoading] = useState(false);
@@ -121,9 +122,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: T.primaryDim }}>
-              <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>
-                {getFileIcon(doc.fileType)}
-              </span>
+              <AppIcon name={getFileIcon(doc.fileType)} className="text-[20px]" style={{ color: T.primary }} />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-black truncate max-w-[300px] sm:max-w-[500px]" style={{ color: T.textPrimary }}>
@@ -142,7 +141,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
               style={{ color: T.primary }}
               title="Download File"
             >
-              <span className="material-symbols-outlined text-[16px]">download</span>
+              <AppIcon name="download" className="text-[16px]" />
               <span className="hidden sm:inline">Download</span>
             </button>
             <button
@@ -150,7 +149,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
               className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-black/10 text-gray-500"
               title="Close Preview"
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <AppIcon name="close" className="text-[20px]" />
             </button>
           </div>
         </div>
@@ -168,9 +167,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
 
           {error && (
             <div className="flex flex-col items-center gap-3 text-center max-w-md">
-              <span className="material-symbols-outlined text-[48px]" style={{ color: T.error }}>
-                error_o
-              </span>
+              <AppIcon name="error_o" className="text-[48px]" style={{ color: T.error }} />
               <div>
                 <p className="text-sm font-bold" style={{ color: T.textPrimary }}>
                   Unable to load preview
@@ -230,9 +227,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
                   style={{ background: T.surface, borderColor: T.border }}
                 >
                   <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: T.primaryDim }}>
-                    <span className="material-symbols-outlined text-[36px]" style={{ color: T.primary }}>
-                      {getFileIcon(doc.fileType)}
-                    </span>
+                    <AppIcon name={getFileIcon(doc.fileType)} className="text-[36px]" style={{ color: T.primary }} />
                   </div>
                   <div>
                     <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
@@ -247,7 +242,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
                     className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all hover:opacity-90"
                     style={{ background: T.primary, boxShadow: `0 4px 12px ${T.primary}20` }}
                   >
-                    <span className="material-symbols-outlined text-[16px]">download</span>
+                    <AppIcon name="download" className="text-[16px]" />
                     Download {formatFileSize(doc.fileSize)}
                   </button>
                 </div>

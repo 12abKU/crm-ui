@@ -26,6 +26,7 @@ import TableShell from '../components/ui/TableShell'
 import EmptyTableRow from '../components/ui/EmptyTableRow'
 import { SUPPORTED_CURRENCIES, formatDealAmount } from '../utils/currency'
 import { isFeatureUnlockedStrict } from '../utils/licensing'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Constants ──────────────────────────────────────────────────
 const EMPTY_FORM = { title: '', amount: '', currency: 'INR', exchangeRate: '1', stage: '', expectedCloseDate: '', accountId: '', contactId: '', pipelineId: '', lostReason: LOST_DEAL_REASONS[0], lostReasonNote: '' }
@@ -774,7 +775,7 @@ export default function Deals() {
                                     background: (showFilters || activeFilterCount > 0) ? 'rgba(255,255,255,0.16)' : undefined,
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[17px]">tune</span>
+                                <AppIcon name="tune" className="text-[17px]" />
                                 Filters
                                 {activeFilterCount > 0 && (
                                     <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black" style={{ background: T.primary, color: '#fff' }}>
@@ -792,7 +793,7 @@ export default function Deals() {
                                         color: viewMode === 'kanban' ? '#0F172A' : '#E2E8F0',
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">view_kanban</span>
+                                    <AppIcon name="view_kanban" className="text-[15px]" />
                                     Kanban
                                 </button>
                                 <button
@@ -804,14 +805,14 @@ export default function Deals() {
                                         color: viewMode === 'list' ? '#0F172A' : '#E2E8F0',
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">table_rows</span>
+                                    <AppIcon name="table_rows" className="text-[15px]" />
                                     List
                                 </button>
                             </div>
                             {can.DEALS_CREATE && (
                                 <button onClick={openCreateForm}
                                     className="crm-btn-primary whitespace-nowrap shrink-0 w-full sm:w-auto">
-                                    <span className="material-symbols-outlined text-[18px]">add</span>
+                                    <AppIcon name="add" className="text-[18px]" />
                                     New Deal
                                 </button>
                             )}
@@ -1104,7 +1105,7 @@ export default function Deals() {
                                                             style={{ color: T.textMuted }}
                                                             title="Edit Deal"
                                                         >
-                                                            <span className="material-symbols-outlined text-[16px]">edit</span>
+                                                            <AppIcon name="edit" className="text-[16px]" />
                                                         </button>
                                                     )}
                                                 </td>
@@ -1276,7 +1277,7 @@ export default function Deals() {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <span className="material-symbols-outlined text-[15px]">expand_more</span>
+                                                        <AppIcon name="expand_more" className="text-[15px]" />
                                                         Load More
                                                     </>
                                                 )}
@@ -1290,10 +1291,8 @@ export default function Deals() {
                                                     background: isOver ? style.badgeBg : 'transparent',
                                                     transition: 'all 0.15s',
                                                 }}>
-                                                <span className="material-symbols-outlined text-[24px]"
-                                                    style={{ color: isOver ? style.accent : style.accent + '50' }}>
-                                                    inbox
-                                                </span>
+                                                <AppIcon name="inbox" className="text-[24px]"
+                                                    style={{ color: isOver ? style.accent : style.accent + '50' }} />
                                                 <p className="text-[11px] font-semibold"
                                                     style={{ color: isOver ? style.accent : style.accent + '60' }}>
                                                     {isOver ? 'Drop here' : 'No deals'}

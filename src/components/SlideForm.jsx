@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { T, SHADOW } from '../constants/theme'
 import { extractApiErrorMessage } from '../api'
+import AppIcon from './ui/AppIcon'
 
 export default function SlideForm({ title, open, onClose, onSubmit, children }) {
     const [error, setError] = useState('')
@@ -37,18 +38,18 @@ export default function SlideForm({ title, open, onClose, onSubmit, children }) 
                     style={{ borderBottom: `1px solid ${T.border}` }}>
                     <h2 className="text-base font-bold" style={{ color: T.textPrimary }}>{title}</h2>
                     <button onClick={close}
-                        className="material-symbols-outlined text-[20px] p-1.5 rounded-lg transition-colors"
+                        className="text-[20px] p-1.5 rounded-lg transition-colors inline-flex items-center justify-center"
                         style={{ color: T.textMuted }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}>
-                        close
+                        <AppIcon name="close" />
                     </button>
                 </div>
                 <form onSubmit={submit} className="flex-1 overflow-y-auto px-8 py-6 flex flex-col gap-5">
                     {error && (
                         <div className="px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-2"
                             style={{ background: T.errorDim, color: T.error }}>
-                            <span className="material-symbols-outlined text-[16px] mt-0.5">error</span>
+                            <AppIcon name="error" className="text-[16px] mt-0.5" />
                             <span className="break-words">{error}</span>
                         </div>
                     )}

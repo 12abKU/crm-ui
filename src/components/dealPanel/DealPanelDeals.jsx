@@ -1,6 +1,7 @@
 import { T } from '../../constants/theme'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
 import Skeleton from 'react-loading-skeleton'
+import AppIcon from '../ui/AppIcon'
 
 export default function DealPanelDeals({ accountDeals, currentDealId, loading }) {
     const { getStageLabel, getStageStyle } = usePipelineStages()
@@ -34,9 +35,7 @@ export default function DealPanelDeals({ accountDeals, currentDealId, loading })
                         border: '1.5px solid ${T.primary}2E',
                     }}>
                     <div className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined filled text-[14px]" style={{ color: T.primary }}>
-                            handshake
-                        </span>
+                        <AppIcon name="handshake" className="filled text-[14px]" style={{ color: T.primary }} />
                         <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.primary }}>
                             Open Deals
                         </p>
@@ -54,9 +53,7 @@ export default function DealPanelDeals({ accountDeals, currentDealId, loading })
                         border: '1.5px solid rgba(22,163,74,0.18)',
                     }}>
                     <div className="flex items-center gap-1.5">
-                        <span className="material-symbols-outlined filled text-[14px]" style={{ color: T.success }}>
-                            trophy
-                        </span>
+                        <AppIcon name="trophy" className="filled text-[14px]" style={{ color: T.success }} />
                         <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.success }}>
                             Won Deals
                         </p>
@@ -78,9 +75,7 @@ export default function DealPanelDeals({ accountDeals, currentDealId, loading })
 
                 {accountDeals.length === 0 ? (
                     <div className="flex flex-col items-center py-10 gap-2">
-                        <span className="material-symbols-outlined text-[28px]" style={{ color: T.textMuted }}>
-                            inventory_2
-                        </span>
+                        <AppIcon name="inventory_2" className="text-[28px]" style={{ color: T.textMuted }} />
                         <p className="text-sm font-semibold" style={{ color: T.textMuted }}>
                             No other deals for this account
                         </p>

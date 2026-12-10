@@ -3,6 +3,7 @@ import { T, ACTIVITY_TYPES, ACTIVITY_STYLES } from '../../constants/theme'
 import Skeleton from 'react-loading-skeleton'
 import { IconPlus, IconX, IconCheck } from '@tabler/icons-react'
 import api from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 // ── Constants (unchanged) ──────────────────────────────────────
 const EMPTY_FORM = { type: 'CALL', subject: '', description: '', scheduledAt: '' }
@@ -128,7 +129,7 @@ export default function DealPanelActivities({ activities: initialActivities, loa
                                         color: active ? st.color : T.textMuted,
                                         border: active ? `1px solid ${st.color}` : `1px solid ${T.border}`,
                                     }}>
-                                    <span className="material-symbols-outlined text-[12px]">{st.icon}</span>
+                                    <AppIcon name={st.icon} className="text-[12px]" />
                                     {t}
                                 </button>
                             )
@@ -185,8 +186,8 @@ export default function DealPanelActivities({ activities: initialActivities, loa
                 <div className="flex flex-col items-center py-12 gap-3">
                     <div className="w-13 h-13 rounded-2xl flex items-center justify-center"
                         style={{ width: 52, height: 52, background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[22px]"
-                            style={{ color: T.primary }}>event_note</span>
+                        <AppIcon name="event_note" className="filled text-[22px]"
+                            style={{ color: T.primary }} />
                     </div>
                     <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No activities yet</p>
                     <p className="text-xs text-center" style={{ color: T.textMuted }}>
@@ -208,8 +209,8 @@ export default function DealPanelActivities({ activities: initialActivities, loa
                                 {/* Icon */}
                                 <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10"
                                     style={{ background: st.bg }}>
-                                    <span className="material-symbols-outlined filled text-[14px]"
-                                        style={{ color: st.color }}>{st.icon}</span>
+                                    <AppIcon name={st.icon} className="filled text-[14px]"
+                                        style={{ color: st.color }} />
                                 </div>
                                 {/* Content */}
                                 <div className="flex-1 pb-5 min-w-0">

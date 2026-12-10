@@ -10,6 +10,7 @@ import CustomSelect from '../components/ui/CustomSelect'
 import api from '../api'
 import { useDialog } from '../contexts/DialogContext'
 import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Compose Panel ──────────────────────────────────────────────────────────────
 function ComposePanel({ contact, replyTo, onSent, onClose }) {
@@ -133,15 +134,13 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
                 background: T.surfaceRaised, flexShrink: 0,
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="material-symbols-outlined filled" style={{ fontSize: 16, color: T.primary }}>
-                        {replyTo ? 'reply' : 'edit'}
-                    </span>
+                    <AppIcon name={replyTo ? 'reply' : 'edit'} className="filled" style={{ fontSize: 16, color: T.primary }} />
                     <span style={{ fontSize: 13, fontWeight: 800, color: T.textPrimary }}>
                         {replyTo ? 'Reply' : 'New Email'} — {contact.firstName} {contact.lastName}
                     </span>
                 </div>
                 <button onClick={onClose} style={{ color: T.textMuted, background: 'none', border: 'none', cursor: 'pointer' }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: 18 }}>close</span>
+                    <AppIcon name="close" style={{ fontSize: 18 }} />
                 </button>
             </div>
 
@@ -172,34 +171,34 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
                 flexShrink: 0,
             }}>
                 <button type="button" onClick={() => execCmd('bold')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Bold">
-                    <span className="material-symbols-outlined text-[18px] font-bold">format_bold</span>
+                    <AppIcon name="format_bold" className="text-[18px] font-bold" />
                 </button>
                 <button type="button" onClick={() => execCmd('italic')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Italic">
-                    <span className="material-symbols-outlined text-[18px]">format_italic</span>
+                    <AppIcon name="format_italic" className="text-[18px]" />
                 </button>
                 <button type="button" onClick={() => execCmd('underline')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Underline">
-                    <span className="material-symbols-outlined text-[18px]">format_underlined</span>
+                    <AppIcon name="format_underlined" className="text-[18px]" />
                 </button>
                 <button type="button" onClick={() => execCmd('strikeThrough')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Strikethrough">
-                    <span className="material-symbols-outlined text-[18px]">format_strikethrough</span>
+                    <AppIcon name="format_strikethrough" className="text-[18px]" />
                 </button>
                 <button type="button" onClick={() => execCmd('insertUnorderedList')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Bullet List">
-                    <span className="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+                    <AppIcon name="format_list_bulleted" className="text-[18px]" />
                 </button>
                 <button type="button" onClick={() => execCmd('hiliteColor', '#93C5FD')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Highlight">
-                    <span className="material-symbols-outlined text-[18px]">border_color</span>
+                    <AppIcon name="border_color" className="text-[18px]" />
                 </button>
 
                 <div style={{ width: 1, height: 18, background: T.borderSubtle, margin: '0 4px' }} />
 
                 <button type="button" onClick={() => execCmd('justifyLeft')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Align Left">
-                    <span className="material-symbols-outlined text-[18px]">format_align_left</span>
+                    <AppIcon name="format_align_left" className="text-[18px]" />
                 </button>
                 <button type="button" onClick={() => execCmd('justifyCenter')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Align Center">
-                    <span className="material-symbols-outlined text-[18px]">format_align_center</span>
+                    <AppIcon name="format_align_center" className="text-[18px]" />
                 </button>
                 <button type="button" onClick={() => execCmd('justifyRight')} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Align Right">
-                    <span className="material-symbols-outlined text-[18px]">format_align_right</span>
+                    <AppIcon name="format_align_right" className="text-[18px]" />
                 </button>
 
                 <div style={{ width: 1, height: 18, background: T.borderSubtle, margin: '0 4px' }} />
@@ -211,18 +210,18 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
                     });
                     if (url) execCmd('createLink', url);
                 }} className="w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" style={{ color: T.textSecondary, background: 'transparent', border: 'none', cursor: 'pointer' }} title="Insert Link">
-                    <span className="material-symbols-outlined text-[18px]">link</span>
+                    <AppIcon name="link" className="text-[18px]" />
                 </button>
 
                 <div className="relative w-8 h-8 rounded hover:bg-slate-100 flex items-center justify-center" title="Text Color" style={{ cursor: 'pointer' }}>
-                    <span className="material-symbols-outlined text-[18px]" style={{ color: T.textSecondary }}>format_color_text</span>
+                    <AppIcon name="format_color_text" className="text-[18px]" style={{ color: T.textSecondary }} />
                     <input type="color" onChange={(e) => execCmd('foreColor', e.target.value)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }} />
                 </div>
 
                 {/* Templates Selector */}
                 {templates.length > 0 && (
                     <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6, minWidth: '140px', maxWidth: '250px', flex: '0 1 auto' }}>
-                        <span className="material-symbols-outlined text-[15px]" style={{ color: T.textMuted }}>description</span>
+                        <AppIcon name="description" className="text-[15px]" style={{ color: T.textMuted }} />
                         <div className="flex-1 min-w-0">
                             <CustomSelect
                                 onChange={handleTemplateSelect}
@@ -263,7 +262,7 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
                 <div style={{ flex: 1 }}>
                     {error && (
                         <p style={{ fontSize: 12, color: T.error, fontWeight: 600 }}>
-                            <span className="material-symbols-outlined" style={{ fontSize: 13, verticalAlign: 'middle', marginRight: 4 }}>error</span>
+                            <AppIcon name="error" style={{ fontSize: 13, verticalAlign: 'middle', marginRight: 4 }} />
                             {error}
                         </p>
                     )}
@@ -278,7 +277,7 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
                         className="crm-btn-primary"
                         style={{ padding: '8px 16px', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}
                     >
-                        <span className="material-symbols-outlined filled" style={{ fontSize: 14 }}>send</span>
+                        <AppIcon name="send" className="filled" style={{ fontSize: 14 }} />
                         {sending ? 'Sending...' : 'Send'}
                     </button>
                 </div>
@@ -571,8 +570,8 @@ export default function Conversations() {
                         <div className="flex items-center gap-2.5 mb-4">
                             <div className="w-8 h-8 rounded-xl flex items-center justify-center"
                                 style={{ background: T.primaryDim }}>
-                                <span className="material-symbols-outlined filled text-[16px]"
-                                    style={{ color: T.primary }}>forum</span>
+                                <AppIcon name="forum" className="filled text-[16px]"
+                                    style={{ color: T.primary }} />
                             </div>
                             <h2 className="text-base font-black" style={{ color: T.textPrimary, letterSpacing: '-0.01em' }}>
                                 Conversations
@@ -581,7 +580,7 @@ export default function Conversations() {
 
                         <div className="flex items-center gap-2 px-3 py-2 rounded-xl transition-all"
                             style={{ background: T.bg, border: `1px solid ${T.border}` }}>
-                            <span className="material-symbols-outlined text-[15px]" style={{ color: T.textMuted }}>search</span>
+                            <AppIcon name="search" className="text-[15px]" style={{ color: T.textMuted }} />
                             <input
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
@@ -591,7 +590,7 @@ export default function Conversations() {
                             />
                             {search && (
                                 <button onClick={() => setSearch('')} style={{ color: T.textMuted }}>
-                                    <span className="material-symbols-outlined text-[13px]">close</span>
+                                    <AppIcon name="close" className="text-[13px]" />
                                 </button>
                             )}
                         </div>
@@ -617,7 +616,7 @@ export default function Conversations() {
                             ))
                         ) : filtered.length === 0 ? (
                             <div className="px-5 py-10 flex flex-col items-center gap-2">
-                                <span className="material-symbols-outlined text-[24px]" style={{ color: T.textMuted }}>person_search</span>
+                                <AppIcon name="person_search" className="text-[24px]" style={{ color: T.textMuted }} />
                                 <p className="text-[13px]" style={{ color: T.textMuted }}>No contacts found</p>
                             </div>
                         ) : (
@@ -661,7 +660,7 @@ export default function Conversations() {
                                     style={{ background: T.primaryDim, color: T.primary }}
                                     onMouseEnter={e => e.currentTarget.style.background = `${T.primary}25`}
                                     onMouseLeave={e => e.currentTarget.style.background = T.primaryDim}>
-                                    <span className="material-symbols-outlined text-[14px]">mail</span>
+                                    <AppIcon name="mail" className="text-[14px]" />
                                     Connect Gmail
                                 </button>
                             )}
@@ -679,8 +678,8 @@ export default function Conversations() {
                                         background: `linear-gradient(135deg, ${T.primaryDim} 0%, ${T.primaryFaint} 100%)`,
                                         border: `1.5px solid ${T.primary}20`,
                                     }}>
-                                    <span className="material-symbols-outlined filled text-[36px]"
-                                        style={{ color: T.primary }}>mark_email_read</span>
+                                    <AppIcon name="mark_email_read" className="filled text-[36px]"
+                                        style={{ color: T.primary }} />
                                 </div>
                                 <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full" style={{ background: T.primary + '40' }} />
                                 <div className="absolute -bottom-1 -left-1 w-2 h-2 rounded-full" style={{ background: T.primary + '25' }} />
@@ -704,7 +703,7 @@ export default function Conversations() {
                                     boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
                                     animation: 'fadeIn 0.2s ease',
                                 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 15 }}>check_circle</span>
+                                    <AppIcon name="check_circle" style={{ fontSize: 15 }} />
                                     Email sent successfully!
                                 </div>
                             )}
@@ -722,7 +721,7 @@ export default function Conversations() {
                                         onMouseEnter={e => e.currentTarget.style.background = T.primaryDim}
                                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                                     >
-                                        <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+                                        <AppIcon name="arrow_back" className="text-[20px]" />
                                     </button>
                                     <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0"
                                         style={{
@@ -744,14 +743,12 @@ export default function Conversations() {
                                                 onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh}
                                                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                                             >
-                                                <span className="material-symbols-outlined text-[16px] block select-none" style={{ fontVariationSettings: pinnedIds.includes(selectedContact.id) ? "'FILL' 1" : "'FILL' 0" }}>
-                                                    push_pin
-                                                </span>
+                                                <AppIcon name="push_pin" className="text-[16px] block select-none" style={{ fontVariationSettings: pinnedIds.includes(selectedContact.id) ?"'FILL' 1" :"'FILL' 0" }} />
                                             </button>
                                             {selectedContact.account?.name && (
                                                 <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 truncate max-w-[120px]"
                                                     style={{ background: T.surfaceHigh, color: T.textMuted, border: `1px solid ${T.borderSubtle}` }}>
-                                                    <span className="material-symbols-outlined text-[11px] shrink-0">business</span>
+                                                    <AppIcon name="business" className="text-[11px] shrink-0" />
                                                     <span className="truncate">{selectedContact.account.name}</span>
                                                 </span>
                                             )}
@@ -782,7 +779,7 @@ export default function Conversations() {
                                         title="Refresh thread"
                                         onMouseEnter={e => { e.currentTarget.style.background = T.border; e.currentTarget.style.color = T.textPrimary }}
                                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}>
-                                        <span className="material-symbols-outlined text-[16px]">refresh</span>
+                                        <AppIcon name="refresh" className="text-[16px]" />
                                     </button>
                                     {/* ── Compose button for Email ── */}
                                     {channel === 'email' && gmailStatus?.connected && selectedContact.email && (
@@ -792,7 +789,7 @@ export default function Conversations() {
                                             style={{ background: T.primary, color: '#fff', boxShadow: `0 2px 8px ${T.primary}40` }}
                                             onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
                                             onMouseLeave={e => e.currentTarget.style.background = T.primary}>
-                                            <span className="material-symbols-outlined text-[14px]">edit</span>
+                                            <AppIcon name="edit" className="text-[14px]" />
                                             Compose
                                         </button>
                                     )}
@@ -818,7 +815,7 @@ export default function Conversations() {
                                         opacity: gmailUnlocked ? 1 : 0.75,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">{gmailUnlocked ? 'mail' : 'lock'}</span>
+                                    <AppIcon name={gmailUnlocked ? 'mail' : 'lock'} className="text-[15px]" />
                                     Email (Gmail)
                                     {!gmailUnlocked && (
                                         <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>PRO</span>
@@ -840,7 +837,7 @@ export default function Conversations() {
                                         opacity: whatsappUnlocked ? 1 : 0.75,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">{whatsappUnlocked ? 'sms' : 'lock'}</span>
+                                    <AppIcon name={whatsappUnlocked ? 'sms' : 'lock'} className="text-[15px]" />
                                     WhatsApp
                                     {!whatsappUnlocked && (
                                         <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>PRO</span>
@@ -855,7 +852,7 @@ export default function Conversations() {
                                         <div className="mb-4 px-4 py-2.5 rounded-xl flex items-center justify-between gap-3 text-xs"
                                             style={{ background: T.surfaceRaised, border: `1px solid ${T.borderSubtle}` }}>
                                             <div className="flex items-center gap-2 min-w-0" style={{ color: T.textMuted }}>
-                                                <span className="material-symbols-outlined text-[16px] shrink-0" style={{ color: T.primary }}>info</span>
+                                                <AppIcon name="info" className="text-[16px] shrink-0" style={{ color: T.primary }} />
                                                 <span className="truncate">Viewing team email conversation history. Connect your Gmail to compose or reply directly.</span>
                                             </div>
                                             <button onClick={connectGmail} disabled={connecting}
@@ -878,8 +875,8 @@ export default function Conversations() {
                                         <div className="flex flex-col items-center py-16 gap-3">
                                             <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
                                                 style={{ background: T.errorDim }}>
-                                                <span className="material-symbols-outlined filled text-[22px]"
-                                                    style={{ color: T.error }}>person_off</span>
+                                                <AppIcon name="person_off" className="filled text-[22px]"
+                                                    style={{ color: T.error }} />
                                             </div>
                                             <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No email address</p>
                                             <p className="text-[12px]" style={{ color: T.textMuted }}>Add an email to this contact first</p>
@@ -888,8 +885,8 @@ export default function Conversations() {
                                         <div className="flex flex-col items-center py-16 gap-3">
                                             <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
                                                 style={{ background: T.primaryDim }}>
-                                                <span className="material-symbols-outlined filled text-[22px]"
-                                                    style={{ color: T.primary }}>mail</span>
+                                                <AppIcon name="mail" className="filled text-[22px]"
+                                                    style={{ color: T.primary }} />
                                             </div>
                                             <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No emails found</p>
                                             <p className="text-[12px] text-center" style={{ color: T.textMuted }}>
@@ -900,7 +897,7 @@ export default function Conversations() {
                                                     onClick={() => setCompose('new')}
                                                     className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold mt-2"
                                                     style={{ background: T.primaryDim, color: T.primary }}>
-                                                    <span className="material-symbols-outlined text-[14px]">edit</span>
+                                                    <AppIcon name="edit" className="text-[14px]" />
                                                     Send first email
                                                 </button>
                                             ) : (
@@ -909,7 +906,7 @@ export default function Conversations() {
                                                     disabled={connecting}
                                                     className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold mt-2"
                                                     style={{ background: T.primaryDim, color: T.primary }}>
-                                                    <span className="material-symbols-outlined text-[14px]">mail</span>
+                                                    <AppIcon name="mail" className="text-[14px]" />
                                                     {connecting ? 'Redirecting...' : 'Connect Gmail to send email'}
                                                 </button>
                                             )}
@@ -952,8 +949,8 @@ export default function Conversations() {
                                             <div className="flex flex-col items-center py-16 gap-3">
                                                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
                                                     style={{ background: T.errorDim }}>
-                                                    <span className="material-symbols-outlined filled text-[22px]"
-                                                        style={{ color: T.error }}>phone_disabled</span>
+                                                    <AppIcon name="phone_disabled" className="filled text-[22px]"
+                                                        style={{ color: T.error }} />
                                                 </div>
                                                 <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No phone number</p>
                                                 <p className="text-[12px]" style={{ color: T.textMuted }}>Add a phone number to this contact first to send WhatsApp messages</p>
@@ -962,8 +959,8 @@ export default function Conversations() {
                                             <div className="flex flex-col items-center py-16 gap-3">
                                                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
                                                     style={{ background: T.primaryDim }}>
-                                                    <span className="material-symbols-outlined filled text-[22px]"
-                                                        style={{ color: T.primary }}>forum</span>
+                                                    <AppIcon name="forum" className="filled text-[22px]"
+                                                        style={{ color: T.primary }} />
                                                 </div>
                                                 <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No messages yet</p>
                                                 <p className="text-[12px] text-center" style={{ color: T.textMuted }}>
@@ -1014,10 +1011,10 @@ export default function Conversations() {
                                                     gap: 8,
                                                     borderBottom: `1px solid ${T.border}`
                                                 }}>
-                                                    <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">error</span>
+                                                    <AppIcon name="error" className="text-[16px] shrink-0 mt-0.5" />
                                                     <span style={{ flex: 1, wordBreak: 'break-word', lineHeight: 1.4 }}>{whatsappError}</span>
                                                     <button onClick={() => setWhatsappError('')} className="shrink-0" style={{ color: T.error, background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginTop: 2 }}>
-                                                        <span className="material-symbols-outlined text-[14px]">close</span>
+                                                        <AppIcon name="close" className="text-[14px]" />
                                                     </button>
                                                 </div>
                                             )}
@@ -1052,7 +1049,7 @@ export default function Conversations() {
                                                         opacity: (sendingWhatsapp || !whatsappBody.trim()) ? 0.5 : 1
                                                     }}
                                                 >
-                                                    <span className="material-symbols-outlined text-[18px]">send</span>
+                                                    <AppIcon name="send" className="text-[18px]" />
                                                 </button>
                                             </div>
                                         </div>

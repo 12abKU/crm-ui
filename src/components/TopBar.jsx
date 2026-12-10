@@ -6,6 +6,7 @@ import { CRM_LANDING_URL } from '../constants/config'
 import UserMenu from './UserMenu'
 import NotificationBell from './NotificationBell'
 import api from '../api'
+import AppIcon from './ui/AppIcon'
 
 // ── Highlight helper (unchanged) ──────────────────────────────
 function highlight(text, query) {
@@ -39,8 +40,8 @@ function ResultRow({ icon, iconBg, iconColor, title, subtitle, query, onClick, i
                 <p className="text-sm font-semibold truncate" style={{ color: T.textPrimary }}>{title}</p>
                 <p className="text-[11px] truncate mt-0.5" style={{ color: T.textMuted }}>{subtitle}</p>
             </div>
-            <span className="material-symbols-outlined text-[14px] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                style={{ color: T.primary }}>arrow_forward</span>
+            <AppIcon name="arrow_forward" className="text-[14px] opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+                style={{ color: T.primary }} />
         </button>
     )
 }
@@ -173,14 +174,14 @@ export default function TopBar() {
                 onMouseEnter={e => e.currentTarget.style.background = T.primaryDim}
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
-                <span className="material-symbols-outlined text-[22px] sm:text-[24px]">menu</span>
+                <AppIcon name="menu" className="text-[22px] sm:text-[24px]" />
             </button>
 
             {/* ── Search bar — hidden for SUPER_ADMIN ─────── */}
             {!isSuperAdmin && (
             <div className="relative flex-1 min-w-0 max-w-none sm:max-w-xs md:max-w-md lg:max-w-lg" ref={ref}>
-                <span aria-hidden="true" className="material-symbols-outlined absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-[16px] sm:text-[17px] pointer-events-none"
-                    style={{ color: open ? T.primary : T.textMuted }}>search</span>
+                <AppIcon name="search" aria-hidden="true" className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-[16px] sm:text-[17px] pointer-events-none"
+                    style={{ color: open ? T.primary : T.textMuted }} />
                 <input
                     ref={inputRef}
                     aria-label="Global search"
@@ -204,7 +205,7 @@ export default function TopBar() {
                         style={{ background: T.surfaceHigh, color: T.textMuted }}
                         onMouseEnter={e => e.currentTarget.style.background = T.border}
                         onMouseLeave={e => e.currentTarget.style.background = T.surfaceHigh}>
-                        <span className="material-symbols-outlined text-[12px]">close</span>
+                        <AppIcon name="close" className="text-[12px]" />
                     </button>
                 ) : (
                     <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold rounded pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 select-none"
@@ -230,8 +231,8 @@ export default function TopBar() {
                             </div>
                         ) : totalResults === 0 ? (
                             <div className="py-10 text-center">
-                                <span className="material-symbols-outlined text-[36px] block mb-2"
-                                    style={{ color: T.border }}>search_off</span>
+                                <AppIcon name="search_off" className="text-[36px] block mb-2"
+                                    style={{ color: T.border }} />
                                 <p className="text-sm font-medium" style={{ color: T.textMuted }}>
                                     No results for "<strong>{query}</strong>"
                                 </p>
@@ -285,7 +286,7 @@ export default function TopBar() {
                                         <SectionLabel label="Deals" count={results.deals.length} />
                                         {results.deals.map((d, i) => (
                                             <ResultRow key={d.id}
-                                                icon={<span className="material-symbols-outlined filled text-[15px]">handshake</span>}
+                                                icon={<AppIcon name="handshake" className="filled text-[15px]" />}
                                                 iconBg={T.tertiaryDim} iconColor={T.tertiaryText}
                                                 title={highlight(d.title, query)}
                                                 subtitle={`${d.stage}${d.account ? ` · ${d.account.name}` : ''}${d.amount ? ` · ₹${d.amount.toLocaleString()}` : ''}`}
@@ -305,7 +306,7 @@ export default function TopBar() {
                                         <SectionLabel label="Activities" count={results.activities.length} />
                                         {results.activities.map((a, i) => (
                                             <ResultRow key={a.id}
-                                                icon={<span className="material-symbols-outlined filled text-[15px]">{typeIcons[a.type] || 'event_note'}</span>}
+                                                icon={<AppIcon name={typeIcons[a.type] || 'event_note'} className="filled text-[15px]" />}
                                                 iconBg={T.primaryDim} iconColor={typeColors[a.type] || T.primary}
                                                 title={highlight(a.subject, query)}
                                                 subtitle={`${a.type}${a.account ? ` · ${a.account.name}` : ''}${a.contact ? ` · ${a.contact.firstName} ${a.contact.lastName}` : ''}`}
@@ -320,7 +321,7 @@ export default function TopBar() {
                                 <div className="px-4 py-2.5 flex items-center justify-between"
                                     style={{ borderTop: `1px solid ${T.border}`, background: T.borderSubtle }}>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="material-symbols-outlined text-[12px]" style={{ color: T.textMuted }}>info</span>
+                                        <AppIcon name="info" className="text-[12px]" style={{ color: T.textMuted }} />
                                         <p className="text-[11px]" style={{ color: T.textMuted }}>
                                             {totalResults} result{totalResults !== 1 ? 's' : ''} — click to navigate
                                         </p>
@@ -387,7 +388,7 @@ export default function TopBar() {
                         onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                         onMouseLeave={e => { e.currentTarget.style.background = paletteOpen ? T.surfaceHigh : 'transparent'; e.currentTarget.style.color = paletteOpen ? T.textPrimary : T.textMuted }}
                         title="Theme & Color Palette">
-                        <span className="material-symbols-outlined text-[19px] sm:text-[20px]">palette</span>
+                        <AppIcon name="palette" className="text-[19px] sm:text-[20px]" />
                         <span className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-2 h-2 rounded-full border border-white"
                             style={{ background: T.primary, boxShadow: `0 0 6px ${T.primary}` }} />
                     </button>
@@ -414,7 +415,7 @@ export default function TopBar() {
                                             background: getThemeName() === 'light' ? T.surface : 'transparent',
                                             color: getThemeName() === 'light' ? T.primary : T.textMuted,
                                         }}>
-                                        <span className="material-symbols-outlined text-[14px]">light_mode</span>
+                                        <AppIcon name="light_mode" className="text-[14px]" />
                                         Light
                                     </button>
                                     <button
@@ -426,7 +427,7 @@ export default function TopBar() {
                                             background: getThemeName() === 'dark' ? T.surface : 'transparent',
                                             color: getThemeName() === 'dark' ? T.primary : T.textMuted,
                                         }}>
-                                        <span className="material-symbols-outlined text-[14px]">dark_mode</span>
+                                        <AppIcon name="dark_mode" className="text-[14px]" />
                                         Dark
                                     </button>
                                 </div>
@@ -466,8 +467,8 @@ export default function TopBar() {
                                                 </div>
                                             </div>
                                             {isSelected && (
-                                                <span className="material-symbols-outlined text-[16px] shrink-0 font-bold"
-                                                    style={{ color: T.primary }}>check</span>
+                                                <AppIcon name="check" className="text-[16px] shrink-0 font-bold"
+                                                    style={{ color: T.primary }} />
                                             )}
                                         </button>
                                     )
@@ -486,16 +487,12 @@ export default function TopBar() {
                                     style={{ background: T.primaryFaint }}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>
-                                            tune
-                                        </span>
+                                        <AppIcon name="tune" className="text-[16px]" style={{ color: T.primary }} />
                                         <span className="text-[11px] font-bold" style={{ color: T.primary }}>
                                             Custom Theme Studio
                                         </span>
                                     </div>
-                                    <span className="material-symbols-outlined text-[14px] transition-transform group-hover:translate-x-0.5" style={{ color: T.primary }}>
-                                        chevron_right
-                                    </span>
+                                    <AppIcon name="chevron_right" className="text-[14px] transition-transform group-hover:translate-x-0.5" style={{ color: T.primary }} />
                                 </button>
                             </div>
                         </div>
@@ -509,9 +506,7 @@ export default function TopBar() {
                     onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}
                     title={getThemeName() === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}>
-                    <span className="material-symbols-outlined text-[19px] sm:text-[20px]">
-                        {getThemeName() === 'light' ? 'dark_mode' : 'light_mode'}
-                    </span>
+                    <AppIcon name={getThemeName() === 'light' ? 'dark_mode' : 'light_mode'} className="text-[19px] sm:text-[20px]" />
                 </button>
 
                 {isSuperAdmin ? (
@@ -532,7 +527,7 @@ export default function TopBar() {
                             onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}
                             title="Support">
-                            <span className="material-symbols-outlined text-[20px]">help</span>
+                            <AppIcon name="help" className="text-[20px]" />
                         </button>
 
                         {/* Divider */}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
 import api from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 export default function DealPanelJourney({ deal }) {
     const { getStageLabel, getStageStyle } = usePipelineStages()
@@ -48,7 +49,7 @@ export default function DealPanelJourney({ deal }) {
     if (!history.length) {
         return (
             <div className="flex flex-col items-center justify-center py-12">
-                <span className="material-symbols-outlined text-3xl sm:text-4xl mb-3" style={{ color: T.border }}>route</span>
+                <AppIcon name="route" className="text-3xl sm:text-4xl mb-3" style={{ color: T.border }} />
                 <p className="text-sm font-bold" style={{ color: T.textMuted }}>No stage history found.</p>
             </div>
         )

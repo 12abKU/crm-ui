@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { T } from '../../constants/theme';
 import api from '../../api';
+import AppIcon from './AppIcon'
 
 function formatBytes(bytes) {
     if (bytes == null || bytes === 0) return '0 B';
@@ -30,7 +31,7 @@ export default function StorageLimitBar({ refreshTrigger }) {
         <div className="flex flex-col gap-1.5 w-full max-w-sm px-4 py-3 rounded-xl border" style={{ background: T.surface, borderColor: T.borderSubtle }}>
             <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider" style={{ color: T.textMuted }}>
                 <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[14px]">cloud</span>
+                    <AppIcon name="cloud" className="text-[14px]" />
                     <span>Storage Limit</span>
                 </div>
                 <span>{formatBytes(value)} / {isUnlimited ? '∞' : formatBytes(limit)}</span>

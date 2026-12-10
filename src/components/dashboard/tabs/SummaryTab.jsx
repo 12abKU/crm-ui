@@ -4,6 +4,7 @@ import DashboardStatCard from '../DashboardStatCard'
 import { Card, CardTitle, RecentActivityList } from '../DashboardWidgets'
 import { DASHBOARD_ACCENTS, fmt } from '../dashboardDesign'
 import { FunnelChart, WinRateDonut } from '../DashboardCharts'
+import AppIcon from '../../ui/AppIcon'
 
 export default function SummaryTab({ data, loading }) {
     const navigate = useNavigate()
@@ -45,7 +46,7 @@ export default function SummaryTab({ data, loading }) {
                             border: `1px solid ${T.primary}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">add</span>
+                        <AppIcon name="add" className="text-[16px]" />
                         New Deal
                     </button>
                     <button
@@ -57,7 +58,7 @@ export default function SummaryTab({ data, loading }) {
                             border: `1px solid ${DASHBOARD_ACCENTS.teal}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">person_add</span>
+                        <AppIcon name="person_add" className="text-[16px]" />
                         New Contact
                     </button>
                     <button
@@ -69,7 +70,7 @@ export default function SummaryTab({ data, loading }) {
                             border: `1px solid ${DASHBOARD_ACCENTS.gold}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">person_search</span>
+                        <AppIcon name="person_search" className="text-[16px]" />
                         New Lead
                     </button>
                     <button
@@ -81,7 +82,7 @@ export default function SummaryTab({ data, loading }) {
                             border: `1px solid ${DASHBOARD_ACCENTS.rose}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">add_task</span>
+                        <AppIcon name="add_task" className="text-[16px]" />
                         Log Activity
                     </button>
                 </div>

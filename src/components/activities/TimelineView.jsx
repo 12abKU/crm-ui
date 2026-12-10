@@ -3,6 +3,7 @@ import { T, ACTIVITY_STYLES } from '../../constants/theme'
 import CompleteToggle from './CompleteToggle'
 import OutcomePicker from './OutcomePicker'
 import { fmtScheduled, fmtTimelineGroup, getStatus, STATUS_STYLES } from './activityUtils'
+import AppIcon from '../ui/AppIcon'
 
 export default function TimelineView({ activities, loading, onComplete, onOutcome }) {
     if (loading) return (
@@ -22,7 +23,7 @@ export default function TimelineView({ activities, loading, onComplete, onOutcom
     if (activities.length === 0) return (
         <div className="flex flex-col items-center py-16 gap-3">
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: T.primaryDim }}>
-                <span className="material-symbols-outlined text-[28px]" style={{ color: T.primary }}>event_note</span>
+                <AppIcon name="event_note" className="text-[28px]" style={{ color: T.primary }} />
             </div>
             <p className="text-sm font-semibold" style={{ color: T.textPrimary }}>No activities yet</p>
         </div>
@@ -59,10 +60,8 @@ export default function TimelineView({ activities, loading, onComplete, onOutcom
                                     {!isLast && <div className="absolute left-4 top-8 bottom-0 w-px" style={{ background: T.border }} />}
                                     <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10"
                                         style={{ background: activity.completed ? T.successDim || 'rgba(22,163,74,0.10)' : s.bg }}>
-                                        <span className="material-symbols-outlined text-[14px]"
-                                            style={{ color: activity.completed ? T.success : s.color }}>
-                                            {activity.completed ? 'task_alt' : s.icon}
-                                        </span>
+                                        <AppIcon name={activity.completed ? 'task_alt' : s.icon} className="text-[14px]"
+                                            style={{ color: activity.completed ? T.success : s.color }} />
                                     </div>
                                     <div className="flex-1 pb-5 min-w-0">
                                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -77,13 +76,13 @@ export default function TimelineView({ activities, loading, onComplete, onOutcom
                                                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                                                     {activity.account && (
                                                         <span className="flex items-center gap-1 text-[11px]" style={{ color: T.textMuted }}>
-                                                            <span className="material-symbols-outlined text-[11px]">business</span>
+                                                            <AppIcon name="business" className="text-[11px]" />
                                                             {activity.account.name}
                                                         </span>
                                                     )}
                                                     {activity.contact && (
                                                         <span className="flex items-center gap-1 text-[11px]" style={{ color: T.textMuted }}>
-                                                            <span className="material-symbols-outlined text-[11px]">person</span>
+                                                            <AppIcon name="person" className="text-[11px]" />
                                                             {activity.contact.firstName} {activity.contact.lastName}
                                                         </span>
                                                     )}

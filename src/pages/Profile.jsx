@@ -6,6 +6,7 @@ import TopBar from '../components/TopBar'
 import api, { extractApiErrorMessage } from '../api'
 import { logoutAndSignOut, updateProfileSession } from '../store/authSlice'
 import SignOutModal from '../components/SignOutModal'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Outside component — prevents focus loss on keystroke (unchanged) ──
 const InputField = ({ label, type = 'text', value, onChange, placeholder, required, rightSlot }) => (
@@ -21,9 +22,9 @@ const InputField = ({ label, type = 'text', value, onChange, placeholder, requir
 
 const EyeToggle = ({ show, onToggle }) => (
     <button type="button" onClick={onToggle}
-        className="material-symbols-outlined text-[18px] transition-colors"
+        className="text-[18px] transition-colors inline-flex items-center justify-center"
         style={{ color: show ? T.primary : T.textMuted, lineHeight: 1 }}>
-        {show ? 'visibility' : 'visibility_off'}
+        <AppIcon name={show ? 'visibility' : 'visibility_off'} />
     </button>
 )
 
@@ -151,7 +152,7 @@ export default function Profile() {
                                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.25)'}
                                 onMouseLeave={e => e.currentTarget.style.background = T.errorDim}
                             >
-                                <span className="material-symbols-outlined text-[16px]">logout</span>
+                                <AppIcon name="logout" className="text-[16px]" />
                                 Sign out
                             </button>
                         </div>
@@ -163,9 +164,7 @@ export default function Profile() {
                         {/* Personal info card */}
                         <div className="rounded-2xl p-6" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                             <div className="flex items-center gap-2 mb-5">
-                                <span className="material-symbols-outlined filled text-[16px]" style={{ color: T.primary }}>
-                                    person
-                                </span>
+                                <AppIcon name="person" className="filled text-[16px]" style={{ color: T.primary }} />
                                 <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>Personal Information</h4>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -177,9 +176,7 @@ export default function Profile() {
                         {/* Password card */}
                         <div className="rounded-2xl p-6" style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                             <div className="flex items-center gap-2 mb-5">
-                                <span className="material-symbols-outlined filled text-[16px]" style={{ color: T.primary }}>
-                                    lock
-                                </span>
+                                <AppIcon name="lock" className="filled text-[16px]" style={{ color: T.primary }} />
                                 <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>Change Password</h4>
                             </div>
                             <div className="flex flex-col gap-4">
@@ -204,13 +201,13 @@ export default function Profile() {
                         {error && (
                             <div className="px-4 py-3 rounded-xl text-sm flex items-center gap-2"
                                 style={{ background: T.errorDim, color: T.error, border: `1px solid ${T.error}30` }}>
-                                <span className="material-symbols-outlined filled text-[16px]">error</span>{error}
+                                <AppIcon name="error" className="filled text-[16px]" />{error}
                             </div>
                         )}
                         {success && (
                             <div className="px-4 py-3 rounded-xl text-sm flex items-center gap-2"
                                 style={{ background: T.successDim, color: T.success, border: `1px solid ${T.success}30` }}>
-                                <span className="material-symbols-outlined filled text-[16px]">check_circle</span>{success}
+                                <AppIcon name="check_circle" className="filled text-[16px]" />{success}
                             </div>
                         )}
 
@@ -233,7 +230,7 @@ export default function Profile() {
                                 }}>
                                 {saving
                                     ? <><div className="w-4 h-4 rounded-full border-2 animate-spin" style={{ borderColor: T.primary, borderTopColor: 'transparent' }} />Saving...</>
-                                    : <><span className="material-symbols-outlined filled text-[16px]">save</span>Save Changes</>
+                                    : <><AppIcon name="save" className="filled text-[16px]" />Save Changes</>
                                 }
                             </button>
                         </div>

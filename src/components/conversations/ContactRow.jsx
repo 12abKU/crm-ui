@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function ContactRow({ contact, selected, onClick, emailCount, isPinned, onPinToggle }) {
     const name = `${contact.firstName} ${contact.lastName}`.trim()
@@ -22,7 +23,7 @@ export default function ContactRow({ contact, selected, onClick, emailCount, isP
                 <p className="text-[11px] truncate" style={{ color: T.textMuted }}>{contact.email || 'No email'}</p>
                 {contact.account?.name && (
                     <p className="text-[10px] truncate mt-0.5 flex items-center gap-0.5" style={{ color: T.textMuted, opacity: 0.7 }}>
-                        <span className="material-symbols-outlined text-[9px]">business</span>
+                        <AppIcon name="business" className="text-[9px]" />
                         {contact.account.name}
                     </p>
                 )}
@@ -43,9 +44,7 @@ export default function ContactRow({ contact, selected, onClick, emailCount, isP
                     onMouseEnter={e => e.currentTarget.style.background = isActive ? `${T.primary}20` : T.surfaceHigh}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                 >
-                    <span className="material-symbols-outlined text-[15px] block select-none" style={{ fontVariationSettings: isPinned ? "'FILL' 1" : "'FILL' 0" }}>
-                        push_pin
-                    </span>
+                    <AppIcon name="push_pin" className="text-[15px] block select-none" style={{ fontVariationSettings: isPinned ?"'FILL' 1" :"'FILL' 0" }} />
                 </button>
             </div>
         </div>

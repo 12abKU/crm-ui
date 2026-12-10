@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../../constants/theme'
 import api from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 // ── Shared meta (same as AuditLogPage) ───────────────────────────
 const ACTION_META = {
@@ -164,8 +165,8 @@ export default function EntityAuditHistory({ entityType, entityId }) {
                 <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center"
                         style={{ background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[15px]"
-                            style={{ color: T.primary }}>history</span>
+                        <AppIcon name="history" className="filled text-[15px]"
+                            style={{ color: T.primary }} />
                     </div>
                     <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Audit History</h3>
                     {total > 0 && (
@@ -199,8 +200,8 @@ export default function EntityAuditHistory({ entityType, entityId }) {
                     </div>
                 ) : logs.length === 0 ? (
                     <div className="flex flex-col items-center py-8 gap-2">
-                        <span className="material-symbols-outlined text-[32px]"
-                            style={{ color: T.border }}>history</span>
+                        <AppIcon name="history" className="text-[32px]"
+                            style={{ color: T.border }} />
                         <p className="text-xs font-semibold" style={{ color: T.textMuted }}>
                             No audit events yet
                         </p>
@@ -226,8 +227,8 @@ export default function EntityAuditHistory({ entityType, entityId }) {
                                         {/* Timeline dot */}
                                         <div className="relative z-10 w-7 h-7 rounded-full flex items-center justify-center shrink-0"
                                             style={{ background: meta.bg, border: `1.5px solid ${meta.color}40` }}>
-                                            <span className="material-symbols-outlined filled"
-                                                style={{ fontSize: 13, color: meta.color }}>{meta.icon}</span>
+                                            <AppIcon name={meta.icon} className="filled"
+                                                style={{ fontSize: 13, color: meta.color }} />
                                         </div>
 
                                         {/* Content */}
@@ -263,8 +264,7 @@ export default function EntityAuditHistory({ entityType, entityId }) {
 
                                             {/* Timestamp */}
                                             <div className="flex items-center gap-1.5 mt-1">
-                                                <span className="material-symbols-outlined"
-                                                    style={{ fontSize: 11, color: T.textMuted }}>schedule</span>
+                                                <AppIcon name="schedule" style={{ fontSize: 11, color: T.textMuted }} />
                                                 <span className="text-[10px]" style={{ color: T.textMuted }}
                                                     title={formatDateTime(log.createdAt)}>
                                                     {timeAgo(log.createdAt)}
@@ -290,7 +290,7 @@ export default function EntityAuditHistory({ entityType, entityId }) {
                                 {loading
                                     ? <div className="w-3 h-3 rounded-full border animate-spin"
                                         style={{ borderColor: T.primary, borderTopColor: 'transparent' }} />
-                                    : <span className="material-symbols-outlined text-[14px]">expand_more</span>
+                                    : <AppIcon name="expand_more" className="text-[14px]" />
                                 }
                                 {loading ? 'Loading...' : `${total - logs.length} more events`}
                             </button>

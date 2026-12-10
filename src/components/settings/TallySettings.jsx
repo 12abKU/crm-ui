@@ -3,6 +3,7 @@ import tallyAPI from '../../api/tally'
 import { validateTallyConfig } from '../../utils/tallyGstUtils'
 import { T } from '../../constants/theme'
 import TallyConnectionBadge from '../deals/TallyConnectionBadge'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * TallySettings
@@ -283,9 +284,7 @@ export default function TallySettings() {
     if (loading) {
         return (
             <div className="p-12 text-center text-sm" style={{ color: T.textMuted }}>
-                <span className="material-symbols-outlined text-[28px] animate-spin block mb-2" style={{ color: T.primary }}>
-                    sync
-                </span>
+                <AppIcon name="sync" className="text-[28px] animate-spin block mb-2" style={{ color: T.primary }} />
                 Loading TallyPrime configuration and sync queue health...
             </div>
         )
@@ -315,9 +314,7 @@ export default function TallySettings() {
                             boxShadow: `0 4px 14px ${T.primary}20`,
                         }}
                     >
-                        <span className="material-symbols-outlined filled text-[24px]" style={{ color: T.primary }}>
-                            receipt_long
-                        </span>
+                        <AppIcon name="receipt_long" className="filled text-[24px]" style={{ color: T.primary }} />
                     </div>
                     <div>
                         <div className="flex items-center gap-3 flex-wrap">
@@ -338,7 +335,7 @@ export default function TallySettings() {
                     disabled={saving}
                     className="crm-btn-primary shrink-0"
                 >
-                    <span className="material-symbols-outlined text-[16px]">{saving ? 'sync' : 'save'}</span>
+                    <AppIcon name={saving ? 'sync' : 'save'} className="text-[16px]" />
                     <span>{saving ? 'Saving...' : 'Save Configuration'}</span>
                 </button>
             </div>
@@ -347,7 +344,7 @@ export default function TallySettings() {
             {errors.length > 0 && (
                 <div className="p-4 rounded-xl border text-xs flex flex-col gap-1" style={{ background: T.errorDim, borderColor: T.error + '40', color: T.error }}>
                     <div className="font-bold flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px]">error</span>
+                        <AppIcon name="error" className="text-[16px]" />
                         Please correct the following errors before saving:
                     </div>
                     <ul className="list-disc list-inside ml-5 mt-1 space-y-0.5">
@@ -368,9 +365,7 @@ export default function TallySettings() {
                         color: feedback.type === 'success' ? T.success : T.error,
                     }}
                 >
-                    <span className="material-symbols-outlined text-[16px]">
-                        {feedback.type === 'success' ? 'check_circle' : 'error'}
-                    </span>
+                    <AppIcon name={feedback.type === 'success' ? 'check_circle' : 'error'} className="text-[16px]" />
                     <span>{feedback.message}</span>
                 </div>
             )}
@@ -378,7 +373,7 @@ export default function TallySettings() {
             {/* 1. Connection Mode & Company Profile */}
             <div className="p-6 rounded-2xl border shadow-sm flex flex-col gap-5" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="flex items-center gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
-                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>hub</span>
+                    <AppIcon name="hub" className="text-[20px]" style={{ color: T.primary }} />
                     <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>1. Connection Mode & Company Master</h4>
                 </div>
 
@@ -483,7 +478,7 @@ export default function TallySettings() {
                                 style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
                                 title="Download Windows Desktop Bridge"
                             >
-                                <span className="material-symbols-outlined text-[14px]">download</span>
+                                <AppIcon name="download" className="text-[14px]" />
                                 Download Bridge (.zip)
                             </a>
                             <button
@@ -502,9 +497,7 @@ export default function TallySettings() {
                                 onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
                                 onMouseLeave={e => e.currentTarget.style.background = T.primary}
                             >
-                                <span className="material-symbols-outlined text-[14px]">
-                                    {copiedKey ? 'check' : 'content_copy'}
-                                </span>
+                                <AppIcon name={copiedKey ? 'check' : 'content_copy'} className="text-[14px]" />
                                 {copiedKey ? 'Copied!' : 'Copy Key'}
                             </button>
                         </div>
@@ -516,7 +509,7 @@ export default function TallySettings() {
             <div className="p-6 rounded-2xl border shadow-sm flex flex-col gap-5" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="flex flex-wrap items-center justify-between pb-3 border-b gap-2" style={{ borderColor: T.borderSubtle }}>
                     <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>account_balance</span>
+                        <AppIcon name="account_balance" className="text-[20px]" style={{ color: T.primary }} />
                         <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>2. Accounting Ledgers Mapping</h4>
                     </div>
                     <div className="flex items-center gap-2">
@@ -538,7 +531,7 @@ export default function TallySettings() {
                             style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                             title="Refresh Chart of Accounts live from Tally"
                         >
-                            <span className={`material-symbols-outlined text-[14px] ${refreshingLedgers ? 'animate-spin' : ''}`}>sync</span>
+                            <AppIcon name="sync" className={`text-[14px] ${refreshingLedgers ? 'animate-spin' : ''}`} />
                             <span>{refreshingLedgers ? 'Syncing...' : 'Sync from Tally'}</span>
                         </button>
                     </div>
@@ -562,7 +555,7 @@ export default function TallySettings() {
                                             onClick={() => toggleCustomInput('salesLedgerName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from Tally" : "Custom"}</span>
                                         </button>
                                     )}
@@ -617,7 +610,7 @@ export default function TallySettings() {
                                             onClick={() => toggleCustomInput('cgstLedgerName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from Tally" : "Custom"}</span>
                                         </button>
                                     )}
@@ -672,7 +665,7 @@ export default function TallySettings() {
                                             onClick={() => toggleCustomInput('sgstLedgerName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from Tally" : "Custom"}</span>
                                         </button>
                                     )}
@@ -727,7 +720,7 @@ export default function TallySettings() {
                                             onClick={() => toggleCustomInput('igstLedgerName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from Tally" : "Custom"}</span>
                                         </button>
                                     )}
@@ -782,7 +775,7 @@ export default function TallySettings() {
                                             onClick={() => toggleCustomInput('roundOffLedgerName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from Tally" : "Custom"}</span>
                                         </button>
                                     )}
@@ -825,7 +818,7 @@ export default function TallySettings() {
             {/* 3. Automation Toggles */}
             <div className="p-6 rounded-2xl border shadow-sm flex flex-col gap-4" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="flex items-center gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
-                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>bolt</span>
+                    <AppIcon name="bolt" className="text-[20px]" style={{ color: T.primary }} />
                     <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>3. Factory Order-to-Cash Automation</h4>
                 </div>
 
@@ -954,7 +947,7 @@ export default function TallySettings() {
             >
                 <div className="flex flex-wrap items-center justify-between pb-3 border-b gap-2" style={{ borderColor: T.borderSubtle }}>
                     <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>dns</span>
+                        <AppIcon name="dns" className="text-[20px]" style={{ color: T.primary }} />
                         <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>4. Per-Company SQS Queue &amp; Jobs Monitor</h4>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

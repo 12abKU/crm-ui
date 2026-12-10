@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function WhatsAppBubble({ msg }) {
     const isOutbound = msg.direction === 'OUTBOUND'
@@ -38,13 +39,11 @@ export default function WhatsAppBubble({ msg }) {
                         {cleanDate(msg.createdAt)}
                     </span>
                     {isOutbound && (
-                        <span className="material-symbols-outlined text-[13px]" 
+                        <AppIcon name={msg.status === 'SENT' ? 'check' : 'done_all'} className="text-[13px]" 
                             style={{ 
                                 color: msg.status === 'READ' || msg.status === 'RECEIVED' ? '#93C5FD' : 'rgba(255,255,255,0.7)',
                                 verticalAlign: 'middle'
-                            }}>
-                            {msg.status === 'SENT' ? 'check' : 'done_all'}
-                        </span>
+                            }} />
                     )}
                 </div>
             </div>

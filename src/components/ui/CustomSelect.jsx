@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { T } from '../../constants/theme'
 import { useFloating, autoUpdate, offset, flip, shift, size, FloatingPortal } from '@floating-ui/react'
+import AppIcon from './AppIcon'
 
 const CustomSelect = React.forwardRef(({ value, onChange, onBlur, placeholder = 'Select...', disabled = false, className = '', style = {}, children, name, menuPlacement = 'bottom', wrapperClassName = '', wrapperStyle = {}, icon = null }, forwardedRef) => {
     const [open, setOpen] = useState(false)
@@ -117,16 +118,12 @@ const CustomSelect = React.forwardRef(({ value, onChange, onBlur, placeholder = 
             >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                     {icon && (
-                        <span className="material-symbols-outlined text-[18px] shrink-0" style={{ color: T.textMuted }}>
-                            {icon}
-                        </span>
+                        <AppIcon name={icon} className="text-[18px] shrink-0" style={{ color: T.textMuted }} />
                     )}
                     <span className="truncate text-sm">{displayLabel}</span>
                 </div>
-                <span className="material-symbols-outlined text-[18px] shrink-0 transition-transform duration-200"
-                    style={{ color: T.textMuted, transform: open ? 'rotate(180deg)' : 'none' }}>
-                    expand_more
-                </span>
+                <AppIcon name="expand_more" className="text-[18px] shrink-0 transition-transform duration-200"
+                    style={{ color: T.textMuted, transform: open ? 'rotate(180deg)' : 'none' }} />
             </button>
 
             {open && (
@@ -175,7 +172,7 @@ const CustomSelect = React.forwardRef(({ value, onChange, onBlur, placeholder = 
                                                     >
                                                         <span className="truncate whitespace-nowrap">{opt.label}</span>
                                                         {active && (
-                                                            <span className="material-symbols-outlined text-[16px] text-white">check</span>
+                                                            <AppIcon name="check" className="text-[16px] text-white" />
                                                         )}
                                                     </button>
                                                 )
@@ -208,7 +205,7 @@ const CustomSelect = React.forwardRef(({ value, onChange, onBlur, placeholder = 
                                     >
                                         <span className="truncate whitespace-nowrap">{item.label}</span>
                                         {active && (
-                                            <span className="material-symbols-outlined text-[16px] text-white">check</span>
+                                            <AppIcon name="check" className="text-[16px] text-white" />
                                         )}
                                     </button>
                                 )

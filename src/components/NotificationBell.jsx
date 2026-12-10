@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../constants/theme'
 import api from '../api'
+import AppIcon from './ui/AppIcon'
 
 // ── Time helper ────────────────────────────────────────────────────────────
 function timeAgo(dateStr) {
@@ -150,9 +151,7 @@ export default function NotificationBell({ isSuperAdmin }) {
                 onMouseEnter={e => { if (!open) { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary } }}
                 onMouseLeave={e => { if (!open) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted } }}
             >
-                <span className="material-symbols-outlined text-[19px] sm:text-[20px]">
-                    {open ? 'notifications' : (unread > 0 ? 'notifications_active' : 'notifications')}
-                </span>
+                <AppIcon name={open ? 'notifications' : (unread > 0 ? 'notifications_active' : 'notifications')} className="text-[19px] sm:text-[20px]" />
             </button>
 
             {/* Unread badge */}
@@ -188,7 +187,7 @@ export default function NotificationBell({ isSuperAdmin }) {
                         background: T.surfaceRaised, flexShrink: 0,
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span className="material-symbols-outlined" style={{ fontSize: 16, color: T.primary }}>notifications</span>
+                            <AppIcon name="notifications" style={{ fontSize: 16, color: T.primary }} />
                             <span style={{ fontSize: 13, fontWeight: 800, color: T.textPrimary }}>Notifications</span>
                         </div>
                         {notifications.length > 0 && (
@@ -224,7 +223,7 @@ export default function NotificationBell({ isSuperAdmin }) {
                             </div>
                         ) : notifications.length === 0 ? (
                             <div style={{ textAlign: 'center', padding: '40px 20px' }}>
-                                <span className="material-symbols-outlined" style={{ fontSize: 36, color: T.border, display: 'block', marginBottom: 10 }}>notifications_off</span>
+                                <AppIcon name="notifications_off" style={{ fontSize: 36, color: T.border, display: 'block', marginBottom: 10 }} />
                                 <p style={{ fontSize: 13, color: T.textMuted, fontWeight: 600 }}>No notifications yet</p>
                                 <p style={{ fontSize: 11, color: T.textMuted, marginTop: 4 }}>
                                     {isSuperAdmin ? 'You\'ll be notified when companies raise tickets' : 'You\'ll be notified when your tickets are updated'}
@@ -256,7 +255,7 @@ export default function NotificationBell({ isSuperAdmin }) {
                                             border: `1px solid ${meta.color}30`,
                                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                                         }}>
-                                            <span className="material-symbols-outlined" style={{ fontSize: 16, color: meta.color }}>{meta.icon}</span>
+                                            <AppIcon name={meta.icon} style={{ fontSize: 16, color: meta.color }} />
                                         </div>
 
                                         {/* Content */}

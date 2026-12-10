@@ -8,6 +8,7 @@ import InviteUserModal from './InviteUserModal'
 import SystemSettings from './SystemSettings'
 import api from '../../api'
 import { useDialog } from '../../contexts/DialogContext'
+import AppIcon from '../ui/AppIcon'
 
 const PAGE_TABS = [
     { id: 'users', label: 'User Management', icon: 'group' },
@@ -114,7 +115,7 @@ export default function SuperAdminSettings() {
                             color: pageTab === id ? T.textPrimary : T.textMuted,
                             boxShadow: pageTab === id ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
                         }}>
-                        <span className="material-symbols-outlined text-[16px]">{icon}</span>
+                        <AppIcon name={icon} className="text-[16px]" />
                         {label}
                     </button>
                 ))}
@@ -128,7 +129,7 @@ export default function SuperAdminSettings() {
                             <div key={label} className="rounded-2xl p-5 flex items-center gap-4"
                                 style={{ background: T.surface, border: `1px solid ${T.border}` }}>
                                 <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: bg }}>
-                                    <span className="material-symbols-outlined text-[22px]" style={{ color }}>{icon}</span>
+                                    <AppIcon name={icon} className="text-[22px]" style={{ color }} />
                                 </div>
                                 <div>
                                     <p className="text-xl sm:text-2xl font-black" style={{ color: T.textPrimary }}>{value}</p>
@@ -156,7 +157,7 @@ export default function SuperAdminSettings() {
                             </div>
                             <button onClick={() => setShowInvite(true)}
                                 className="crm-btn-primary w-full sm:w-auto justify-center flex items-center gap-2 text-sm">
-                                <span className="material-symbols-outlined text-[16px]">person_add</span>
+                                <AppIcon name="person_add" className="text-[16px]" />
                                 Add User
                             </button>
                         </div>

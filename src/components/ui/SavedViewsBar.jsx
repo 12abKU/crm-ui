@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import api from '../../api'
 import { T } from '../../constants/theme'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from './AppIcon'
 
 export default function SavedViewsBar({
     entityType,
@@ -72,7 +73,7 @@ export default function SavedViewsBar({
     return (
         <div className="flex flex-wrap items-center gap-2 mb-4">
             <span className="text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1 mr-1" style={{ color: T.textMuted }}>
-                <span className="material-symbols-outlined text-[14px]">bookmarks</span>
+                <AppIcon name="bookmarks" className="text-[14px]" />
                 Views:
             </span>
 
@@ -110,7 +111,7 @@ export default function SavedViewsBar({
                         }}
                     >
                         {v.shared && (
-                            <span className="material-symbols-outlined text-[13px]" title="Shared team view">group</span>
+                            <AppIcon name="group" className="text-[13px]" title="Shared team view" />
                         )}
                         <span>{v.name}</span>
                         {canDelete && (
@@ -120,7 +121,7 @@ export default function SavedViewsBar({
                                 className="hover:text-red-500 inline-flex items-center cursor-pointer"
                                 title="Delete view"
                             >
-                                <span className="material-symbols-outlined text-[13px]">close</span>
+                                <AppIcon name="close" className="text-[13px]" />
                             </button>
                         )}
                     </div>
@@ -141,7 +142,7 @@ export default function SavedViewsBar({
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-dashed cursor-pointer hover:opacity-80"
                     style={{ borderColor: savedViewsLocked ? T.border : T.primary, color: savedViewsLocked ? T.textMuted : T.primaryText, background: 'transparent' }}
                 >
-                    <span className="material-symbols-outlined text-[14px]">{savedViewsLocked ? 'lock' : 'add'}</span>
+                    <AppIcon name={savedViewsLocked ? 'lock' : 'add'} className="text-[14px]" />
                     Save View
                     {savedViewsLocked && (
                         <span className="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>

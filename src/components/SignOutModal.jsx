@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { T } from '../constants/theme'
+import AppIcon from './ui/AppIcon'
 
 /**
  * SignOutModal — renders via React Portal so it always appears
@@ -162,7 +163,7 @@ export default function SignOutModal({ open, onConfirm, onCancel, userName = '',
                                     e.currentTarget.style.color = 'rgba(255,255,255,0.65)'
                                 }}
                             >
-                                <span className="material-symbols-outlined" style={{ fontSize: '17px' }}>close</span>
+                                <AppIcon name="close" style={{ fontSize: '17px' }} />
                             </button>
                         </div>
 
@@ -177,9 +178,7 @@ export default function SignOutModal({ open, onConfirm, onCancel, userName = '',
                                 border: '1px solid rgba(220,38,38,0.32)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                             }}>
-                                <span className="material-symbols-outlined filled" style={{ fontSize: '19px', color: '#FCA5A5' }}>
-                                    logout
-                                </span>
+                                <AppIcon name="logout" className="filled" style={{ fontSize: '19px', color: '#FCA5A5' }} />
                             </div>
                             <div>
                                 <p id="so-title" style={{ margin: 0, color: '#fff', fontWeight: 800, fontSize: '16px' }}>
@@ -200,9 +199,7 @@ export default function SignOutModal({ open, onConfirm, onCancel, userName = '',
                             padding: '10px 13px', borderRadius: '11px', marginBottom: '18px',
                             background: T.borderSubtle, border: `1px solid ${T.border}`,
                         }}>
-                            <span className="material-symbols-outlined" style={{ fontSize: '15px', color: T.warning, flexShrink: 0, marginTop: '1px' }}>
-                                info
-                            </span>
+                            <AppIcon name="info" style={{ fontSize: '15px', color: T.warning, flexShrink: 0, marginTop: '1px' }} />
                             <p style={{ margin: 0, fontSize: '12px', color: T.textSecondary, lineHeight: 1.55 }}>
                                 Any unsaved changes will be discarded. Make sure to save your work before signing out.
                             </p>
@@ -257,7 +254,7 @@ export default function SignOutModal({ open, onConfirm, onCancel, userName = '',
                                     e.currentTarget.style.transform = 'none'
                                 }}
                             >
-                                <span className="material-symbols-outlined filled" style={{ fontSize: '15px' }}>logout</span>
+                                <AppIcon name="logout" className="filled" style={{ fontSize: '15px' }} />
                                 Sign Out
                             </button>
                         </div>

@@ -9,6 +9,7 @@ import ConfirmModal from '../ui/ConfirmModal'
 import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * TallyFulfillmentStepper
@@ -480,9 +481,9 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     style={{ background: nodeBg, color: nodeColor, borderColor: borderColor }}
                 >
                     {isCompleted ? (
-                        <span className="material-symbols-outlined text-[16px]">check</span>
+                        <AppIcon name="check" className="text-[16px]" />
                     ) : isNodeQueued ? (
-                        <span className="material-symbols-outlined text-[16px] animate-spin">sync</span>
+                        <AppIcon name="sync" className="text-[16px] animate-spin" />
                     ) : (
                         <span>{stepNumber}</span>
                     )}
@@ -529,7 +530,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                             style={{ color: T.textPrimary }}
                             title="Preview & Download PDF"
                         >
-                            <span className="material-symbols-outlined text-[13px]" style={{ color: T.textMuted }}>visibility</span>
+                            <AppIcon name="visibility" className="text-[13px]" style={{ color: T.textMuted }} />
                             <span>PDF</span>
                         </button>
                         <button
@@ -540,7 +541,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                             style={{ color: T.primary, borderColor: T.borderSubtle }}
                             title="Send to Customer (Email / WhatsApp)"
                         >
-                            <span className="material-symbols-outlined text-[13px]">send</span>
+                            <AppIcon name="send" className="text-[13px]" />
                             <span>Send</span>
                         </button>
                     </div>
@@ -603,7 +604,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
                 <div className="flex items-center gap-2.5 flex-wrap">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: T.primaryDim, color: T.primary }}>
-                        <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+                        <AppIcon name="local_shipping" className="text-[16px]" />
                     </div>
                     <div>
                         <h4 className="text-sm font-bold tracking-tight" style={{ color: T.textPrimary }}>TallyPrime Order-to-Cash Fulfillment</h4>
@@ -635,7 +636,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                             style={{ background: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)', color: '#059669' }}
                             title="Record customer approval (Call / Sign-off)"
                         >
-                            <span className="material-symbols-outlined text-[13px]">verified</span>
+                            <AppIcon name="verified" className="text-[13px]" />
                             Approve on Call
                         </button>
                     )}
@@ -697,7 +698,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
             {(actionError || isFailed) && (
                 <div className="p-3.5 rounded-xl border text-xs flex items-start justify-between gap-3 shadow-sm" style={{ background: T.errorDim, borderColor: T.error + '40', color: T.error }}>
                     <div className="flex items-start gap-2.5">
-                        <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">error</span>
+                        <AppIcon name="error" className="text-[18px] shrink-0 mt-0.5" />
                         <div>
                             <p className="font-bold">TallyPrime Sync Notice</p>
                             <p className="mt-0.5 font-mono text-[11px] leading-relaxed opacity-95">
@@ -723,7 +724,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
             {/* Amber warning notice when queued in SQS while Tally Bridge is offline */}
             {isQueued && !isConnected && (
                 <div className="p-3.5 rounded-xl border text-xs flex items-center gap-3 shadow-sm" style={{ background: 'rgba(245, 158, 11, 0.1)', borderColor: 'rgba(245, 158, 11, 0.3)', color: '#d97706' }}>
-                    <span className="material-symbols-outlined text-[20px] shrink-0 text-amber-500 animate-spin">sync</span>
+                    <AppIcon name="sync" className="text-[20px] shrink-0 text-amber-500 animate-spin" />
                     <div>
                         <p className="font-bold text-amber-500">Voucher Queued in SQS (Tally Offline)</p>
                         <p className="mt-0.5 text-[11px] leading-relaxed text-amber-600 dark:text-amber-400">
@@ -735,7 +736,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
 
             {actionSuccess && (
                 <div className="p-3 rounded-lg border text-xs flex items-center gap-2" style={{ background: T.successDim, borderColor: T.success + '40', color: T.success }}>
-                    <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                    <AppIcon name="check_circle" className="text-[16px]" />
                     <span>{actionSuccess}</span>
                 </div>
             )}
@@ -745,7 +746,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                 {!isConfigured ? (
                     <div className="flex flex-wrap items-center justify-between w-full p-3 rounded-xl border text-xs gap-3" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
                         <div className="flex items-center gap-2" style={{ color: T.textSecondary }}>
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: T.textMuted }}>settings_suggest</span>
+                            <AppIcon name="settings_suggest" className="text-[18px]" style={{ color: T.textMuted }} />
                             <span>Tally is not configured for your company. Configure your Tally details in Settings to enable Order-to-Cash sync.</span>
                         </div>
                         <a
@@ -753,7 +754,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white font-bold text-xs transition cursor-pointer"
                             style={{ background: T.primary }}
                         >
-                            <span className="material-symbols-outlined text-[14px]">settings</span>
+                            <AppIcon name="settings" className="text-[14px]" />
                             Configure Tally
                         </a>
                     </div>
@@ -777,7 +778,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                                         className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer hover:opacity-95"
                                         style={{ background: '#d97706' }}
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">receipt_long</span>
+                                        <AppIcon name="receipt_long" className="text-[16px]" />
                                         <span>Build Quote First</span>
                                     </button>
                                 ) : (
@@ -789,9 +790,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                                         className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
                                         style={{ background: '#2563eb' }}
                                     >
-                                        <span className={`material-symbols-outlined text-[16px] ${step1Status === 'QUEUED' ? 'animate-spin' : ''}`}>
-                                            {step1Status === 'QUEUED' ? 'sync' : 'receipt_long'}
-                                        </span>
+                                        <AppIcon name={step1Status === 'QUEUED' ? 'sync' : 'receipt_long'} className={`text-[16px] ${step1Status === 'QUEUED' ? 'animate-spin' : ''}`} />
                                         {step1Status === 'QUEUED'
                                             ? (!isConnected ? 'Queued in SQS (Waiting for Tally...)' : 'Sales Order Syncing...')
                                             : (actionLoading ? 'Enqueuing Sales Order...' : '1. Create Sales Order (Tally)')}
@@ -809,9 +808,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
                                     style={{ background: '#8b5cf6' }}
                                 >
-                                    <span className={`material-symbols-outlined text-[16px] ${step2Status === 'QUEUED' ? 'animate-spin' : ''}`}>
-                                        {step2Status === 'QUEUED' ? 'sync' : 'local_shipping'}
-                                    </span>
+                                    <AppIcon name={step2Status === 'QUEUED' ? 'sync' : 'local_shipping'} className={`text-[16px] ${step2Status === 'QUEUED' ? 'animate-spin' : ''}`} />
                                     {step2Status === 'QUEUED'
                                         ? (!isConnected ? 'Queued in SQS (Waiting for Tally...)' : 'Delivery Note Syncing...')
                                         : (actionLoading ? 'Dispatching...' : '2. Dispatch Goods (Delivery Note)')}
@@ -828,9 +825,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
                                     style={{ background: '#10b981' }}
                                 >
-                                    <span className={`material-symbols-outlined text-[16px] ${step3Status === 'QUEUED' ? 'animate-spin' : ''}`}>
-                                        {step3Status === 'QUEUED' ? 'sync' : 'point_of_sale'}
-                                    </span>
+                                    <AppIcon name={step3Status === 'QUEUED' ? 'sync' : 'point_of_sale'} className={`text-[16px] ${step3Status === 'QUEUED' ? 'animate-spin' : ''}`} />
                                     {step3Status === 'QUEUED'
                                         ? (!isConnected ? 'Queued in SQS (Waiting for Tally...)' : 'Sales Invoice Syncing...')
                                         : (actionLoading ? 'Invoicing...' : '3. Generate Sales Tax Invoice')}
@@ -840,7 +835,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                             {/* All Steps Completed Notice */}
                             {step3Completed && (
                                 <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-500 py-1">
-                                    <span className="material-symbols-outlined text-[18px]">verified</span>
+                                    <AppIcon name="verified" className="text-[18px]" />
                                     <span>Order-to-Cash Complete: All Vouchers Synced to Tally</span>
                                 </div>
                             )}
@@ -855,7 +850,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
                                     style={{ background: T.error }}
                                 >
-                                    <span className="material-symbols-outlined text-[16px]">refresh</span>
+                                    <AppIcon name="refresh" className="text-[16px]" />
                                     {actionLoading ? 'Retrying...' : 'Retry Tally Sync'}
                                 </button>
                             )}
@@ -889,13 +884,13 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                                 {complianceModal.mode === 'DISPATCH' ? 'Delivery Challan & Dispatch Compliance' : 'Sales Tax Invoice & e-Way / e-Invoice Details'}
                             </h3>
                             <button type="button" onClick={() => setComplianceModal(p => ({ ...p, isOpen: false }))} className="p-1 cursor-pointer" style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[18px]">close</span>
+                                <AppIcon name="close" className="text-[18px]" />
                             </button>
                         </div>
 
                         {(Number(deal?.amount) || 0) >= 50000 && (
                             <div className="p-2.5 rounded-xl border text-[11px] font-semibold flex items-center gap-2" style={{ background: 'rgba(245, 158, 11, 0.1)', borderColor: 'rgba(245, 158, 11, 0.3)', color: '#d97706' }}>
-                                <span className="material-symbols-outlined text-[16px]">verified_user</span>
+                                <AppIcon name="verified_user" className="text-[16px]" />
                                 <span>Deal value exceeds ₹50,000 — e-Way Bill, Vehicle No., and Distance (km) recommended for B2B compliance.</span>
                             </div>
                         )}
@@ -1049,11 +1044,11 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     >
                         <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: T.borderSubtle }}>
                             <div className="flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[18px] text-emerald-500">verified</span>
+                                <AppIcon name="verified" className="text-[18px] text-emerald-500" />
                                 <h3 className="text-sm font-bold">Approve Quote v{quoteMeta.quoteVersion || 1}</h3>
                             </div>
                             <button type="button" onClick={() => setApprovalModal(p => ({ ...p, isOpen: false }))} className="p-1 cursor-pointer" style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[18px]">close</span>
+                                <AppIcon name="close" className="text-[18px]" />
                             </button>
                         </div>
 

@@ -3,6 +3,7 @@ import busyAPI from '../../api/busy'
 import { validateBusyConfig } from '../../utils/busyGstUtils'
 import { T } from '../../constants/theme'
 import BusyConnectionBadge from '../deals/BusyConnectionBadge'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * BusySettings
@@ -286,9 +287,7 @@ export default function BusySettings() {
     if (loading) {
         return (
             <div className="p-12 text-center text-sm" style={{ color: T.textMuted }}>
-                <span className="material-symbols-outlined text-[28px] animate-spin block mb-2" style={{ color: T.primary }}>
-                    sync
-                </span>
+                <AppIcon name="sync" className="text-[28px] animate-spin block mb-2" style={{ color: T.primary }} />
                 Loading BUSY ERP configuration, masters, and queue health...
             </div>
         )
@@ -318,9 +317,7 @@ export default function BusySettings() {
                             boxShadow: `0 4px 14px ${T.primary}20`,
                         }}
                     >
-                        <span className="material-symbols-outlined filled text-[24px]" style={{ color: T.primary }}>
-                            receipt_long
-                        </span>
+                        <AppIcon name="receipt_long" className="filled text-[24px]" style={{ color: T.primary }} />
                     </div>
                     <div>
                         <div className="flex items-center gap-3 flex-wrap">
@@ -341,7 +338,7 @@ export default function BusySettings() {
                     disabled={saving}
                     className="crm-btn-primary shrink-0"
                 >
-                    <span className="material-symbols-outlined text-[16px]">{saving ? 'sync' : 'save'}</span>
+                    <AppIcon name={saving ? 'sync' : 'save'} className="text-[16px]" />
                     <span>{saving ? 'Saving...' : 'Save Configuration'}</span>
                 </button>
             </div>
@@ -350,7 +347,7 @@ export default function BusySettings() {
             {errors.length > 0 && (
                 <div className="p-4 rounded-xl border text-xs flex flex-col gap-1" style={{ background: T.errorDim, borderColor: T.error + '40', color: T.error }}>
                     <div className="font-bold flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px]">error</span>
+                        <AppIcon name="error" className="text-[16px]" />
                         Please correct the following errors before saving:
                     </div>
                     <ul className="list-disc list-inside ml-5 mt-1 space-y-0.5">
@@ -371,9 +368,7 @@ export default function BusySettings() {
                         color: feedback.type === 'success' ? T.success : T.error,
                     }}
                 >
-                    <span className="material-symbols-outlined text-[16px]">
-                        {feedback.type === 'success' ? 'check_circle' : 'error'}
-                    </span>
+                    <AppIcon name={feedback.type === 'success' ? 'check_circle' : 'error'} className="text-[16px]" />
                     <span>{feedback.message}</span>
                 </div>
             )}
@@ -524,7 +519,7 @@ export default function BusySettings() {
                                 style={{ background: T.surface, borderColor: T.border, color: T.textPrimary, textDecoration: 'none' }}
                                 title="Download Windows Desktop Bridge (BusyBridge.zip)"
                             >
-                                <span className="material-symbols-outlined text-[14px]">download</span>
+                                <AppIcon name="download" className="text-[14px]" />
                                 <span>Download Bridge (.zip)</span>
                             </a>
                             <button
@@ -543,9 +538,7 @@ export default function BusySettings() {
                                 onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
                                 onMouseLeave={e => e.currentTarget.style.background = T.primary}
                             >
-                                <span className="material-symbols-outlined text-[14px]">
-                                    {copiedKey ? 'check' : 'content_copy'}
-                                </span>
+                                <AppIcon name={copiedKey ? 'check' : 'content_copy'} className="text-[14px]" />
                                 {copiedKey ? 'Copied!' : 'Copy Key'}
                             </button>
                         </div>
@@ -636,7 +629,7 @@ export default function BusySettings() {
                             style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                             title="Refresh Chart of Accounts live from BUSY ERP"
                         >
-                            <span className={`material-symbols-outlined text-[14px] ${refreshingMasters ? 'animate-spin' : ''}`}>sync</span>
+                            <AppIcon name="sync" className={`text-[14px] ${refreshingMasters ? 'animate-spin' : ''}`} />
                             <span>{refreshingMasters ? 'Syncing...' : 'Sync from BUSY'}</span>
                         </button>
                     </div>
@@ -660,7 +653,7 @@ export default function BusySettings() {
                                             onClick={() => toggleCustomInput('salesAccountName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from BUSY" : "Custom"}</span>
                                         </button>
                                     )}
@@ -715,7 +708,7 @@ export default function BusySettings() {
                                             onClick={() => toggleCustomInput('cgstAccountName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from BUSY" : "Custom"}</span>
                                         </button>
                                     )}
@@ -770,7 +763,7 @@ export default function BusySettings() {
                                             onClick={() => toggleCustomInput('sgstAccountName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from BUSY" : "Custom"}</span>
                                         </button>
                                     )}
@@ -825,7 +818,7 @@ export default function BusySettings() {
                                             onClick={() => toggleCustomInput('igstAccountName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from BUSY" : "Custom"}</span>
                                         </button>
                                     )}
@@ -880,7 +873,7 @@ export default function BusySettings() {
                                             onClick={() => toggleCustomInput('roundOffAccountName')}
                                             className="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-0.5"
                                         >
-                                            <span className="material-symbols-outlined text-[12px]">{isCustom ? "list" : "edit"}</span>
+                                            <AppIcon name={isCustom ? "list" : "edit"} className="text-[12px]" />
                                             <span>{isCustom ? "Select from BUSY" : "Custom"}</span>
                                         </button>
                                     )}
@@ -923,7 +916,7 @@ export default function BusySettings() {
             {/* Automation Toggles */}
             <div className="p-6 rounded-2xl border shadow-sm flex flex-col gap-4" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="flex items-center gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
-                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>bolt</span>
+                    <AppIcon name="bolt" className="text-[20px]" style={{ color: T.primary }} />
                     <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>Automation & Order-to-Cash Triggers</h4>
                 </div>
 
@@ -1020,9 +1013,7 @@ export default function BusySettings() {
                                 className="px-3 py-1.5 pl-8 rounded-xl border text-xs outline-none transition focus:ring-2 w-48 sm:w-64"
                                 style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                             />
-                            <span className="material-symbols-outlined text-[16px] absolute left-2.5 top-2" style={{ color: T.textMuted }}>
-                                search
-                            </span>
+                            <AppIcon name="search" className="text-[16px] absolute left-2.5 top-2" style={{ color: T.textMuted }} />
                         </div>
                     </div>
                 </div>

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { T } from '../constants/theme'
 import { logoutAndSignOut as signOutSession } from '../store/authSlice'
 import SignOutModal from './SignOutModal'
+import AppIcon from './ui/AppIcon'
 
 // ── Role badge styles ──────────────────────────────────────────
 const ROLE_STYLES = {
@@ -98,12 +99,8 @@ export default function UserMenu() {
                     </div>
 
                     {/* Chevron */}
-                    <span
-                        className="material-symbols-outlined text-[16px] hidden lg:block transition-transform duration-200"
-                        style={{ color: T.textMuted, transform: open ? 'rotate(180deg)' : 'rotate(0)' }}
-                    >
-                        expand_more
-                    </span>
+                    <AppIcon name="expand_more" className="text-[16px] hidden lg:block transition-transform duration-200"
+                        style={{ color: T.textMuted, transform: open ? 'rotate(180deg)' : 'rotate(0)' }} />
                 </button>
 
                 {/* ── Dropdown ─────────────────────────────── */}
@@ -185,15 +182,11 @@ export default function UserMenu() {
                                         className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all"
                                         style={{ background: T.borderSubtle }}
                                     >
-                                        <span className="material-symbols-outlined text-[15px]">{icon}</span>
+                                        <AppIcon name={icon} className="text-[15px]" />
                                     </div>
                                     <span className="font-semibold">{label}</span>
-                                    <span
-                                        className="material-symbols-outlined text-[13px] ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
-                                        style={{ color: T.primary }}
-                                    >
-                                        arrow_forward
-                                    </span>
+                                    <AppIcon name="arrow_forward" className="text-[13px] ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
+                                        style={{ color: T.primary }} />
                                 </button>
                             ))}
                         </div>
@@ -209,7 +202,7 @@ export default function UserMenu() {
                                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                             >
                                 <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ background: T.errorDim }}>
-                                    <span className="material-symbols-outlined text-[15px]" style={{ color: T.error }}>logout</span>
+                                    <AppIcon name="logout" className="text-[15px]" style={{ color: T.error }} />
                                 </div>
                                 <span className="font-semibold">Sign out</span>
                             </button>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { T, SHADOW } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function BulkActionBar({
     selectedCount,
@@ -118,7 +119,7 @@ export default function BulkActionBar({
                     onClick={onDelete}
                     className="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-500/10 border border-red-500/25 text-red-500 hover:bg-red-500/20 disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
                 >
-                    <span className="material-symbols-outlined text-[15px]">delete</span>
+                    <AppIcon name="delete" className="text-[15px]" />
                     Delete
                 </button>
             )}

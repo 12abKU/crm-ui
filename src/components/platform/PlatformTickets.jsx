@@ -4,6 +4,7 @@ import { T } from '../../constants/theme'
 import api from '../../api'
 import { PRIORITY_STYLES, STATUS_STYLES, CATEGORY_ICONS, timeAgo } from '../support/supportConstants'
 import Skeleton from 'react-loading-skeleton'
+import AppIcon from '../ui/AppIcon'
 
 const STATUS_FILTERS = ['ALL', 'OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']
 
@@ -22,8 +23,8 @@ function PlatformTicketCard({ ticket, onStatusChange, statusUpdating }) {
                 <div className="flex items-start gap-4">
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                         style={{ background: T.primaryFaint, border: `1px solid ${T.primaryDim}` }}>
-                        <span className="material-symbols-outlined filled text-[18px]"
-                            style={{ color: T.primary }}>{catIcon}</span>
+                        <AppIcon name={catIcon} className="filled text-[18px]"
+                            style={{ color: T.primary }} />
                     </div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-3">
@@ -46,7 +47,7 @@ function PlatformTicketCard({ ticket, onStatusChange, statusUpdating }) {
                                             style={{ background: 'rgba(217,119,6,0.10)', color: '#D97706', border: '1px solid rgba(217,119,6,0.20)' }}
                                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(217,119,6,0.18)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(217,119,6,0.10)'}>
-                                            <span className="material-symbols-outlined text-[11px]">pending</span>
+                                            <AppIcon name="pending" className="text-[11px]" />
                                             {isUpdating ? '…' : 'In Progress'}
                                         </button>
                                     )}
@@ -57,7 +58,7 @@ function PlatformTicketCard({ ticket, onStatusChange, statusUpdating }) {
                                             style={{ background: 'rgba(22,163,74,0.10)', color: '#16A34A', border: '1px solid rgba(22,163,74,0.20)' }}
                                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(22,163,74,0.18)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(22,163,74,0.10)'}>
-                                            <span className="material-symbols-outlined text-[11px]">check_circle</span>
+                                            <AppIcon name="check_circle" className="text-[11px]" />
                                             {isUpdating ? '…' : 'Resolve'}
                                         </button>
                                     )}
@@ -68,7 +69,7 @@ function PlatformTicketCard({ ticket, onStatusChange, statusUpdating }) {
                                             style={{ background: 'rgba(100,116,139,0.10)', color: '#64748B', border: '1px solid rgba(100,116,139,0.20)' }}
                                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(100,116,139,0.18)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(100,116,139,0.10)'}>
-                                            <span className="material-symbols-outlined text-[11px]">lock</span>
+                                            <AppIcon name="lock" className="text-[11px]" />
                                             Close
                                         </button>
                                     )}
@@ -96,14 +97,14 @@ function PlatformTicketCard({ ticket, onStatusChange, statusUpdating }) {
                                 {ticket.companyName && (
                                     <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full"
                                         style={{ background: T.superAdminFaint, color: T.superAdminColor }}>
-                                        <span className="material-symbols-outlined text-[11px]">business</span>
+                                        <AppIcon name="business" className="text-[11px]" />
                                         {ticket.companyName}
                                     </span>
                                 )}
                                 {ticket.submitterName && (
                                     <span className="flex items-center gap-1 text-[11px]"
                                         style={{ color: T.textMuted }}>
-                                        <span className="material-symbols-outlined text-[11px]">person</span>
+                                        <AppIcon name="person" className="text-[11px]" />
                                         {ticket.submitterName}
                                     </span>
                                 )}

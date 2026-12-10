@@ -1,5 +1,6 @@
 import { T } from '../../constants/theme'
 import { PRIORITY_STYLES, STATUS_STYLES, CATEGORY_ICONS, timeAgo } from './supportConstants'
+import AppIcon from '../ui/AppIcon'
 
 export default function TicketCard({ ticket, isAdmin, onStatusChange, statusUpdating }) {
     const p = PRIORITY_STYLES[ticket.priority] || PRIORITY_STYLES.MEDIUM
@@ -32,8 +33,8 @@ export default function TicketCard({ ticket, isAdmin, onStatusChange, statusUpda
                     {/* Category icon */}
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                         style={{ background: T.primaryFaint, border: `1px solid ${T.primaryDim}` }}>
-                        <span className="material-symbols-outlined filled text-[20px]"
-                            style={{ color: T.primary }}>{catIcon}</span>
+                        <AppIcon name={catIcon} className="filled text-[20px]"
+                            style={{ color: T.primary }} />
                     </div>
 
                     {/* Content */}
@@ -63,7 +64,7 @@ export default function TicketCard({ ticket, isAdmin, onStatusChange, statusUpda
                                             }}
                                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(217,119,6,0.18)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(217,119,6,0.10)'}>
-                                            <span className="material-symbols-outlined text-[12px]">pending</span>
+                                            <AppIcon name="pending" className="text-[12px]" />
                                             {isUpdating ? '…' : 'In Progress'}
                                         </button>
                                     )}
@@ -78,7 +79,7 @@ export default function TicketCard({ ticket, isAdmin, onStatusChange, statusUpda
                                             }}
                                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(22,163,74,0.18)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(22,163,74,0.10)'}>
-                                            <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                                            <AppIcon name="check_circle" className="text-[12px]" />
                                             {isUpdating ? '…' : 'Resolve'}
                                         </button>
                                     )}
@@ -93,7 +94,7 @@ export default function TicketCard({ ticket, isAdmin, onStatusChange, statusUpda
                                             }}
                                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(100,116,139,0.18)'}
                                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(100,116,139,0.10)'}>
-                                            <span className="material-symbols-outlined text-[12px]">lock</span>
+                                            <AppIcon name="lock" className="text-[12px]" />
                                             Close
                                         </button>
                                     )}
@@ -120,7 +121,7 @@ export default function TicketCard({ ticket, isAdmin, onStatusChange, statusUpda
                             {isAdmin && ticket.submitterName && (
                                 <span className="text-[11px] font-semibold ml-0 sm:ml-auto flex items-center gap-1"
                                     style={{ color: T.textMuted }}>
-                                    <span className="material-symbols-outlined text-[12px]">person</span>
+                                    <AppIcon name="person" className="text-[12px]" />
                                     {ticket.submitterName}
                                 </span>
                             )}

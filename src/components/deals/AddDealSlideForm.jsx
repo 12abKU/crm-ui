@@ -8,6 +8,7 @@ import { Input, Select } from '../FormField'
 import SearchableSelect from '../SearchableSelect'
 import api, { extractApiErrorMessage } from '../../api'
 import DynamicFields from '../DynamicFields'
+import AppIcon from '../ui/AppIcon'
 
 const EMPTY = { title: '', amount: '', stage: 'NEW', expectedCloseDate: '', accountId: '', contactId: '', customValues: {} }
 
@@ -139,7 +140,7 @@ export default function AddDealSlideForm({ open, onClose, onSuccess, prefillAcco
                     <label className="text-[11px] font-bold uppercase tracking-widest" style={{ color: T.textMuted }}>Account</label>
                     <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
                         style={{ background: T.surfaceHigh, border: `1px solid ${T.border}` }}>
-                        <span className="material-symbols-outlined text-[14px]" style={{ color: T.textMuted }}>business</span>
+                        <AppIcon name="business" className="text-[14px]" style={{ color: T.textMuted }} />
                         <span className="text-sm font-semibold" style={{ color: T.textPrimary }}>{prefillAccount.name}</span>
                         <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full"
                             style={{ background: T.primaryDim, color: T.primaryText }}>Auto-filled</span>
@@ -163,7 +164,7 @@ export default function AddDealSlideForm({ open, onClose, onSuccess, prefillAcco
                     <label className="text-[11px] font-bold uppercase tracking-widest" style={{ color: T.textMuted }}>Contact</label>
                     <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
                         style={{ background: T.surfaceHigh, border: `1px solid ${T.border}` }}>
-                        <span className="material-symbols-outlined text-[14px]" style={{ color: T.textMuted }}>person</span>
+                        <AppIcon name="person" className="text-[14px]" style={{ color: T.textMuted }} />
                         <span className="text-sm font-semibold" style={{ color: T.textPrimary }}>{prefillContact.name}</span>
                         <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full"
                             style={{ background: T.primaryDim, color: T.primaryText }}>Auto-filled</span>

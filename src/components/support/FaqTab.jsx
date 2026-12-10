@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { T } from '../../constants/theme'
 import { IconSearch, IconChevronDown, IconExternalLink, IconSearchOff, IconSparkles } from '@tabler/icons-react'
+import AppIcon from '../ui/AppIcon'
 
 const CATEGORY_ICONS = {
     'Billing': 'payments',
@@ -58,7 +59,7 @@ export default function FaqTab({ faq, faqSearch, setFaqSearch, openFaq, setOpenF
                             onClick={() => setFaqSearch('')}
                             className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center transition-colors"
                             style={{ background: T.surfaceHigh, color: T.textMuted }}>
-                            <span className="material-symbols-outlined text-[14px]">close</span>
+                            <AppIcon name="close" className="text-[14px]" />
                         </button>
                     )}
                 </div>
@@ -86,7 +87,7 @@ export default function FaqTab({ faq, faqSearch, setFaqSearch, openFaq, setOpenF
                         </p>
                     </div>
                     <button onClick={() => onSubmitTicket(faqSearch)} className="crm-btn-primary flex items-center gap-2 mt-1">
-                        <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
+                        <AppIcon name="confirmation_number" className="text-[16px]" />
                         Submit a Ticket
                     </button>
                 </div>
@@ -98,10 +99,8 @@ export default function FaqTab({ faq, faqSearch, setFaqSearch, openFaq, setOpenF
                             <div className="flex items-center gap-3 mb-4">
                                 <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
                                     style={{ background: T.primaryDim }}>
-                                    <span className="material-symbols-outlined filled text-[16px]"
-                                        style={{ color: T.primary }}>
-                                        {CATEGORY_ICONS[category] || 'help_outline'}
-                                    </span>
+                                    <AppIcon name={CATEGORY_ICONS[category] || 'help_outline'} className="filled text-[16px]"
+                                        style={{ color: T.primary }} />
                                 </div>
                                 <p className="text-xs font-black uppercase tracking-widest"
                                     style={{ color: T.primary }}>{category}</p>
@@ -207,7 +206,7 @@ export default function FaqTab({ faq, faqSearch, setFaqSearch, openFaq, setOpenF
                             </div>
                         </div>
                         <button onClick={() => onSubmitTicket('')} className="crm-btn-primary w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 text-sm">
-                            <span className="material-symbols-outlined text-[15px]">confirmation_number</span>
+                            <AppIcon name="confirmation_number" className="text-[15px]" />
                             Open a Ticket
                         </button>
                     </div>

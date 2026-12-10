@@ -1,4 +1,5 @@
 import { T } from '../constants/theme'
+import AppIcon from './ui/AppIcon'
 
 // Props: page (0-indexed), totalPages, totalElements, pageSize, onPage(newPage)
 export default function Pagination({ page, totalPages, totalElements, pageSize, onPage }) {
@@ -38,7 +39,7 @@ export default function Pagination({ page, totalPages, totalElements, pageSize, 
                         cursor: safePage === 0 ? 'not-allowed' : 'pointer',
                         opacity: safePage === 0 ? 0.5 : 1,
                     }}>
-                    <span className="material-symbols-outlined text-[15px]">chevron_left</span>
+                    <AppIcon name="chevron_left" className="text-[15px]" />
                     Prev
                 </button>
 
@@ -71,7 +72,7 @@ export default function Pagination({ page, totalPages, totalElements, pageSize, 
                         opacity: safePage >= safeTotalPages - 1 ? 0.5 : 1,
                     }}>
                     Next
-                    <span className="material-symbols-outlined text-[15px]">chevron_right</span>
+                    <AppIcon name="chevron_right" className="text-[15px]" />
                 </button>
             </div>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import api from '../../api'
 import Skeleton from 'react-loading-skeleton'
+import AppIcon from '../ui/AppIcon'
 
 const timeAgo = (dateStr) => {
     if (!dateStr) return 'No value'
@@ -108,10 +109,8 @@ function EmailBubble({ email }) {
                     {/* Expand toggle */}
                     {email.body && email.body.trim().length > 0 && (
                         <div className="flex items-center gap-1 mt-2">
-                            <span className="material-symbols-outlined text-[13px]"
-                                style={{ color: isReceived ? T.textMuted : T.primary }}>
-                                {expanded ? 'expand_less' : 'expand_more'}
-                            </span>
+                            <AppIcon name={expanded ? 'expand_less' : 'expand_more'} className="text-[13px]"
+                                style={{ color: isReceived ? T.textMuted : T.primary }} />
                             <p className="text-[11px] font-semibold cursor-pointer"
                                 style={{ color: isReceived ? T.textMuted : T.primary }}
                                 onClick={() => {
@@ -237,7 +236,7 @@ export default function DealPanelConversation({ deal }) {
                     </div>
                 ) : (
                     <div className="flex items-center gap-2 min-w-0">
-                        <span className="material-symbols-outlined text-[14px] shrink-0" style={{ color: T.textMuted }}>info</span>
+                        <AppIcon name="info" className="text-[14px] shrink-0" style={{ color: T.textMuted }} />
                         <p className="text-[12px] font-semibold truncate" style={{ color: T.textMuted }}>
                             Team conversation history (Gmail not connected)
                         </p>
@@ -249,7 +248,7 @@ export default function DealPanelConversation({ deal }) {
                         style={{ color: T.textMuted }}
                         onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                        <span className="material-symbols-outlined text-[15px]">refresh</span>
+                        <AppIcon name="refresh" className="text-[15px]" />
                     </button>
                     {status?.connected ? (
                         <button onClick={disconnect}
@@ -275,8 +274,8 @@ export default function DealPanelConversation({ deal }) {
             <div className="px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0"
                 style={{ borderBottom: `1px solid ${T.borderSubtle}` }}>
                 <div className="flex items-center gap-2 min-w-0">
-                    <span className="material-symbols-outlined text-[13px] shrink-0"
-                        style={{ color: T.textMuted }}>person</span>
+                    <AppIcon name="person" className="text-[13px] shrink-0"
+                        style={{ color: T.textMuted }} />
                     <p className="text-[12px] truncate" style={{ color: T.textMuted }}>
                         Emails with{' '}
                         <strong className="truncate" style={{ color: T.textPrimary }}>{deal.contact?.email}</strong>
@@ -294,8 +293,8 @@ export default function DealPanelConversation({ deal }) {
                     <div className="flex flex-col items-center py-12 gap-3">
                         <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
                             style={{ background: T.primaryDim }}>
-                            <span className="material-symbols-outlined text-[22px]"
-                                style={{ color: T.primary }}>mail</span>
+                            <AppIcon name="mail" className="text-[22px]"
+                                style={{ color: T.primary }} />
                         </div>
                         <p className="text-sm font-semibold" style={{ color: T.textPrimary }}>
                             No emails found

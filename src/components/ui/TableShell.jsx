@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function TableShell({
     headers = [],
@@ -62,13 +63,11 @@ export default function TableShell({
                                             <span>{label}</span>
                                             {sortable && (
                                                 <span className="inline-flex items-center gap-0.5 text-[13px]">
-                                                    <span className="material-symbols-outlined text-[14px]">
-                                                        {sortMeta?.dir === 'asc'
+                                                    <AppIcon name={sortMeta?.dir === 'asc'
                                                             ? 'arrow_upward'
                                                             : sortMeta?.dir === 'desc'
                                                                 ? 'arrow_downward'
-                                                                : 'unfold_more'}
-                                                    </span>
+                                                                : 'unfold_more'} className="text-[14px]" />
                                                     {sort.length > 1 && sortMeta && (
                                                         <span
                                                             className="text-[9px] font-black px-1 rounded-full leading-tight"

@@ -27,6 +27,7 @@ import SavedViewsBar from '../components/ui/SavedViewsBar'
 import usePaginatedSearch from '../hooks/usePaginatedSearch'
 import { downloadAuthenticatedCsv } from '../utils/csvExport'
 import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Constants ──────────────────────────────────────────────────
 const MAX_KANBAN_CARDS_PER_STAGE = 120
@@ -505,7 +506,7 @@ export default function Leads() {
                                         color: viewMode === 'kanban' ? '#0F172A' : '#E2E8F0',
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">view_kanban</span>
+                                    <AppIcon name="view_kanban" className="text-[15px]" />
                                     Kanban
                                 </button>
                                 <button
@@ -517,7 +518,7 @@ export default function Leads() {
                                         color: viewMode === 'list' ? '#0F172A' : '#E2E8F0',
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[15px]">table_rows</span>
+                                    <AppIcon name="table_rows" className="text-[15px]" />
                                     List
                                 </button>
                             </div>
@@ -528,7 +529,7 @@ export default function Leads() {
                                 className="crm-btn-ghost whitespace-nowrap shrink-0"
                                 title={reportsUnlocked ? 'Export leads to CSV' : 'Upgrade plan to export leads CSV'}
                             >
-                                <span className="material-symbols-outlined text-[18px]">{reportsUnlocked ? 'download' : 'lock'}</span>
+                                <AppIcon name={reportsUnlocked ? 'download' : 'lock'} className="text-[18px]" />
                                 {exportingCsv ? 'Exporting...' : 'Export CSV'}
                                 {!reportsUnlocked && (
                                     <span className="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase" style={{ background: T.warningDim, color: T.warning }}>
@@ -539,7 +540,7 @@ export default function Leads() {
                             {canCreateLead && (
                                 <button onClick={openCreateForm}
                                     className="crm-btn-primary whitespace-nowrap shrink-0 w-full sm:w-auto">
-                                    <span className="material-symbols-outlined text-[18px]">add</span>
+                                    <AppIcon name="add" className="text-[18px]" />
                                     New Lead
                                 </button>
                             )}
@@ -830,13 +831,13 @@ export default function Leads() {
                                                 </div>
                                                 {lead.senderEmail && (
                                                     <div className="flex items-center gap-1.5 text-xs text-muted mb-1 truncate" style={{ color: T.textSecondary }}>
-                                                        <span className="material-symbols-outlined text-[13px] opacity-70 shrink-0">mail</span>
+                                                        <AppIcon name="mail" className="text-[13px] opacity-70 shrink-0" />
                                                         <span className="truncate">{lead.senderEmail}</span>
                                                     </div>
                                                 )}
                                                 {lead.senderPhone && (
                                                     <div className="flex items-center gap-1.5 text-xs text-muted truncate" style={{ color: T.textSecondary }}>
-                                                        <span className="material-symbols-outlined text-[13px] opacity-70 shrink-0">call</span>
+                                                        <AppIcon name="call" className="text-[13px] opacity-70 shrink-0" />
                                                         <span className="truncate">{lead.senderPhone}</span>
                                                     </div>
                                                 )}
@@ -893,7 +894,7 @@ export default function Leads() {
                                                                     setEditModalLead(lead);
                                                                 }}
                                                                 title="Edit Lead">
-                                                                <span className="material-symbols-outlined text-[15px]">edit</span>
+                                                                <AppIcon name="edit" className="text-[15px]" />
                                                             </button>
                                                         )}
 
@@ -905,7 +906,7 @@ export default function Leads() {
                                                                     removeLead(lead.id, stage);
                                                                 }}
                                                                 title="Delete Lead">
-                                                                <span className="material-symbols-outlined text-[15px]">delete</span>
+                                                                <AppIcon name="delete" className="text-[15px]" />
                                                             </button>
                                                         )}
                                                     </div>
@@ -937,7 +938,7 @@ export default function Leads() {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <span className="material-symbols-outlined text-[15px]">expand_more</span>
+                                                        <AppIcon name="expand_more" className="text-[15px]" />
                                                         Load More
                                                     </>
                                                 )}
@@ -951,10 +952,8 @@ export default function Leads() {
                                                 background: isOver ? style.badgeBg : 'transparent',
                                                 transition: 'all 0.15s',
                                             }}>
-                                            <span className="material-symbols-outlined text-[24px]"
-                                                style={{ color: isOver ? style.accent : style.accent + '50' }}>
-                                                inbox
-                                            </span>
+                                            <AppIcon name="inbox" className="text-[24px]"
+                                                style={{ color: isOver ? style.accent : style.accent + '50' }} />
                                             <p className="text-[11px] font-semibold"
                                                 style={{ color: isOver ? style.accent : style.accent + '60' }}>
                                                 {isOver ? 'Drop here' : 'No leads'}

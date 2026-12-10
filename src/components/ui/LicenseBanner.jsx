@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function LicenseBanner() {
   const navigate = useNavigate()
@@ -63,7 +64,7 @@ export default function LicenseBanner() {
       style={{ background: bg, borderColor: border, color }}
     >
       <div className="flex items-center gap-2 min-w-0">
-        <span className="material-symbols-outlined text-[16px] shrink-0">{icon}</span>
+        <AppIcon name={icon} className="text-[16px] shrink-0" />
         <span className="break-words">{text}</span>
       </div>
       {isAdmin && (

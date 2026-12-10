@@ -1,4 +1,5 @@
 import { T, SHADOW } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 function Avatar({ name, size = 32 }) {
     const initials = (name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
@@ -28,9 +29,7 @@ export default function DuplicateModal({ isOpen, duplicates = [], onCancel, onSa
                 <div className="px-6 py-5 flex items-start gap-3" style={{ borderBottom: `1px solid ${T.borderSubtle}` }}>
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 animate-bounce"
                         style={{ background: '#F59E0B15', border: '1px solid #F59E0B30' }}>
-                        <span className="material-symbols-outlined text-[20px]" style={{ color: '#F59E0B' }}>
-                            warning
-                        </span>
+                        <AppIcon name="warning" className="text-[20px]" style={{ color: '#F59E0B' }} />
                     </div>
                     <div className="min-w-0">
                         <h3 className="font-black text-lg" style={{ color: T.textPrimary }}>
@@ -78,7 +77,7 @@ export default function DuplicateModal({ isOpen, duplicates = [], onCancel, onSa
                                 onMouseEnter={e => e.currentTarget.style.filter = 'brightness(0.95)'}
                                 onMouseLeave={e => e.currentTarget.style.filter = 'none'}
                             >
-                                <span className="material-symbols-outlined text-[12px]">open_in_new</span>
+                                <AppIcon name="open_in_new" className="text-[12px]" />
                                 View Profile
                             </button>
                         </div>

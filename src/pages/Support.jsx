@@ -10,6 +10,7 @@ import SubmitTicketTab from '../components/support/SubmitTicketTab'
 import TicketList from '../components/support/TicketList'
 import ContactTab from '../components/support/ContactTab'
 import { useLocation } from 'react-router-dom'
+import AppIcon from '../components/ui/AppIcon'
 
 export default function Support() {
     const location = useLocation()
@@ -148,7 +149,7 @@ export default function Support() {
                                     className="p-4 rounded-2xl border flex items-start gap-3 hover:scale-[1.01] transition-transform no-underline"
                                     style={{ background: 'var(--crm-surface, #fff)', borderColor: 'rgba(148,163,184,0.25)' }}
                                 >
-                                    <span className="material-symbols-outlined text-[24px] text-indigo-500 shrink-0">{card.icon}</span>
+                                    <AppIcon name={card.icon} className="text-[24px] text-indigo-500 shrink-0" />
                                     <div>
                                         <h4 className="text-xs font-black text-slate-900 dark:text-white mb-1">{card.title}</h4>
                                         <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{card.desc}</p>

@@ -4,6 +4,7 @@ import TopBar from '../components/TopBar'
 import Pagination from '../components/Pagination'
 import CustomSelect from '../components/ui/CustomSelect'
 import api from '../api'
+import AppIcon from '../components/ui/AppIcon'
 
 const PAGE_SIZE = 50
 
@@ -89,7 +90,7 @@ function TicketDrawer({ ticket, onClose, onStatusChange, statusUpdating }) {
                         </h2>
                     </div>
                     <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.textMuted, flexShrink: 0, padding: 4 }}>
-                        <span className="material-symbols-outlined" style={{ fontSize: 22 }}>close</span>
+                        <AppIcon name="close" style={{ fontSize: 22 }} />
                     </button>
                 </div>
 
@@ -147,7 +148,7 @@ function TicketDrawer({ ticket, onClose, onStatusChange, statusUpdating }) {
                                 { label: 'Resolved / Closed', value: fmt(ticket.resolvedAt), icon: 'check_circle', color: '#16A34A' },
                             ].map(({ label, value, icon, color }) => (
                                 <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 16, color }}>{icon}</span>
+                                    <AppIcon name={icon} style={{ fontSize: 16, color }} />
                                     <span style={{ fontSize: 12, color: T.textMuted, minWidth: 130 }}>{label}</span>
                                     <span style={{ fontSize: 12, fontWeight: 600, color: T.textPrimary }}>{value}</span>
                                 </div>
@@ -184,9 +185,9 @@ function TicketDrawer({ ticket, onClose, onStatusChange, statusUpdating }) {
                                     onMouseEnter={e => { if (!isCurrent) { e.currentTarget.style.background = s.bg; e.currentTarget.style.color = s.color } }}
                                     onMouseLeave={e => { if (!isCurrent) { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textSecondary } }}
                                 >
-                                    <span className="material-symbols-outlined" style={{ fontSize: 15 }}>{s.icon}</span>
+                                    <AppIcon name={s.icon} style={{ fontSize: 15 }} />
                                     {s.label}
-                                    {isCurrent && <span className="material-symbols-outlined" style={{ fontSize: 13, marginLeft: 'auto' }}>check</span>}
+                                    {isCurrent && <AppIcon name="check" style={{ fontSize: 13, marginLeft: 'auto' }} />}
                                 </button>
                             )
                         })}
@@ -297,7 +298,7 @@ export default function PlatformTickets() {
                                 background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.18)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                             }}>
-                                <span className="material-symbols-outlined filled" style={{ fontSize: 26, color: T.heroSubText }}>support_agent</span>
+                                <AppIcon name="support_agent" className="filled" style={{ fontSize: 26, color: T.heroSubText }} />
                             </div>
                             <div>
                                 <div style={{
@@ -305,7 +306,7 @@ export default function PlatformTickets() {
                                     background: T.heroBadgeBg, border: `1px solid ${T.heroBadgeBorder}`,
                                     borderRadius: 999, padding: '3px 12px', marginBottom: 8,
                                 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 11, color: T.heroBadgeText }}>shield_person</span>
+                                    <AppIcon name="shield_person" style={{ fontSize: 11, color: T.heroBadgeText }} />
                                     <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', color: T.heroBadgeText, textTransform: 'uppercase' }}>Platform Admin</span>
                                 </div>
                                 <h1 style={{ fontSize: 28, fontWeight: 900, color: '#fff', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
@@ -327,7 +328,7 @@ export default function PlatformTickets() {
                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.18)'}
                             onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.10)'}
                         >
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>refresh</span>
+                            <AppIcon name="refresh" style={{ fontSize: 16 }} />
                             Refresh
                         </button>
                     </div>
@@ -353,7 +354,7 @@ export default function PlatformTickets() {
                                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
                             >
                                 <div style={{ width: 30, height: 30, borderRadius: 9, background: accent + '28', border: `1px solid ${accent}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 16 }}>{icon}</span>
+                                    <AppIcon name={icon} style={{ fontSize: 16 }} />
                                 </div>
                                 <div>
                                     <p style={{ fontSize: 24, fontWeight: 900, color: '#fff', margin: 0, lineHeight: 1, letterSpacing: '-0.02em' }}>{value}</p>
@@ -377,10 +378,10 @@ export default function PlatformTickets() {
                     }}>
                     {/* Search */}
                     <div className="w-full md:flex-1" style={{ position: 'relative' }}>
-                        <span className="material-symbols-outlined" style={{
+                        <AppIcon name="search" style={{
                             position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
                             fontSize: 16, color: T.textMuted,
-                        }}>search</span>
+                        }} />
                         <input
                             placeholder="Search tickets by subject, company or name..."
                             value={searchQ}
@@ -464,7 +465,7 @@ export default function PlatformTickets() {
                         </div>
                     ) : filtered.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '60px 0' }}>
-                            <span className="material-symbols-outlined" style={{ fontSize: 40, color: T.textMuted, display: 'block', marginBottom: 10 }}>inbox</span>
+                            <AppIcon name="inbox" style={{ fontSize: 40, color: T.textMuted, display: 'block', marginBottom: 10 }} />
                             <p style={{ fontSize: 14, color: T.textMuted, fontWeight: 600 }}>No tickets found</p>
                             <p style={{ fontSize: 12, color: T.textMuted, marginTop: 4 }}>Try adjusting your filters</p>
                         </div>
@@ -494,7 +495,7 @@ export default function PlatformTickets() {
                                                 {ticket.subject}
                                             </p>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                                                <span className="material-symbols-outlined" style={{ fontSize: 12, color: T.primary }}>domain</span>
+                                                <AppIcon name="domain" style={{ fontSize: 12, color: T.primary }} />
                                                 <span style={{ fontSize: 11, color: T.primary, fontWeight: 600 }}>{ticket.companyName}</span>
                                                 <span style={{ fontSize: 11, color: T.textMuted }}>· #{ticket.id}</span>
                                             </div>

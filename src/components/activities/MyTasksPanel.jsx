@@ -5,6 +5,7 @@ import api from '../../api'
 import CompleteToggle from './CompleteToggle'
 import OutcomePicker from './OutcomePicker'
 import { fmtScheduled, getStatus, STATUS_STYLES } from './activityUtils'
+import AppIcon from '../ui/AppIcon'
 
 export default function MyTasksPanel({ onComplete, onOutcome }) {
     const [tasks, setTasks] = useState([])
@@ -65,7 +66,7 @@ export default function MyTasksPanel({ onComplete, onOutcome }) {
     if (tasks.length === 0) return (
         <div className="flex flex-col items-center py-12 gap-3">
             <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: T.successDim || 'rgba(22,163,74,0.10)' }}>
-                <span className="material-symbols-outlined text-[22px]" style={{ color: T.success }}>task_alt</span>
+                <AppIcon name="task_alt" className="text-[22px]" style={{ color: T.success }} />
             </div>
             <p className="text-sm font-bold" style={{ color: T.textPrimary }}>All caught up!</p>
             <p className="text-[12px]" style={{ color: T.textMuted }}>No pending tasks</p>
@@ -99,7 +100,7 @@ export default function MyTasksPanel({ onComplete, onOutcome }) {
                                 </p>
                                 {activity.reminderAt && (
                                     <p className="flex items-center gap-1 text-[10px] font-semibold" style={{ color: T.warning }}>
-                                        <span className="material-symbols-outlined text-[11px]">notifications_active</span>
+                                        <AppIcon name="notifications_active" className="text-[11px]" />
                                         {fmtScheduled(activity.reminderAt)}
                                     </p>
                                 )}
@@ -136,7 +137,7 @@ export default function MyTasksPanel({ onComplete, onOutcome }) {
                         </>
                     ) : (
                         <>
-                            <span className="material-symbols-outlined text-[18px]">keyboard_double_arrow_down</span>
+                            <AppIcon name="keyboard_double_arrow_down" className="text-[18px]" />
                             Load More Tasks
                         </>
                     )}

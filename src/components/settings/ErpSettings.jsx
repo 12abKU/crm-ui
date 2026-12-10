@@ -4,6 +4,7 @@ import busyAPI from '../../api/busy'
 import { T } from '../../constants/theme'
 import TallySettings from './TallySettings'
 import BusySettings from './BusySettings'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * ErpSettings
@@ -80,7 +81,7 @@ export default function ErpSettings() {
                     className="w-12 h-12 rounded-2xl flex items-center justify-center animate-spin"
                     style={{ background: T.primaryDim, color: T.primary }}
                 >
-                    <span className="material-symbols-outlined text-[24px]">sync</span>
+                    <AppIcon name="sync" className="text-[24px]" />
                 </div>
                 <span className="font-semibold text-sm" style={{ color: T.textMuted }}>
                     Loading company ERP integration settings...
@@ -151,9 +152,7 @@ export default function ErpSettings() {
                                 boxShadow: `0 4px 12px ${T.primary}20`,
                             }}
                         >
-                            <span className="material-symbols-outlined filled text-[22px]" style={{ color: T.primary }}>
-                                account_balance
-                            </span>
+                            <AppIcon name="account_balance" className="filled text-[22px]" style={{ color: T.primary }} />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
@@ -186,7 +185,7 @@ export default function ErpSettings() {
                                 color: T.primary,
                             }}
                         >
-                            <span className="material-symbols-outlined text-[16px] animate-spin">sync</span>
+                            <AppIcon name="sync" className="text-[16px] animate-spin" />
                             <span>Updating Provider...</span>
                         </div>
                     )}
@@ -237,12 +236,8 @@ export default function ErpSettings() {
                                                     border: `1px solid ${isSelected ? prov.iconColor + '40' : T.borderSubtle}`,
                                                 }}
                                             >
-                                                <span
-                                                    className="material-symbols-outlined text-[20px]"
-                                                    style={{ color: isSelected ? prov.iconColor : T.textSecondary }}
-                                                >
-                                                    {prov.icon}
-                                                </span>
+                                                <AppIcon name={prov.icon} className="text-[20px]"
+                                                    style={{ color: isSelected ? prov.iconColor : T.textSecondary }} />
                                             </div>
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5">
@@ -331,9 +326,7 @@ export default function ErpSettings() {
                         color: feedback.type === 'success' ? T.success : T.error,
                     }}
                 >
-                    <span className="material-symbols-outlined text-[20px] shrink-0">
-                        {feedback.type === 'success' ? 'check_circle' : 'error'}
-                    </span>
+                    <AppIcon name={feedback.type === 'success' ? 'check_circle' : 'error'} className="text-[20px] shrink-0" />
                     <span className="leading-snug">{feedback.message}</span>
                 </div>
             )}
@@ -348,7 +341,7 @@ export default function ErpSettings() {
                         className="w-16 h-16 rounded-3xl flex items-center justify-center shadow-inner"
                         style={{ background: T.primaryDim, color: T.primary }}
                     >
-                        <span className="material-symbols-outlined text-[32px]">account_balance_wallet</span>
+                        <AppIcon name="account_balance_wallet" className="text-[32px]" />
                     </div>
                     <div className="max-w-md text-center">
                         <h4 className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>

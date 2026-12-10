@@ -3,6 +3,7 @@ import { T } from '../../constants/theme'
 import api from '../../api'
 import { extractApiErrorMessage } from '../../api'
 import { Input, Select } from '../FormField'
+import AppIcon from '../ui/AppIcon'
 
 export default function ConvertLeadModal({ lead, onClose, onConverted }) {
     const [title, setTitle] = useState(lead.title || `${lead.senderName || lead.companyName || 'Unknown'} Deal`)
@@ -60,7 +61,7 @@ export default function ConvertLeadModal({ lead, onClose, onConverted }) {
                     <h3 className="text-lg font-bold" style={{ color: T.textPrimary }}>Convert to Deal</h3>
                     <button onClick={onClose}
                         className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-black/5 transition-colors">
-                        <span className="material-symbols-outlined text-[20px]" style={{ color: T.textMuted }}>close</span>
+                        <AppIcon name="close" className="text-[20px]" style={{ color: T.textMuted }} />
                     </button>
                 </div>
 

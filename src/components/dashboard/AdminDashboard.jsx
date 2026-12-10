@@ -19,6 +19,7 @@ import { listCache, listCacheSet, isFresh, LIST_TTL, getCachePrefix } from '../.
 import CustomSelect from '../ui/CustomSelect'
 import usePermission from '../../hooks/usePermission'
 import OnboardingWizardCard from './OnboardingWizardCard'
+import AppIcon from '../ui/AppIcon'
 
 // ── Tabs definition ──────────────────
 const TABS = [
@@ -178,12 +179,8 @@ export default function AdminDashboard() {
                                         boxShadow: active ? `0 8px 20px -4px ${T.primary}40` : 'none',
                                     }}
                                 >
-                                    <span
-                                        className="material-symbols-outlined text-[17px]"
-                                        style={{ color: active ? '#FFFFFF' : T.textMuted }}
-                                    >
-                                        {tab.icon}
-                                    </span>
+                                    <AppIcon name={tab.icon} className="text-[17px]"
+                                        style={{ color: active ? '#FFFFFF' : T.textMuted }} />
                                     <span>{tab.label}</span>
                                 </button>
                             )

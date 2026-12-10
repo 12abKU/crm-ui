@@ -7,6 +7,7 @@ import TopBar from '../components/TopBar'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import MergeCompareModal from '../components/ui/MergeCompareModal'
 import Pagination from '../components/Pagination'
+import AppIcon from '../components/ui/AppIcon'
 
 export default function DeDuplicationPage() {
     const navigate = useNavigate()
@@ -82,7 +83,7 @@ export default function DeDuplicationPage() {
                                 disabled={loading}
                                 className="crm-btn-primary whitespace-nowrap shrink-0"
                             >
-                                <span className={`material-symbols-outlined text-[18px] ${loading ? 'animate-spin' : ''}`}>refresh</span>
+                                <AppIcon name="refresh" className={`text-[18px] ${loading ? 'animate-spin' : ''}`} />
                                 Rescan Database
                             </button>
                         }
@@ -100,7 +101,7 @@ export default function DeDuplicationPage() {
                                     color: activeTab === 'ACCOUNT' ? '#fff' : T.textMuted
                                 }}
                             >
-                                <span className="material-symbols-outlined filled mr-1 text-[13px] align-middle">business</span>
+                                <AppIcon name="business" className="filled mr-1 text-[13px] align-middle" />
                                 Accounts
                             </button>
                             <button
@@ -111,7 +112,7 @@ export default function DeDuplicationPage() {
                                     color: activeTab === 'CONTACT' ? '#fff' : T.textMuted
                                 }}
                             >
-                                <span className="material-symbols-outlined filled mr-1 text-[13px] align-middle">person</span>
+                                <AppIcon name="person" className="filled mr-1 text-[13px] align-middle" />
                                 Contacts
                             </button>
                         </div>
@@ -133,8 +134,8 @@ export default function DeDuplicationPage() {
                         /* Empty State */
                         <div className="flex flex-col items-center justify-center py-20 gap-3 rounded-2xl border"
                             style={{ background: T.surface, borderColor: T.border }}>
-                            <span className="material-symbols-outlined text-[52px]"
-                                style={{ color: T.success }}>check_circle</span>
+                            <AppIcon name="check_circle" className="text-[52px]"
+                                style={{ color: T.success }} />
                             <p className="text-sm font-black" style={{ color: T.textPrimary }}>
                                 Your Database is Clean!
                             </p>
@@ -190,7 +191,7 @@ export default function DeDuplicationPage() {
                                         onMouseEnter={e => e.currentTarget.style.filter = 'brightness(0.95)'}
                                         onMouseLeave={e => e.currentTarget.style.filter = 'none'}
                                     >
-                                        <span className="material-symbols-outlined text-[15px]">merge</span>
+                                        <AppIcon name="merge" className="text-[15px]" />
                                         Compare & Resolve
                                     </button>
                                 </div>

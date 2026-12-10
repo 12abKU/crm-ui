@@ -5,6 +5,7 @@ import ProfileForm from './ProfileForm'
 import ChangePasswordForm from './ChangePasswordForm'
 import api from '../../api'
 import { useSelector } from 'react-redux'
+import AppIcon from '../ui/AppIcon'
 
 const PERMISSION_META = {
     ACCOUNTS_VIEW: { icon: 'business', label: 'View accounts' },
@@ -78,8 +79,8 @@ export default function AgentSettings() {
                         {permissions && (
                             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl w-full sm:w-auto justify-center"
                                 style={{ background: T.primaryFaint, border: `1px solid ${T.primaryDim}` }}>
-                                <span className="material-symbols-outlined text-[14px]"
-                                    style={{ color: T.primary }}>verified_user</span>
+                                <AppIcon name="verified_user" className="text-[14px]"
+                                    style={{ color: T.primary }} />
                                 <span className="text-[12px] font-bold" style={{ color: T.primaryText }}>
                                     {grantedCount} / {totalCount} granted
                                 </span>
@@ -92,8 +93,8 @@ export default function AgentSettings() {
                 <div className="px-6 py-5">
                     {error ? (
                         <div className="py-8 text-center">
-                            <span className="material-symbols-outlined text-[32px] block mb-2"
-                                style={{ color: T.error }}>error</span>
+                            <AppIcon name="error" className="text-[32px] block mb-2"
+                                style={{ color: T.error }} />
                             <p className="text-sm" style={{ color: T.textMuted }}>
                                 Could not load permissions. Please refresh.
                             </p>
@@ -121,8 +122,8 @@ export default function AgentSettings() {
                                         {/* Group header */}
                                         <div className="flex items-center justify-between mb-2.5">
                                             <div className="flex items-center gap-2">
-                                                <span className="material-symbols-outlined text-[15px]"
-                                                    style={{ color: T.primary }}>{group.icon}</span>
+                                                <AppIcon name={group.icon} className="text-[15px]"
+                                                    style={{ color: T.primary }} />
                                                 <span className="text-[12px] font-bold uppercase tracking-wider"
                                                     style={{ color: T.textSecondary }}>{group.label}</span>
                                             </div>
@@ -146,10 +147,8 @@ export default function AgentSettings() {
                                                     }}>
                                                     <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                                                         style={{ background: allowed ? T.success : T.border }}>
-                                                        <span className="material-symbols-outlined text-[14px]"
-                                                            style={{ color: allowed ? '#fff' : T.textMuted }}>
-                                                            {allowed ? 'check' : 'close'}
-                                                        </span>
+                                                        <AppIcon name={allowed ? 'check' : 'close'} className="text-[14px]"
+                                                            style={{ color: allowed ? '#fff' : T.textMuted }} />
                                                     </div>
                                                     <span className="text-sm flex-1"
                                                         style={{ color: allowed ? T.textPrimary : T.textMuted }}>
@@ -157,10 +156,8 @@ export default function AgentSettings() {
                                                     </span>
                                                     <span className="text-[10px] font-mono hidden sm:block"
                                                         style={{ color: T.textMuted }}>{key}</span>
-                                                    <span className="material-symbols-outlined text-[18px]"
-                                                        style={{ color: allowed ? T.success : T.error }}>
-                                                        {allowed ? 'check_circle' : 'cancel'}
-                                                    </span>
+                                                    <AppIcon name={allowed ? 'check_circle' : 'cancel'} className="text-[18px]"
+                                                        style={{ color: allowed ? T.success : T.error }} />
                                                 </div>
                                             ))}
                                         </div>
@@ -174,8 +171,8 @@ export default function AgentSettings() {
                 {/* Footer */}
                 <div className="px-6 py-3 flex items-center gap-2"
                     style={{ borderTop: `1px solid ${T.border}`, background: T.surfaceRaised }}>
-                    <span className="material-symbols-outlined text-[14px]"
-                        style={{ color: T.textMuted }}>info</span>
+                    <AppIcon name="info" className="text-[14px]"
+                        style={{ color: T.textMuted }} />
                     <p className="text-[11px]" style={{ color: T.textMuted }}>
                         Permissions are controlled by your Admin. Contact them if you need access to something.
                     </p>

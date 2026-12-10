@@ -15,6 +15,7 @@ import { daysLeft } from './platformConstants'
 import { PRIORITY_STYLES, STATUS_STYLES, CATEGORY_ICONS, timeAgo } from '../support/supportConstants'
 import api from '../../api'
 import Skeleton from 'react-loading-skeleton'
+import AppIcon from '../ui/AppIcon'
 
 const TABS = [
     { id: 'overview', label: 'Overview', Icon: IconUsers },
@@ -104,8 +105,8 @@ function CompanyTicketsPanel({ companyId, companyName }) {
                                         <div className="flex items-start gap-3 min-w-0 flex-1">
                                             <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
                                                 style={{ background: T.primaryFaint }}>
-                                                <span className="material-symbols-outlined filled text-[15px]"
-                                                    style={{ color: T.primary }}>{catIcon}</span>
+                                                <AppIcon name={catIcon} className="filled text-[15px]"
+                                                    style={{ color: T.primary }} />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-bold" style={{ color: T.textPrimary }}>{t.subject}</p>
@@ -160,7 +161,7 @@ function CompanyTicketsPanel({ companyId, companyName }) {
                                         {t.submitterName && (
                                             <span className="text-[11px] ml-auto flex items-center gap-1"
                                                 style={{ color: T.textMuted }}>
-                                                <span className="material-symbols-outlined text-[11px]">person</span>
+                                                <AppIcon name="person" className="text-[11px]" />
                                                 {t.submitterName}
                                             </span>
                                         )}
@@ -273,7 +274,7 @@ export default function CompanyDetail({
                             <button onClick={() => onActivateCompany(company.id)}
                                 className="flex items-center justify-center gap-1.5 text-[11px] font-bold px-3 py-2 rounded-xl flex-1 lg:flex-initial shrink-0"
                                 style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e' }}>
-                                <span className="material-symbols-outlined text-[13px]">check_circle</span> Activate Company
+                                <AppIcon name="check_circle" className="text-[13px]" /> Activate Company
                             </button>
                         )}
                         <button onClick={() => { setFormError(''); setShowDeleteCompanyForever(true) }}

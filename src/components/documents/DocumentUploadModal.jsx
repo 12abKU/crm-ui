@@ -5,6 +5,7 @@ import api, { extractApiErrorMessage } from '../../api';
 import SearchableSelect from '../SearchableSelect';
 
 import CustomSelect from '../ui/CustomSelect';
+import AppIcon from '../ui/AppIcon'
 
 export default function DocumentUploadModal({ open, onClose, entityType, entityId, onUploadSuccess }) {
   const [file, setFile] = useState(null);
@@ -166,7 +167,7 @@ export default function DocumentUploadModal({ open, onClose, entityType, entityI
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: T.border, background: T.primaryFaint, borderTopLeftRadius: '15px', borderTopRightRadius: '15px' }}>
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>upload_file</span>
+            <AppIcon name="upload_file" className="text-[20px]" style={{ color: T.primary }} />
             <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Upload Document</h3>
           </div>
           <button 
@@ -174,7 +175,7 @@ export default function DocumentUploadModal({ open, onClose, entityType, entityI
             disabled={uploading}
             className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-black/10 text-gray-500"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <AppIcon name="close" className="text-[20px]" />
           </button>
         </div>
 
@@ -192,12 +193,8 @@ export default function DocumentUploadModal({ open, onClose, entityType, entityI
               background: file ? T.primaryFaint : T.borderSubtle 
             }}
           >
-            <span 
-              className={`material-symbols-outlined text-[36px] ${uploading ? 'animate-bounce' : ''}`}
-              style={{ color: file ? T.primary : T.textMuted }}
-            >
-              cloud_upload
-            </span>
+            <AppIcon name="cloud_upload" className={`text-[36px] ${uploading ? 'animate-bounce' : ''}`}
+              style={{ color: file ? T.primary : T.textMuted }} />
             {file ? (
               <div>
                 <p className="text-xs font-bold truncate max-w-[300px]" style={{ color: T.textPrimary }}>{file.name}</p>
@@ -338,7 +335,7 @@ export default function DocumentUploadModal({ open, onClose, entityType, entityI
 
           {error && (
             <div className="flex items-center gap-2 p-3 rounded-lg text-xs font-semibold" style={{ background: T.errorDim, color: T.error }}>
-              <span className="material-symbols-outlined text-[16px]">error</span>
+              <AppIcon name="error" className="text-[16px]" />
               <p>{error}</p>
             </div>
           )}

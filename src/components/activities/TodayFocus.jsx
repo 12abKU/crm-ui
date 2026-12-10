@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import Skeleton from 'react-loading-skeleton'
 import { T, ACTIVITY_STYLES } from '../../constants/theme'
 import { fmtScheduled, getStatus, STATUS_STYLES } from './activityUtils'
+import AppIcon from '../ui/AppIcon'
 
 function FocusTaskCard({ activity, accent }) {
     const navigate = useNavigate()
@@ -32,7 +33,7 @@ function FocusTaskCard({ activity, accent }) {
             <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold"
                     style={{ background: s.bg, color: s.color }}>
-                    <span className="material-symbols-outlined text-[11px]">{s.icon}</span>
+                    <AppIcon name={s.icon} className="text-[11px]" />
                     {activity.type}
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
@@ -45,18 +46,18 @@ function FocusTaskCard({ activity, accent }) {
             </p>
             {activity.account && (
                 <p className="text-[11px] truncate" style={{ color: T.textMuted }}>
-                    <span className="material-symbols-outlined text-[11px] align-middle mr-0.5">business</span>
+                    <AppIcon name="business" className="text-[11px] align-middle mr-0.5" />
                     {activity.account.name}
                 </p>
             )}
             <p className="text-[11px] font-semibold mt-auto"
                 style={{ color: accent === 'red' ? T.error : T.primary }}>
-                <span className="material-symbols-outlined text-[11px] align-middle mr-0.5">schedule</span>
+                <AppIcon name="schedule" className="text-[11px] align-middle mr-0.5" />
                 {fmtScheduled(activity.scheduledAt)}
             </p>
             {activity.reminderAt && (
                 <p className="text-[10px] font-semibold" style={{ color: T.warning }}>
-                    <span className="material-symbols-outlined text-[10px] align-middle mr-0.5">notifications_active</span>
+                    <AppIcon name="notifications_active" className="text-[10px] align-middle mr-0.5" />
                     {fmtScheduled(activity.reminderAt)}
                 </p>
             )}
@@ -79,7 +80,7 @@ export default function TodayFocus({ overdue, upcoming, overdueCount, loading })
             style={{ background: T.surface, border: `1px solid ${T.border}` }}>
             <div className="w-10 h-10 rounded-xl flex items-center justify-center"
                 style={{ background: 'rgba(22,163,74,0.10)' }}>
-                <span className="material-symbols-outlined text-[20px]" style={{ color: T.success }}>task_alt</span>
+                <AppIcon name="task_alt" className="text-[20px]" style={{ color: T.success }} />
             </div>
             <div>
                 <p className="text-sm font-black" style={{ color: T.textPrimary }}>All caught up!</p>
@@ -94,7 +95,7 @@ export default function TodayFocus({ overdue, upcoming, overdueCount, loading })
             {overdue.length > 0 && (
                 <div>
                     <div className="flex items-center gap-2 mb-3">
-                        <span className="material-symbols-outlined text-[16px]" style={{ color: T.error }}>error</span>
+                        <AppIcon name="error" className="text-[16px]" style={{ color: T.error }} />
                         <p className="text-[12px] font-black" style={{ color: T.error }}>Overdue</p>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                             style={{ background: 'rgba(220,38,38,0.10)', color: T.error }}>
@@ -115,7 +116,7 @@ export default function TodayFocus({ overdue, upcoming, overdueCount, loading })
             {upcoming.length > 0 && (
                 <div>
                     <div className="flex items-center gap-2 mb-3">
-                        <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>bolt</span>
+                        <AppIcon name="bolt" className="text-[16px]" style={{ color: T.primary }} />
                         <p className="text-[12px] font-black" style={{ color: T.primary }}>Up Next</p>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                             style={{ background: T.primaryDim, color: T.primary }}>

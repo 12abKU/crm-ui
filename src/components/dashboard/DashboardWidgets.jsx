@@ -1,5 +1,6 @@
 import { T, ACTIVITY_STYLES } from '../../constants/theme'
 import { dashboardPanelBg, dashboardRowBg, luxeShadow, luxeSurface } from './dashboardDesign'
+import AppIcon from '../ui/AppIcon'
 
 export function TabSkeleton() {
     return (
@@ -55,8 +56,8 @@ export function CardTitle({ children, icon, accent = T.primary, meta }) {
                             border: `1px solid ${accent}30`,
                             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.42)',
                         }}>
-                        <span className="material-symbols-outlined filled text-[14px] sm:text-[17px]"
-                            style={{ color: accent }}>{icon}</span>
+                        <AppIcon name={icon} className="filled text-[14px] sm:text-[17px]"
+                            style={{ color: accent }} />
                     </div>
                 )}
                 <div className="min-w-0">
@@ -106,8 +107,8 @@ export function StatBox({ label, value, icon, color }) {
                     background: `linear-gradient(135deg, ${iconBg} 0%, ${iconColor}22 100%)`,
                     border: `1px solid ${iconColor}30`,
                 }}>
-                <span className="material-symbols-outlined filled text-[18px]"
-                    style={{ color: iconColor }}>{icon}</span>
+                <AppIcon name={icon} className="filled text-[18px]"
+                    style={{ color: iconColor }} />
             </div>
             <div className="z-10 min-w-0 flex-1">
                 <p className="text-[10.5px] font-bold uppercase tracking-wider truncate"
@@ -208,9 +209,7 @@ export function Empty({
                     boxShadow: '0 8px 20px -4px rgba(0,0,0,0.15)',
                 }}
             >
-                <span className="material-symbols-outlined text-[22px]" style={{ color: T.primary }}>
-                    {icon}
-                </span>
+                <AppIcon name={icon} className="text-[22px]" style={{ color: T.primary }} />
             </div>
             <p className="text-sm font-bold tracking-tight" style={{ color: T.textPrimary }}>
                 {title}
@@ -274,8 +273,8 @@ export function RecentActivityList({ activities, loading }) {
                         }}>
                         <div className="w-8.5 h-8.5 flex items-center justify-center shrink-0"
                             style={{ borderRadius: 10, background: s.bg, border: `1px solid ${s.color}25` }}>
-                            <span className="material-symbols-outlined filled text-[16px]"
-                                style={{ color: s.color }}>{s.icon}</span>
+                            <AppIcon name={s.icon} className="filled text-[16px]"
+                                style={{ color: s.color }} />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-xs sm:text-sm font-bold truncate" style={{ color: T.textPrimary }}>{a.subject}</p>

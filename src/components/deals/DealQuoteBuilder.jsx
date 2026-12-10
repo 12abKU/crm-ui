@@ -14,6 +14,7 @@ import TallyConnectionBadge from './TallyConnectionBadge'
 import BusyConnectionBadge from './BusyConnectionBadge'
 import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * DealQuoteBuilder
@@ -543,9 +544,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     if (loading) {
         return (
             <div className="p-8 text-center text-sm" style={{ color: T.textMuted }}>
-                <span className="material-symbols-outlined text-[28px] animate-spin block mb-2" style={{ color: T.primary }}>
-                    sync
-                </span>
+                <AppIcon name="sync" className="text-[28px] animate-spin block mb-2" style={{ color: T.primary }} />
                 Loading {erpLabel} catalog and quote line items...
             </div>
         )
@@ -609,7 +608,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                 className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer"
                                 style={{ background: 'rgba(245,158,11,0.08)', borderColor: 'rgba(245,158,11,0.3)', color: '#d97706' }}
                             >
-                                <span className="material-symbols-outlined text-[15px]">edit_note</span>
+                                <AppIcon name="edit_note" className="text-[15px]" />
                                 <span>Request Revision</span>
                             </button>
                         )}
@@ -622,7 +621,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                 className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
                                 style={{ background: 'rgba(16,185,129,0.1)', borderColor: 'rgba(16,185,129,0.35)', color: '#059669' }}
                             >
-                                <span className="material-symbols-outlined text-[15px]">verified</span>
+                                <AppIcon name="verified" className="text-[15px]" />
                                 <span>Approve on Call</span>
                             </button>
                         )}
@@ -635,7 +634,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                 style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                                 title={`Fetch latest stock and rates directly from ${erpLabel}`}
                             >
-                                <span className={`material-symbols-outlined text-[16px] ${refreshing ? 'animate-spin' : ''}`}>sync</span>
+                                <AppIcon name="sync" className={`text-[16px] ${refreshing ? 'animate-spin' : ''}`} />
                                 <span>{refreshing ? 'Syncing...' : `Sync Live ${isBusy ? 'BUSY' : 'Tally'}`}</span>
                             </button>
                         )}
@@ -647,7 +646,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                             onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
                             onMouseLeave={e => e.currentTarget.style.background = T.primary}
                         >
-                            <span className="material-symbols-outlined text-[16px]">add</span>
+                            <AppIcon name="add" className="text-[16px]" />
                             Add Line Item
                         </button>
                     </div>
@@ -665,7 +664,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                     }}
                 >
                     <div className="flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[18px]">verified</span>
+                        <AppIcon name="verified" className="text-[18px]" />
                         <span>{liveBanner}</span>
                     </div>
                     <button
@@ -693,7 +692,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                 className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
                                 style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b' }}
                             >
-                                <span className="material-symbols-outlined text-[20px]">cloud_off</span>
+                                <AppIcon name="cloud_off" className="text-[20px]" />
                             </div>
                             <div>
                                 <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-2" style={{ color: '#f59e0b' }}>
@@ -722,7 +721,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                     color: offlineModeChoice === 'cached' ? '#000' : T.textPrimary,
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[15px]">inventory_2</span>
+                                <AppIcon name="inventory_2" className="text-[15px]" />
                                 Use Saved DB Data
                             </button>
                             <button
@@ -734,7 +733,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                     color: offlineModeChoice === 'wait' ? '#fff' : T.textPrimary,
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[15px]">sync</span>
+                                <AppIcon name="sync" className="text-[15px]" />
                                 Wait for Live {isBusy ? 'BUSY' : 'Tally'}
                             </button>
                         </div>
@@ -745,7 +744,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                             className="text-[11px] flex items-center gap-2 pt-2 border-t"
                             style={{ borderColor: 'rgba(245, 158, 11, 0.2)', color: T.textSecondary }}
                         >
-                            <span className="material-symbols-outlined text-[15px] text-amber-400">info</span>
+                            <AppIcon name="info" className="text-[15px] text-amber-400" />
                             <span>
                                 Showing items saved in CRM database. Stock levels are marked as <strong className="text-amber-400">Cached / Unverified</strong>. When {erpLabel} reconnects, live verification will automatically resume.
                             </span>
@@ -757,13 +756,13 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             {/* Banners */}
             {errorMsg && (
                 <div className="p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2" style={{ background: T.errorDim, borderColor: T.error + '40', color: T.error }}>
-                    <span className="material-symbols-outlined text-[18px]">error</span>
+                    <AppIcon name="error" className="text-[18px]" />
                     <span>{errorMsg}</span>
                 </div>
             )}
             {successMsg && (
                 <div className="p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2" style={{ background: T.successDim, borderColor: T.success + '40', color: T.success }}>
-                    <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                    <AppIcon name="check_circle" className="text-[18px]" />
                     <span>{successMsg}</span>
                 </div>
             )}
@@ -777,7 +776,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                         className="w-14 h-14 rounded-full flex items-center justify-center"
                         style={{ background: 'rgba(59, 130, 246, 0.15)', color: T.primary }}
                     >
-                        <span className="material-symbols-outlined text-[30px] animate-pulse">hourglass_top</span>
+                        <AppIcon name="hourglass_top" className="text-[30px] animate-pulse" />
                     </div>
                     <div className="max-w-md">
                         <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
@@ -798,7 +797,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                             className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer"
                             style={{ background: T.primary }}
                         >
-                            <span className="material-symbols-outlined text-[16px]">refresh</span>
+                            <AppIcon name="refresh" className="text-[16px]" />
                             Check Connection Now
                         </button>
                         <button
@@ -807,7 +806,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                             className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
                             style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
                         >
-                            <span className="material-symbols-outlined text-[16px]">inventory_2</span>
+                            <AppIcon name="inventory_2" className="text-[16px]" />
                             Use Saved DB Data Instead
                         </button>
                     </div>
@@ -818,7 +817,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                 {lineItems.length === 0 ? (
                     <div className="p-12 text-center rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-3" style={{ background: T.surfaceRaised, borderColor: T.border }}>
                         <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: T.primaryDim, color: T.primary }}>
-                            <span className="material-symbols-outlined text-[24px]">inventory_2</span>
+                            <AppIcon name="inventory_2" className="text-[24px]" />
                         </div>
                         <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No products added to this quote yet</p>
                         <p className="text-xs max-w-sm" style={{ color: T.textMuted }}>
@@ -968,7 +967,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     }}
                                                                     title={`Live stock shortfall in ${erpLabel}`}
                                                                 >
-                                                                    <span className="material-symbols-outlined text-[11px]">warning</span>
+                                                                    <AppIcon name="warning" className="text-[11px]" />
                                                                     Live Shortfall: {row.availability.shortfall} Nos (Stock: {row.availability.availableStock})
                                                                 </span>
                                                             )
@@ -984,7 +983,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     }}
                                                                     title={`Stock level saved from previous sync in CRM database. ${erpLabel} is offline.`}
                                                                 >
-                                                                    <span className="material-symbols-outlined text-[11px]">history</span>
+                                                                    <AppIcon name="history" className="text-[11px]" />
                                                                     Cached Stock: {row.availability.availableStock} Nos (Offline)
                                                                 </span>
                                                             ) : (
@@ -998,7 +997,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     }}
                                                                     title="Saved stock shortfall from previous sync"
                                                                 >
-                                                                    <span className="material-symbols-outlined text-[11px]">warning</span>
+                                                                    <AppIcon name="warning" className="text-[11px]" />
                                                                     Cached Shortfall: {row.availability.shortfall} Nos (Cached: {row.availability.availableStock})
                                                                 </span>
                                                             )
@@ -1117,7 +1116,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                     onMouseLeave={e => { e.currentTarget.style.color = T.textMuted; e.currentTarget.style.background = 'transparent' }}
                                                     title="Remove line item"
                                                 >
-                                                    <span className="material-symbols-outlined text-[16px]">delete</span>
+                                                    <AppIcon name="delete" className="text-[16px]" />
                                                 </button>
                                             </td>
                                         )}
@@ -1212,7 +1211,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                         className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-50"
                                         style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                                        <AppIcon name="picture_as_pdf" className="text-[16px]" />
                                         <span>Preview Quote PDF</span>
                                         {!pdfUnlocked && <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-400">PRO</span>}
                                     </button>
@@ -1225,7 +1224,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                         className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-50"
                                         style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">send</span>
+                                        <AppIcon name="send" className="text-[16px]" />
                                         <span>Send Quote</span>
                                         {!pdfUnlocked && <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-400">PRO</span>}
                                     </button>
@@ -1239,7 +1238,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-50"
                                             style={{ background: '#2563eb' }}
                                         >
-                                            <span className="material-symbols-outlined text-[16px]">{convertingSo ? 'sync' : 'receipt_long'}</span>
+                                            <AppIcon name={convertingSo ? 'sync' : 'receipt_long'} className="text-[16px]" />
                                             <span>{convertingSo ? 'Converting...' : 'Convert to Sales Order'}</span>
                                             {!erpUnlocked && <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-white/20 text-white">PRO</span>}
                                         </button>
@@ -1258,9 +1257,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                         onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
                                         onMouseLeave={e => e.currentTarget.style.opacity = '1.0'}
                                     >
-                                        <span className="material-symbols-outlined text-[18px]">
-                                            {saving ? 'sync' : (isConnected ? 'save' : 'cloud_upload')}
-                                        </span>
+                                        <AppIcon name={saving ? 'sync' : (isConnected ? 'save' : 'cloud_upload')} className="text-[18px]" />
                                         {saving
                                             ? 'Saving Quote...'
                                             : (isConnected ? 'Save Quote & Update Deal' : `Save Offline Quote (Queues for ${isBusy ? 'BUSY' : 'Tally'} Sync)`)}
@@ -1327,11 +1324,11 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                     >
                         <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: T.borderSubtle }}>
                             <h3 className="text-sm font-bold flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[18px] text-emerald-500">verified</span>
+                                <AppIcon name="verified" className="text-[18px] text-emerald-500" />
                                 Approve Quote v{quoteMeta.quoteVersion || 1}
                             </h3>
                             <button type="button" onClick={() => setApprovalModal(p => ({ ...p, isOpen: false }))} className="p-1 cursor-pointer" style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[18px]">close</span>
+                                <AppIcon name="close" className="text-[18px]" />
                             </button>
                         </div>
                         <div className="grid grid-cols-1 gap-3">

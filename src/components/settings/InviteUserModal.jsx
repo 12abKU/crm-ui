@@ -13,6 +13,7 @@ import {
     ARCHETYPE_DEFAULT_PERMISSIONS,
 } from '../../constants/archetypes'
 import { PERMISSION_GROUPS } from './PermissionEditor'
+import AppIcon from '../ui/AppIcon'
 
 const DEFAULT_DESIGNATIONS = [
     'CEO / Founder',
@@ -247,7 +248,7 @@ export default function InviteUserModal({
                             onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh }}
                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
                         >
-                            <span className="material-symbols-outlined text-[20px]">close</span>
+                            <AppIcon name="close" className="text-[20px]" />
                         </button>
                     </div>
 
@@ -437,7 +438,7 @@ export default function InviteUserModal({
                                 style={{ color: T.textPrimary }}
                             >
                                 <span className="flex items-center gap-1.5">
-                                    <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>tune</span>
+                                    <AppIcon name="tune" className="text-[16px]" style={{ color: T.primary }} />
                                     <span>Customize Permissions (Optional)</span>
                                     {isCustomOverrides && (
                                         <span
@@ -448,9 +449,7 @@ export default function InviteUserModal({
                                         </span>
                                     )}
                                 </span>
-                                <span className="material-symbols-outlined text-[18px]" style={{ color: T.textMuted }}>
-                                    {showPermissionsAccordion ? 'expand_less' : 'expand_more'}
-                                </span>
+                                <AppIcon name={showPermissionsAccordion ? 'expand_less' : 'expand_more'} className="text-[18px]" style={{ color: T.textMuted }} />
                             </button>
 
                             {showPermissionsAccordion && (
@@ -467,7 +466,7 @@ export default function InviteUserModal({
                                             <div key={group.label} className="flex flex-col gap-1.5">
                                                 <div className="flex items-center justify-between">
                                                     <span className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1" style={{ color: T.textMuted }}>
-                                                        <span className="material-symbols-outlined text-[14px]">{group.icon}</span>
+                                                        <AppIcon name={group.icon} className="text-[14px]" />
                                                         {group.label}
                                                     </span>
                                                     <button
@@ -506,7 +505,7 @@ export default function InviteUserModal({
                                                                 </span>
                                                                 {block && (
                                                                     <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black uppercase shrink-0" style={{ background: T.warningDim, color: T.warning }}>
-                                                                        <span className="material-symbols-outlined text-[10px]">lock</span>
+                                                                        <AppIcon name="lock" className="text-[10px]" />
                                                                         {block.code === 'PLAN_LOCKED' ? 'PRO' : 'LOCK'}
                                                                     </span>
                                                                 )}
@@ -606,7 +605,7 @@ export default function InviteUserModal({
                                         style={{ borderColor: 'white', borderTopColor: 'transparent' }}
                                     />
                                 ) : (
-                                    <span className="material-symbols-outlined text-[16px]">person_add</span>
+                                    <AppIcon name="person_add" className="text-[16px]" />
                                 )}
                                 {loading ? 'Creating...' : 'Create User'}
                             </button>

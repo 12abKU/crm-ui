@@ -5,6 +5,7 @@ import api, { extractApiErrorMessage } from '../../api'
 import { T } from '../../constants/theme'
 import { downloadAuthenticatedBlob, downloadAuthenticatedCsv } from '../../utils/csvExport'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 const CATEGORIES = [
     'All',
@@ -150,7 +151,7 @@ export default function DataExportCenter({ compact = false }) {
     if (!isAdminOrAbove) {
         return (
             <div className="p-8 rounded-2xl border text-center" style={{ background: T.surface, borderColor: T.border }}>
-                <span className="material-symbols-outlined text-[32px] mb-2" style={{ color: T.warning }}>shield_lock</span>
+                <AppIcon name="shield_lock" className="text-[32px] mb-2" style={{ color: T.warning }} />
                 <h3 className="text-base font-black" style={{ color: T.textPrimary }}>Admin Access Required</h3>
                 <p className="text-xs mt-1 max-w-md mx-auto" style={{ color: T.textMuted }}>
                     Only Company Super Admins and Admins can export full workspace records across all CRM modules.
@@ -163,7 +164,7 @@ export default function DataExportCenter({ compact = false }) {
         return (
             <div className="p-8 rounded-2xl border text-center flex flex-col items-center gap-3" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: T.warningDim, color: T.warning }}>
-                    <span className="material-symbols-outlined text-[26px]">lock</span>
+                    <AppIcon name="lock" className="text-[26px]" />
                 </div>
                 <h3 className="text-base font-black" style={{ color: T.textPrimary }}>Full Company Data Export Locked</h3>
                 <p className="text-xs max-w-lg leading-relaxed" style={{ color: T.textMuted }}>
@@ -190,7 +191,7 @@ export default function DataExportCenter({ compact = false }) {
             >
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="material-symbols-outlined text-[22px]" style={{ color: T.primary }}>cloud_download</span>
+                        <AppIcon name="cloud_download" className="text-[22px]" style={{ color: T.primary }} />
                         <h3 className="text-base font-black" style={{ color: T.textPrimary }}>
                             {catalog?.companyName ? `${catalog.companyName} — Full CRM Data Export` : 'Full CRM Data Export'}
                         </h3>
@@ -214,7 +215,7 @@ export default function DataExportCenter({ compact = false }) {
                         className="px-3 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 cursor-pointer"
                         style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                     >
-                        <span className={`material-symbols-outlined text-[15px] ${loading ? 'animate-spin' : ''}`}>refresh</span>
+                        <AppIcon name="refresh" className={`text-[15px] ${loading ? 'animate-spin' : ''}`} />
                         Refresh
                     </button>
 
@@ -225,7 +226,7 @@ export default function DataExportCenter({ compact = false }) {
                         className="px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 cursor-pointer"
                         style={{ background: T.surfaceRaised, borderColor: T.primary, color: T.primary }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">folder_zip</span>
+                        <AppIcon name="folder_zip" className="text-[16px]" />
                         {busyAction === 'selected' ? 'Building ZIP...' : `Export Selected (${selectedKeys.length})`}
                     </button>
 
@@ -236,7 +237,7 @@ export default function DataExportCenter({ compact = false }) {
                         className="px-4 py-2 rounded-xl text-xs font-extrabold text-white flex items-center gap-1.5 cursor-pointer shadow-sm"
                         style={{ background: T.primary }}
                     >
-                        <span className="material-symbols-outlined text-[16px]">archive</span>
+                        <AppIcon name="archive" className="text-[16px]" />
                         {busyAction === 'all' ? 'Preparing Full ZIP...' : 'Export All Data (.zip)'}
                     </button>
                 </div>
@@ -322,9 +323,7 @@ export default function DataExportCenter({ compact = false }) {
                                         />
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-1.5">
-                                                <span className="material-symbols-outlined text-[16px] shrink-0" style={{ color: T.primary }}>
-                                                    {icon}
-                                                </span>
+                                                <AppIcon name={icon} className="text-[16px] shrink-0" style={{ color: T.primary }} />
                                                 <span className="text-xs font-black truncate" style={{ color: T.textPrimary }}>
                                                     {ds.label}
                                                 </span>
@@ -360,7 +359,7 @@ export default function DataExportCenter({ compact = false }) {
                                             color: T.textPrimary,
                                         }}
                                     >
-                                        <span className="material-symbols-outlined text-[14px]">download</span>
+                                        <AppIcon name="download" className="text-[14px]" />
                                         {isBusy ? 'Exporting...' : 'CSV'}
                                     </button>
                                 </div>

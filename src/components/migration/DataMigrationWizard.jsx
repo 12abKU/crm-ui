@@ -15,6 +15,7 @@ import {
 } from '../../api/migration'
 import { T } from '../../constants/theme'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 const STEPS = [
     { id: 1, label: 'Source CRM', icon: 'hub' },
@@ -330,7 +331,7 @@ export default function DataMigrationWizard({ compact = false }) {
         const meta = resolveFeatureMeta(entitlements, 'dataMigration', 'CRM Data Migration')
         return (
             <div className="p-8 text-center rounded-2xl border space-y-3" style={{ background: T.surface, borderColor: T.border }}>
-                <span className="material-symbols-outlined text-[40px]" style={{ color: T.primary }}>lock</span>
+                <AppIcon name="lock" className="text-[40px]" style={{ color: T.primary }} />
                 <h3 className="text-base font-black" style={{ color: T.textPrimary }}>Upgrade Required to Use {meta.label}</h3>
                 <p className="text-xs max-w-md mx-auto" style={{ color: T.textSecondary }}>
                     Migrate Accounts, Leads, Contacts, Deals, Line Items, Stage History, Notes, Emails, and Documents with dry-run validation &amp; 30-day undo.
@@ -364,7 +365,7 @@ export default function DataMigrationWizard({ compact = false }) {
                         className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center gap-1.5"
                         style={{ background: T.surfaceHigh, borderColor: T.border, color: T.textPrimary }}
                     >
-                        <span className="material-symbols-outlined text-[15px]">history</span>
+                        <AppIcon name="history" className="text-[15px]" />
                         Migration History ({jobs.length})
                     </button>
                 </div>
@@ -387,9 +388,7 @@ export default function DataMigrationWizard({ compact = false }) {
                                     color: isActive ? T.primary : T.textSecondary,
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[16px]">
-                                    {isDone ? 'check_circle' : s.icon}
-                                </span>
+                                <AppIcon name={isDone ? 'check_circle' : s.icon} className="text-[16px]" />
                                 <span className="text-xs font-extrabold truncate">{s.id}. {s.label}</span>
                             </button>
                         )
@@ -479,7 +478,7 @@ export default function DataMigrationWizard({ compact = false }) {
                                 className="flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed cursor-pointer"
                                 style={{ background: T.surfaceHigh, borderColor: T.border }}
                             >
-                                <span className="material-symbols-outlined text-[36px] mb-2" style={{ color: T.primary }}>folder_zip</span>
+                                <AppIcon name="folder_zip" className="text-[36px] mb-2" style={{ color: T.primary }} />
                                 <span className="text-sm font-bold" style={{ color: T.textPrimary }}>
                                     Drop ZIP archive, multiple CSV files, or multi-sheet XLSX here
                                 </span>

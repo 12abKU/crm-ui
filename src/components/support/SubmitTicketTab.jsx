@@ -1,5 +1,6 @@
 import { T } from '../../constants/theme'
 import { IconSend, IconTicket, IconCircleCheckFilled, IconAlertCircle } from '@tabler/icons-react'
+import AppIcon from '../ui/AppIcon'
 
 const PRIORITY_OPTIONS = [
     { value: 'LOW', label: 'Low', color: '#64748B', icon: 'arrow_downward' },
@@ -84,8 +85,8 @@ export default function SubmitTicketTab({
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center"
                             style={{ background: T.primaryDim }}>
-                            <span className="material-symbols-outlined filled text-[20px]"
-                                style={{ color: T.primary }}>confirmation_number</span>
+                            <AppIcon name="confirmation_number" className="filled text-[20px]"
+                                style={{ color: T.primary }} />
                         </div>
                         <div>
                             <h3 className="text-base font-black" style={{ color: T.textPrimary }}>
@@ -136,7 +137,7 @@ export default function SubmitTicketTab({
                         <div className="flex flex-col gap-2">
                             <label className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"
                                 style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[13px]">edit</span>
+                                <AppIcon name="edit" className="text-[13px]" />
                                 Subject *
                             </label>
                             <input className="crm-input" placeholder="Brief description of your issue"
@@ -147,7 +148,7 @@ export default function SubmitTicketTab({
                         <div className="flex flex-col gap-2">
                             <label className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"
                                 style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[13px]">category</span>
+                                <AppIcon name="category" className="text-[13px]" />
                                 Category *
                             </label>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -162,7 +163,7 @@ export default function SubmitTicketTab({
                                             border: `1.5px solid ${form.category === opt.value ? T.primary : T.border}`,
                                             color: form.category === opt.value ? T.primaryText : T.textMuted,
                                         }}>
-                                        <span className="material-symbols-outlined filled text-[15px]">{opt.icon}</span>
+                                        <AppIcon name={opt.icon} className="filled text-[15px]" />
                                         {opt.label}
                                     </button>
                                 ))}
@@ -175,7 +176,7 @@ export default function SubmitTicketTab({
                         <div className="flex flex-col gap-2">
                             <label className="text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"
                                 style={{ color: T.textMuted }}>
-                                <span className="material-symbols-outlined text-[13px]">description</span>
+                                <AppIcon name="description" className="text-[13px]" />
                                 Description *
                             </label>
                             <textarea className="crm-input" rows={6}

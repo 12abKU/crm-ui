@@ -8,6 +8,7 @@ import { usePermissions } from '../../hooks/usePermission'
 import EntityAuditHistory from '../audit/EntityAuditHistory'
 import LeadPanelOverview from './LeadPanelOverview'
 import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 const TABS = [
     { id: 'overview', icon: 'dashboard', label: 'Overview' },
@@ -102,7 +103,7 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
                         style={{ color: T.heroSubText }}
                         onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.15)'; e.currentTarget.style.color = '#F87171' }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText }}>
-                        <span className="material-symbols-outlined text-[18px]">close</span>
+                        <AppIcon name="close" className="text-[18px]" />
                     </button>
 
                     <div className="w-8 mb-2" style={{ height: 1, background: T.sidebarBorder }} />
@@ -128,10 +129,10 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
                                 }}
                                 onMouseEnter={e => { if (!isActive) { e.currentTarget.style.background = T.sidebarBorder; e.currentTarget.style.color = T.sidebarActiveText } }}
                                 onMouseLeave={e => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText } }}>
-                                <span className={`material-symbols-outlined text-[19px] ${isActive ? 'filled' : ''}`}>{tab.icon}</span>
+                                <AppIcon name={tab.icon} className={`text-[19px] ${isActive ? 'filled' : ''}`} />
                                 {locked && (
                                     <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center" style={{ background: T.warning, color: '#fff' }}>
-                                        <span className="material-symbols-outlined text-[9px]">lock</span>
+                                        <AppIcon name="lock" className="text-[9px]" />
                                     </span>
                                 )}
                                 <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded-lg text-[11px] font-bold
@@ -165,8 +166,8 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
                                             background: T.heroBadgeBg,
                                             border: '1px solid rgba(255,255,255,0.18)',
                                         }}>
-                                        <span className="material-symbols-outlined filled text-[18px]"
-                                            style={{ color: s.accent ?? T.sidebarActiveText }}>person_search</span>
+                                        <AppIcon name="person_search" className="filled text-[18px]"
+                                            style={{ color: s.accent ?? T.sidebarActiveText }} />
                                     </div>
                                     <div className="min-w-0">
                                         <h2 className="text-base font-black truncate" style={{ color: '#fff' }}>
@@ -174,7 +175,7 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
                                         </h2>
                                         {lead.companyName && (
                                             <p className="text-[12px] mt-0.5" style={{ color: T.heroSubText }}>
-                                                <span className="material-symbols-outlined text-[11px] align-middle mr-0.5">business</span>
+                                                <AppIcon name="business" className="text-[11px] align-middle mr-0.5" />
                                                 {lead.companyName}
                                             </p>
                                         )}
@@ -188,7 +189,7 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
                                             style={{ color: T.heroSubText }}
                                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(59,130,246,0.18)'; e.currentTarget.style.color = '#60A5FA' }}
                                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText }}>
-                                            <span className="material-symbols-outlined text-[17px]">edit</span>
+                                            <AppIcon name="edit" className="text-[17px]" />
                                         </button>
                                     )}
                                     {canDelete && onDelete && (
@@ -197,7 +198,7 @@ export default function LeadPanel({ lead, onClose, onDelete, onEdit, canEdit }) 
                                             style={{ color: T.heroSubText }}
                                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.18)'; e.currentTarget.style.color = '#F87171' }}
                                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.sidebarText }}>
-                                            <span className="material-symbols-outlined text-[17px]">delete</span>
+                                            <AppIcon name="delete" className="text-[17px]" />
                                         </button>
                                     )}
                                 </div>

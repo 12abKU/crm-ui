@@ -7,6 +7,7 @@ import { fmtPipeline, getInitials } from './OrgNodeCard'
 import AssignDealModal from '../../deals/AssignDealModal'
 import AssignLeadModal from '../../leadPanel/AssignLeadModal'
 import { getArchetypeConfig } from '../../../constants/archetypes'
+import AppIcon from '../../ui/AppIcon'
 
 const ROLE_TAGS = {
     COMPANY_SUPER_ADMIN: {
@@ -447,9 +448,7 @@ export default function AgentDetailsDrawer({
                     <div className="flex items-center justify-between">
                         {/* Reports-to Breadcrumb */}
                         <div className="flex items-center gap-1.5 text-xs font-semibold truncate" style={{ color: T.textMuted }}>
-                            <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>
-                                account_tree
-                            </span>
+                            <AppIcon name="account_tree" className="text-[16px]" style={{ color: T.primary }} />
                             {agent.managerName ? (
                                 <span className="truncate">
                                     Reports to: <strong style={{ color: T.textPrimary }}>{agent.managerName}</strong>
@@ -475,7 +474,7 @@ export default function AgentDetailsDrawer({
                                     }}
                                     title="View full teammate page"
                                 >
-                                    <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                                    <AppIcon name="open_in_new" className="text-[14px]" />
                                     <span>View Profile</span>
                                 </button>
                             )}
@@ -492,7 +491,7 @@ export default function AgentDetailsDrawer({
                                 }}
                                 title="Close drawer (Esc)"
                             >
-                                <span className="material-symbols-outlined text-[18px]">close</span>
+                                <AppIcon name="close" className="text-[18px]" />
                             </button>
                         </div>
                     </div>
@@ -558,7 +557,7 @@ export default function AgentDetailsDrawer({
                                     className="text-xs truncate hover:underline flex items-center gap-1"
                                     style={{ color: T.textMuted }}
                                 >
-                                    <span className="material-symbols-outlined text-[14px]">mail</span>
+                                    <AppIcon name="mail" className="text-[14px]" />
                                     <span>{agent.email}</span>
                                 </a>
                             </div>
@@ -589,7 +588,7 @@ export default function AgentDetailsDrawer({
                                             }}
                                             title={`Data Scope: ${arch.scopeLabel}`}
                                         >
-                                            <span className="material-symbols-outlined text-[13px]" style={{ color: arch.color }}>visibility</span>
+                                            <AppIcon name="visibility" className="text-[13px]" style={{ color: arch.color }} />
                                             <span>{arch.scopeLabel}</span>
                                         </span>
                                     </div>
@@ -670,9 +669,7 @@ export default function AgentDetailsDrawer({
                             }}
                         >
                             <div className="flex items-center gap-1.5">
-                                <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>
-                                    groups
-                                </span>
+                                <AppIcon name="groups" className="text-[16px]" style={{ color: T.primary }} />
                                 <span>Team Roll-up:</span>
                                 <span style={{ color: T.primary }}>{team.teamMembersCount} members</span>
                             </div>
@@ -783,9 +780,7 @@ export default function AgentDetailsDrawer({
 
                             {loadingDeals ? (
                                 <div className="py-12 flex flex-col items-center justify-center gap-2">
-                                    <span className="material-symbols-outlined text-3xl animate-spin" style={{ color: T.primary }}>
-                                        progress_activity
-                                    </span>
+                                    <AppIcon name="progress_activity" className="text-3xl animate-spin" style={{ color: T.primary }} />
                                     <p className="text-xs font-semibold" style={{ color: T.textMuted }}>
                                         Loading active deals...
                                     </p>
@@ -814,9 +809,7 @@ export default function AgentDetailsDrawer({
                                         className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
                                         style={{ background: T.primaryFaint, border: `1px solid ${T.primary}20` }}
                                     >
-                                        <span className="material-symbols-outlined text-[28px]" style={{ color: T.primary }}>
-                                            work_off
-                                        </span>
+                                        <AppIcon name="work_off" className="text-[28px]" style={{ color: T.primary }} />
                                     </div>
                                     <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
                                         No Active Deals
@@ -856,7 +849,7 @@ export default function AgentDetailsDrawer({
                                                     </h5>
                                                     {(deal.contactName || deal.accountName) && (
                                                         <p className="text-xs mt-0.5 truncate flex items-center gap-1" style={{ color: T.textMuted }}>
-                                                            <span className="material-symbols-outlined text-[14px]">business</span>
+                                                            <AppIcon name="business" className="text-[14px]" />
                                                             <span>
                                                                 {[deal.contactName, deal.accountName].filter(Boolean).join(' · ')}
                                                             </span>
@@ -920,7 +913,7 @@ export default function AgentDetailsDrawer({
                                                 </div>
 
                                                 <div className="flex items-center gap-1 text-[11px] font-semibold truncate max-w-[220px]" style={{ color: T.textSecondary }}>
-                                                    <span className="material-symbols-outlined text-[14px]">groups</span>
+                                                    <AppIcon name="groups" className="text-[14px]" />
                                                     <span className="truncate">
                                                         {deal.assignees?.map(u => u.name).join(', ') || 'No assignees'}
                                                     </span>
@@ -943,7 +936,7 @@ export default function AgentDetailsDrawer({
                                                         }}
                                                         title={`Remove ${agent.name} from this deal`}
                                                     >
-                                                        <span className="material-symbols-outlined text-[14px]">person_remove</span>
+                                                        <AppIcon name="person_remove" className="text-[14px]" />
                                                         <span>{isRevoking ? 'Revoking...' : 'Revoke'}</span>
                                                     </button>
 
@@ -958,7 +951,7 @@ export default function AgentDetailsDrawer({
                                                         }}
                                                         title="Open assignment modal"
                                                     >
-                                                        <span className="material-symbols-outlined text-[14px]">person_add</span>
+                                                        <AppIcon name="person_add" className="text-[14px]" />
                                                         <span>Reassign</span>
                                                     </button>
                                                 </div>
@@ -984,9 +977,7 @@ export default function AgentDetailsDrawer({
 
                             {loadingLeads ? (
                                 <div className="py-12 flex flex-col items-center justify-center gap-2">
-                                    <span className="material-symbols-outlined text-3xl animate-spin" style={{ color: T.primary }}>
-                                        progress_activity
-                                    </span>
+                                    <AppIcon name="progress_activity" className="text-3xl animate-spin" style={{ color: T.primary }} />
                                     <p className="text-xs font-semibold" style={{ color: T.textMuted }}>
                                         Loading active leads...
                                     </p>
@@ -1015,9 +1006,7 @@ export default function AgentDetailsDrawer({
                                         className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
                                         style={{ background: T.primaryFaint, border: `1px solid ${T.primary}20` }}
                                     >
-                                        <span className="material-symbols-outlined text-[28px]" style={{ color: T.primary }}>
-                                            person_off
-                                        </span>
+                                        <AppIcon name="person_off" className="text-[28px]" style={{ color: T.primary }} />
                                     </div>
                                     <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
                                         No Active Leads
@@ -1130,7 +1119,7 @@ export default function AgentDetailsDrawer({
                                                 </div>
 
                                                 <div className="flex items-center gap-1 text-[11px] font-semibold truncate max-w-[200px]" style={{ color: T.textMuted }}>
-                                                    <span className="material-symbols-outlined text-[14px]">groups</span>
+                                                    <AppIcon name="groups" className="text-[14px]" />
                                                     <span className="truncate">
                                                         {lead.assignees?.map(u => u.name).join(', ') || 'No assignees'}
                                                     </span>
@@ -1153,7 +1142,7 @@ export default function AgentDetailsDrawer({
                                                         }}
                                                         title={`Remove ${agent.name} from this lead`}
                                                     >
-                                                        <span className="material-symbols-outlined text-[14px]">person_remove</span>
+                                                        <AppIcon name="person_remove" className="text-[14px]" />
                                                         <span>{isRevoking ? 'Revoking...' : 'Revoke'}</span>
                                                     </button>
 
@@ -1168,7 +1157,7 @@ export default function AgentDetailsDrawer({
                                                         }}
                                                         title="Open assignment modal"
                                                     >
-                                                        <span className="material-symbols-outlined text-[14px]">person_add</span>
+                                                        <AppIcon name="person_add" className="text-[14px]" />
                                                         <span>Reassign</span>
                                                     </button>
                                                 </div>
@@ -1201,9 +1190,7 @@ export default function AgentDetailsDrawer({
                                         className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
                                         style={{ background: T.primaryFaint, border: `1px solid ${T.primary}20` }}
                                     >
-                                        <span className="material-symbols-outlined text-[28px]" style={{ color: T.primary }}>
-                                            account_tree
-                                        </span>
+                                        <AppIcon name="account_tree" className="text-[28px]" style={{ color: T.primary }} />
                                     </div>
                                     <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
                                         No Direct Reports
@@ -1326,7 +1313,7 @@ export default function AgentDetailsDrawer({
                                                         style={{ background: T.surfaceRaised, color: T.primary }}
                                                         title={`Inspect ${sub.name}'s details`}
                                                     >
-                                                        <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                                        <AppIcon name="arrow_forward" className="text-[16px]" />
                                                     </button>
                                                 )}
                                             </div>
@@ -1388,7 +1375,7 @@ export default function AgentDetailsDrawer({
                                             {/* Subordinate's Own Team Footnote */}
                                             {Array.isArray(sub.directReports) && sub.directReports.length > 0 && (
                                                 <div className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: T.textMuted }}>
-                                                    <span className="material-symbols-outlined text-[14px]">groups</span>
+                                                    <AppIcon name="groups" className="text-[14px]" />
                                                     <span>
                                                         Manages {sub.directReports.length} team {sub.directReports.length === 1 ? 'member' : 'members'}
                                                     </span>
@@ -1406,9 +1393,7 @@ export default function AgentDetailsDrawer({
                                                 style={{ borderColor: T.borderSubtle }}
                                             >
                                                 <label className="text-[11px] font-extrabold flex items-center gap-1" style={{ color: T.textSecondary }}>
-                                                    <span className="material-symbols-outlined text-[14px]" style={{ color: T.primary }}>
-                                                        swap_horiz
-                                                    </span>
+                                                    <AppIcon name="swap_horiz" className="text-[14px]" style={{ color: T.primary }} />
                                                     <span>Reports To:</span>
                                                 </label>
 
@@ -1450,9 +1435,7 @@ export default function AgentDetailsDrawer({
                                                     </select>
 
                                                     {isReassigning && (
-                                                        <span className="material-symbols-outlined text-[16px] animate-spin shrink-0" style={{ color: T.primary }}>
-                                                            progress_activity
-                                                        </span>
+                                                        <AppIcon name="progress_activity" className="text-[16px] animate-spin shrink-0" style={{ color: T.primary }} />
                                                     )}
                                                 </div>
                                             </div>
@@ -1460,7 +1443,7 @@ export default function AgentDetailsDrawer({
                                             {/* Inline Error Notice */}
                                             {inlineError && (
                                                 <p className="text-[11px] font-bold text-red-500 flex items-center gap-1">
-                                                    <span className="material-symbols-outlined text-[13px]">error</span>
+                                                    <AppIcon name="error" className="text-[13px]" />
                                                     <span>{inlineError}</span>
                                                 </p>
                                             )}

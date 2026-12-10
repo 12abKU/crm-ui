@@ -10,6 +10,7 @@ import CompaniesTable from '../components/platform/CompaniesTable'
 import ExpiringTrialsBanner from '../components/platform/ExpiringTrialsBanner'
 import PlatformPlanCatalogPanel from '../components/platform/PlatformPlanCatalogPanel'
 import { AddCompanyModal } from '../components/platform/CompanyModals'
+import AppIcon from '../components/ui/AppIcon'
 
 const DOT_GRID = `url("data:image/svg+xml,%3Csvg width='28' height='28' viewBox='0 0 28 28' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(255,255,255,0.07)'/%3E%3C/svg%3E")`
 
@@ -421,7 +422,7 @@ export default function PlatformDashboard() {
                             </div>
                             <div>
                                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: T.heroBadgeBg, border: `1px solid ${T.heroBadgeBorder}`, borderRadius: 999, padding: '4px 12px', marginBottom: 10 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 12, color: T.heroBadgeText }}>shield_person</span>
+                                    <AppIcon name="shield_person" style={{ fontSize: 12, color: T.heroBadgeText }} />
                                     <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.09em', color: T.heroBadgeText, textTransform: 'uppercase' }}>Super Admin · Platform Control</span>
                                 </div>
                                 <h1 style={{ fontSize: 32, fontWeight: 900, color: '#fff', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.1 }}>Platform Dashboard</h1>

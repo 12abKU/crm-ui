@@ -9,6 +9,7 @@ import CustomSelect from '../components/ui/CustomSelect'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import api from '../api'
 import { toIsoDate } from '../utils/cacheUtils'
+import AppIcon from '../components/ui/AppIcon'
 
 function getDaysInMonth(year, month) {
     return new Date(year, month + 1, 0).getDate()
@@ -215,7 +216,7 @@ export default function Calendar() {
                     </span>
                     <div className="flex items-center gap-1">
                         {dayActs.length > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: T.primaryDim, color: T.primary }}>{dayActs.length}</span>}
-                        <span className="material-symbols-outlined text-[16px] opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: T.primary }}>add_circle</span>
+                        <AppIcon name="add_circle" className="text-[16px] opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: T.primary }} />
                     </div>
                 </div>
                 <div className="space-y-1 flex-1 overflow-y-auto">
@@ -254,7 +255,7 @@ export default function Calendar() {
                     subtitle="Track sales appointments, scheduled calls, and synchronized team agenda"
                     actions={
                         <button onClick={() => setOpen(true)} className="crm-btn-primary whitespace-nowrap">
-                            <span className="material-symbols-outlined text-[18px]">add</span>
+                            <AppIcon name="add" className="text-[18px]" />
                             Create Event/Task
                         </button>
                     }
@@ -274,7 +275,7 @@ export default function Calendar() {
                                     style={{ background: T.primary, color: '#fff' }}
                                     onMouseEnter={e => e.currentTarget.style.opacity = '0.9'}
                                     onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-                                    <span className="material-symbols-outlined text-[18px]">add</span>
+                                    <AppIcon name="add" className="text-[18px]" />
                                     Create Event/Task
                                 </button>
                                 
@@ -300,7 +301,7 @@ export default function Calendar() {
                                 )}
                                 {isAdmin && (
                                     <div className="flex items-center gap-1.5">
-                                        <span className="material-symbols-outlined text-[14px]" style={{ color: T.textMuted }}>group</span>
+                                        <AppIcon name="group" className="text-[14px]" style={{ color: T.textMuted }} />
                                         <div className="w-48 shrink-0 text-center">
                                             <CustomSelect
                                                 value={selectedOwnerId}
@@ -329,7 +330,7 @@ export default function Calendar() {
                                     {syncing ? (
                                         <div className="w-3 h-3 rounded-full border border-t-transparent animate-spin" style={{ borderColor: '#4F46E5' }} />
                                     ) : (
-                                        <span className="material-symbols-outlined text-[14px]">sync</span>
+                                        <AppIcon name="sync" className="text-[14px]" />
                                     )}
                                     {syncStatus.connected ? `Sync Google` : 'Google Sync Offline'}
                                 </button>
@@ -338,13 +339,13 @@ export default function Calendar() {
                         
                         <div className="flex items-center rounded-xl p-1 self-center lg:self-auto" style={{ background: T.surfaceHigh, border: `1px solid ${T.border}` }}>
                             <button onClick={prevMonth} className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-black/5">
-                                <span className="material-symbols-outlined text-[20px]" style={{ color: T.textPrimary }}>chevron_left</span>
+                                <AppIcon name="chevron_left" className="text-[20px]" style={{ color: T.textPrimary }} />
                             </button>
                             <div className="px-4 font-black text-sm w-36 text-center" style={{ color: T.textPrimary }}>
                                 {MONTHS[month]} {year}
                             </div>
                             <button onClick={nextMonth} className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-black/5">
-                                <span className="material-symbols-outlined text-[20px]" style={{ color: T.textPrimary }}>chevron_right</span>
+                                <AppIcon name="chevron_right" className="text-[20px]" style={{ color: T.textPrimary }} />
                             </button>
                         </div>
                     </div>
@@ -404,7 +405,7 @@ export default function Calendar() {
                                     border: `1px solid ${form.scheduledAt ? T.primary + '22' : T.border}`,
                                     cursor: form.scheduledAt ? 'pointer' : 'not-allowed',
                                 }}>
-                                <span className="material-symbols-outlined text-[13px]">notifications_active</span>
+                                <AppIcon name="notifications_active" className="text-[13px]" />
                                 {item.label}
                             </button>
                         ))}

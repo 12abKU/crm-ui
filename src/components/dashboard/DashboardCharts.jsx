@@ -17,6 +17,7 @@ import {
   PieChart,
   Pie
 } from 'recharts';
+import AppIcon from '../ui/AppIcon'
 
 // ── BarChart ───────────────────────────────────────────────────
 export function BarChart({ data, valueKey = 'count', labelKey = 'label', colorKey }) {
@@ -122,7 +123,7 @@ function PipelineBlueprint() {
             <div className="flex items-center justify-between flex-wrap gap-2 px-3.5 py-2.5 rounded-xl border"
                 style={{ background: T.surfaceHigh, borderColor: T.borderSubtle }}>
                 <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[17px] text-emerald-400">tune</span>
+                    <AppIcon name="tune" className="text-[17px] text-emerald-400" />
                     <span className="text-xs font-medium" style={{ color: T.textSecondary }}>
                         Your automated stage drop-off and conversion telemetry will activate with your first live deal.
                     </span>
@@ -132,7 +133,7 @@ function PipelineBlueprint() {
                     className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg text-white transition-all cursor-pointer shadow-xs shrink-0"
                     style={{ background: T.primary }}
                 >
-                    <span className="material-symbols-outlined text-[14px]">add</span>
+                    <AppIcon name="add" className="text-[14px]" />
                     Create Deal
                 </button>
             </div>

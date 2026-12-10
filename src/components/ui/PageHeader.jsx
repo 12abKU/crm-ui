@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function PageHeader({ title, subtitle, actions, icon, badge }) {
     return (
@@ -13,9 +14,7 @@ export default function PageHeader({ title, subtitle, actions, icon, badge }) {
                             boxShadow: `0 4px 12px ${T.primary}15`,
                         }}
                     >
-                        <span className="material-symbols-outlined filled text-[22px]" style={{ color: T.primary }}>
-                            {icon}
-                        </span>
+                        <AppIcon name={icon} className="filled text-[22px]" style={{ color: T.primary }} />
                     </div>
                 )}
                 <div className="min-w-0">

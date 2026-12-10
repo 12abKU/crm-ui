@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { T, SHADOW } from '../../constants/theme'
 import api from '../../api'
+import AppIcon from './AppIcon'
 
 export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, entityType }) {
     const [primaryIdx, setPrimaryIdx] = useState(0) // 0 for record 1, 1 for record 2
@@ -95,9 +96,7 @@ export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, e
                     <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl flex items-center justify-center"
                             style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.2)' }}>
-                            <span className="material-symbols-outlined text-[19px]" style={{ color: T.primary }}>
-                                merge
-                            </span>
+                            <AppIcon name="merge" className="text-[19px]" style={{ color: T.primary }} />
                         </div>
                         <div>
                             <h3 className="font-black text-base" style={{ color: T.textPrimary }}>
@@ -109,11 +108,11 @@ export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, e
                         </div>
                     </div>
                     <button onClick={onClose} disabled={merging}
-                        className="material-symbols-outlined text-[20px] p-1.5 rounded-lg transition-colors cursor-pointer"
+                        className="text-[20px] p-1.5 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center"
                         style={{ color: T.textMuted }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}>
-                        close
+                        <AppIcon name="close" />
                     </button>
                 </div>
 
@@ -123,7 +122,7 @@ export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, e
                     {/* Information Banner */}
                     <div className="flex items-start gap-3 p-3.5 rounded-xl text-xs leading-normal"
                         style={{ background: `${T.primary}0B`, border: `1px solid ${T.primary}20`, color: T.textSecondary }}>
-                        <span className="material-symbols-outlined shrink-0 text-base mt-0.5" style={{ color: T.primary }}>info</span>
+                        <AppIcon name="info" className="shrink-0 text-base mt-0.5" style={{ color: T.primary }} />
                         <div>
                             All associated <strong>deals</strong>, <strong>activities</strong>, and <strong>notes</strong> will be automatically linked to the surviving <strong>Primary</strong> record. The <strong>Duplicate</strong> record will be deleted.
                         </div>
@@ -201,7 +200,7 @@ export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, e
                     {/* Field Comparison Section */}
                     <div>
                         <div className="text-[10px] uppercase font-black tracking-wider mb-3 flex items-center gap-1.5" style={{ color: T.textMuted }}>
-                            <span className="material-symbols-outlined text-[13px]">list</span>
+                            <AppIcon name="list" className="text-[13px]" />
                             Select values to keep in primary record
                         </div>
 
@@ -230,13 +229,13 @@ export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, e
                                             </span>
                                             {isConflict && (
                                                 <span className="text-[9px] font-semibold text-amber-600 flex items-center gap-0.5 mt-0.5">
-                                                    <span className="material-symbols-outlined text-[10px]">warning</span>
+                                                    <AppIcon name="warning" className="text-[10px]" />
                                                     Conflict
                                                 </span>
                                             )}
                                             {isIdentical && rawVal1 !== '' && (
                                                 <span className="text-[9px] font-semibold text-emerald-600 flex items-center gap-0.5 mt-0.5">
-                                                    <span className="material-symbols-outlined text-[10px]">check_circle</span>
+                                                    <AppIcon name="check_circle" className="text-[10px]" />
                                                     Matching
                                                 </span>
                                             )}
@@ -324,7 +323,7 @@ export default function MergeCompareModal({ isOpen, group, onClose, onSuccess, e
                             </>
                         ) : (
                             <>
-                                <span className="material-symbols-outlined text-[15px]">merge</span>
+                                <AppIcon name="merge" className="text-[15px]" />
                                 Merge Records
                             </>
                         )}

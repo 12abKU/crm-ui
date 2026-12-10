@@ -5,6 +5,7 @@ import { T } from '../constants/theme'
 import api, { extractApiErrorMessage } from '../api'
 import { setCredentials } from '../store/authSlice'
 import { CRM_LANDING_URL } from '../constants/config'
+import AppIcon from '../components/ui/AppIcon'
 
 export default function Login() {
     const navigate = useNavigate()
@@ -81,7 +82,7 @@ export default function Login() {
                 <div className="flex items-center gap-3 relative z-10 animate-fade-in">
                     <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xl shadow-orange-950/20" 
                          style={{ background: `linear-gradient(135deg, ${T.primary} 0%, ${T.primaryHover} 100%)` }}>
-                        <span className="material-symbols-outlined filled text-white text-[24px]">dataset</span>
+                        <AppIcon name="dataset" className="filled text-white text-[24px]" />
                     </div>
                     <div>
                         <h1 className="text-xl font-black tracking-tight" style={{ color: '#FFFFFF' }}>Iinventive CRM</h1>
@@ -189,7 +190,7 @@ export default function Login() {
                     {/* Header Logo for Mobile views */}
                     <div className="flex lg:hidden items-center gap-3 mb-10 justify-center">
                         <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg" style={{ background: T.primary }}>
-                            <span className="material-symbols-outlined filled text-white text-[22px]">dataset</span>
+                            <AppIcon name="dataset" className="filled text-white text-[22px]" />
                         </div>
                         <div>
                             <h1 className="text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>Iinventive CRM</h1>
@@ -216,9 +217,7 @@ export default function Login() {
                                      color: rateLimited ? T.warning : T.error,
                                      borderColor: rateLimited ? 'rgba(217,119,6,0.2)' : 'rgba(220,38,38,0.2)'
                                  }}>
-                                <span className="material-symbols-outlined text-[20px] shrink-0">
-                                    {rateLimited ? 'timer' : 'error'}
-                                </span>
+                                <AppIcon name={rateLimited ? 'timer' : 'error'} className="text-[20px] shrink-0" />
                                 <span className="leading-tight">{error}</span>
                             </div>
                         )}
@@ -230,10 +229,8 @@ export default function Login() {
                                     Email Address
                                 </label>
                                 <div className="relative">
-                                    <span aria-hidden="true" className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[18px] transition-colors"
-                                          style={{ color: focusedField === 'email' ? T.primary : T.textSecondary }}>
-                                        mail
-                                    </span>
+                                    <AppIcon name="mail" aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[18px] transition-colors"
+                                          style={{ color: focusedField === 'email' ? T.primary : T.textSecondary }} />
                                     <input
                                         id="login-email"
                                         name="email"
@@ -264,10 +261,8 @@ export default function Login() {
                                     </label>
                                 </div>
                                 <div className="relative">
-                                    <span aria-hidden="true" className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[18px] transition-colors"
-                                          style={{ color: focusedField === 'password' ? T.primary : T.textSecondary }}>
-                                        lock
-                                    </span>
+                                    <AppIcon name="lock" aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[18px] transition-colors"
+                                          style={{ color: focusedField === 'password' ? T.primary : T.textSecondary }} />
                                     <input
                                         id="login-password"
                                         name="password"
@@ -293,9 +288,7 @@ export default function Login() {
                                          onClick={() => setShowPassword(!showPassword)}
                                          className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                                     >
-                                         <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-                                             {showPassword ? "visibility_off" : "visibility"}
-                                         </span>
+                                         <AppIcon name={showPassword ? "visibility_off" : "visibility"} aria-hidden="true" className="text-[20px]" />
                                     </button>
                                 </div>
                             </div>

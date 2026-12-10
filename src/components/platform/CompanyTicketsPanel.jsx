@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PRIORITY_STYLES, STATUS_STYLES, CATEGORY_ICONS, timeAgo } from '../support/supportConstants'
+import AppIcon from '../ui/AppIcon'
 
 function CompanyTicketsPanel({ companyId, companyName }) {
     const [tickets, setTickets] = useState([])
@@ -108,7 +109,7 @@ function CompanyTicketsPanel({ companyId, companyName }) {
                                         <span className="text-[11px]" style={{ color: T.textMuted }}>#{t.id} · {timeAgo(t.createdAt)}</span>
                                         {t.submitterName && (
                                             <span className="text-[11px] ml-auto flex items-center gap-1" style={{ color: T.textMuted }}>
-                                                <span className="material-symbols-outlined text-[11px]">person</span>{t.submitterName}
+                                                <AppIcon name="person" className="text-[11px]" />{t.submitterName}
                                             </span>
                                         )}
                                     </div>

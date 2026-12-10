@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, useImperativeHandle, forwardR
 import { T } from '../../../constants/theme'
 import OrgTreeNode from './OrgTreeNode'
 import OrgBezierConnector from './OrgBezierConnector'
+import AppIcon from '../../ui/AppIcon'
 
 const MIN_ZOOM = 0.3
 const MAX_ZOOM = 2.0
@@ -241,7 +242,7 @@ const OrgChartCanvas = forwardRef(function OrgChartCanvas({
                     className="w-8 h-8 flex items-center justify-center rounded-xl transition-colors hover:opacity-75 cursor-pointer"
                     style={{ color: T.textPrimary }}
                 >
-                    <span className="material-symbols-outlined text-[18px]">remove</span>
+                    <AppIcon name="remove" className="text-[18px]" />
                 </button>
 
                 <span
@@ -258,7 +259,7 @@ const OrgChartCanvas = forwardRef(function OrgChartCanvas({
                     className="w-8 h-8 flex items-center justify-center rounded-xl transition-colors hover:opacity-75 cursor-pointer"
                     style={{ color: T.textPrimary }}
                 >
-                    <span className="material-symbols-outlined text-[18px]">add</span>
+                    <AppIcon name="add" className="text-[18px]" />
                 </button>
 
                 <div className="w-px h-5 mx-1" style={{ background: T.border }} />
@@ -270,7 +271,7 @@ const OrgChartCanvas = forwardRef(function OrgChartCanvas({
                     className="w-8 h-8 flex items-center justify-center rounded-xl transition-colors hover:opacity-75 cursor-pointer"
                     style={{ color: T.primary }}
                 >
-                    <span className="material-symbols-outlined text-[18px]">center_focus_strong</span>
+                    <AppIcon name="center_focus_strong" className="text-[18px]" />
                 </button>
             </div>
         </div>

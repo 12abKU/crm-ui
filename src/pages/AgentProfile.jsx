@@ -5,6 +5,7 @@ import { usePipelineStages } from '../hooks/usePipelineStages'
 import TopBar from '../components/TopBar'
 import api from '../api'
 import usePermission from '../hooks/usePermission'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Helpers (unchanged) ───────────────────────────────────────
 const fmt = (v) => Number(v || 0).toLocaleString('en-IN')
@@ -29,7 +30,7 @@ function KpiCard({ icon, label, value, color }) {
             onMouseLeave={e => { e.currentTarget.style.boxShadow = `0 2px 10px ${c}08`; e.currentTarget.style.borderColor = `${c}22` }}>
             <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                 style={{ background: `${c}18` }}>
-                <span className="material-symbols-outlined filled text-[20px]" style={{ color: c }}>{icon}</span>
+                <AppIcon name={icon} className="filled text-[20px]" style={{ color: c }} />
             </div>
             <div>
                 <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>{label}</p>
@@ -80,7 +81,7 @@ export default function AgentProfile() {
                             style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                             onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                             onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                            <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                            <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                             Back
                         </button>
                     </div>
@@ -144,7 +145,7 @@ export default function AgentProfile() {
                         style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                         onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                         onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                        <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                        <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                         Back
                     </button>
 
@@ -163,7 +164,7 @@ export default function AgentProfile() {
                                     style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                                     onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                                     onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                                    <span className="material-symbols-outlined text-[16px]">visibility</span>
+                                    <AppIcon name="visibility" className="text-[16px]" />
                                     View Report
                                 </button>
 
@@ -177,7 +178,7 @@ export default function AgentProfile() {
                                 }}
                                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 hover:opacity-90"
                                     style={{ background: T.primary, color: '#fff', boxShadow: `0 4px 12px ${T.primary}40` }}>
-                                    <span className="material-symbols-outlined text-[16px]">download</span>
+                                    <AppIcon name="download" className="text-[16px]" />
                                     Download Report
                                 </button>
                             </>
@@ -249,7 +250,7 @@ export default function AgentProfile() {
                         <div className="flex items-center gap-3 mb-3">
                             <div className="w-11 h-11 rounded-xl flex items-center justify-center"
                                 style={{ background: T.primaryDim }}>
-                                <span className="material-symbols-outlined filled text-[20px]" style={{ color: T.primary }}>task_alt</span>
+                                <AppIcon name="task_alt" className="filled text-[20px]" style={{ color: T.primary }} />
                             </div>
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>
@@ -286,7 +287,7 @@ export default function AgentProfile() {
                         }}>
                         <div className="px-5 py-4 flex items-center gap-2 shrink-0"
                             style={{ borderBottom: `1px solid ${T.border}`, background: T.surfaceRaised }}>
-                            <span className="material-symbols-outlined filled text-[16px]" style={{ color: T.primary }}>handshake</span>
+                            <AppIcon name="handshake" className="filled text-[16px]" style={{ color: T.primary }} />
                             <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Open Deals</h3>
                             <span className="ml-auto px-2.5 py-0.5 rounded-full text-xs font-bold"
                                 style={{ background: T.primaryDim, color: T.primary }}>
@@ -315,7 +316,7 @@ export default function AgentProfile() {
                                 )
                             }) : (
                                 <div className="flex flex-col items-center py-8 gap-2">
-                                    <span className="material-symbols-outlined text-[24px]" style={{ color: T.textMuted }}>inventory_2</span>
+                                    <AppIcon name="inventory_2" className="text-[24px]" style={{ color: T.textMuted }} />
                                     <p className="text-sm" style={{ color: T.textMuted }}>No open deals</p>
                                 </div>
                             )}
@@ -331,7 +332,7 @@ export default function AgentProfile() {
                         }}>
                         <div className="px-5 py-4 flex items-center gap-2 shrink-0"
                             style={{ borderBottom: `1px solid ${T.border}`, background: T.surfaceRaised }}>
-                            <span className="material-symbols-outlined filled text-[16px]" style={{ color: T.primary }}>event_note</span>
+                            <AppIcon name="event_note" className="filled text-[16px]" style={{ color: T.primary }} />
                             <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Recent Activities</h3>
                         </div>
                         <div className="p-3 overflow-y-auto flex-1">
@@ -344,7 +345,7 @@ export default function AgentProfile() {
                                         onMouseLeave={e => e.currentTarget.style.background = T.borderSubtle}>
                                         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
                                             style={{ background: s.bg }}>
-                                            <span className="material-symbols-outlined filled text-[14px]" style={{ color: s.color }}>{s.icon}</span>
+                                            <AppIcon name={s.icon} className="filled text-[14px]" style={{ color: s.color }} />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-semibold truncate" style={{ color: T.textPrimary }}>{a.subject}</p>
@@ -361,7 +362,7 @@ export default function AgentProfile() {
                                 )
                             }) : (
                                 <div className="flex flex-col items-center py-8 gap-2">
-                                    <span className="material-symbols-outlined text-[24px]" style={{ color: T.textMuted }}>event_busy</span>
+                                    <AppIcon name="event_busy" className="text-[24px]" style={{ color: T.textMuted }} />
                                     <p className="text-sm" style={{ color: T.textMuted }}>No activities yet</p>
                                 </div>
                             )}

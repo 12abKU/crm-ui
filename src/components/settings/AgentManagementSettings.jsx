@@ -8,6 +8,7 @@ import api from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
 import usePermission from '../../hooks/usePermission'
 import { triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 export default function AgentManagementSettings() {
     const role = useSelector(state => state.auth.role)
@@ -116,7 +117,7 @@ export default function AgentManagementSettings() {
                                     borderColor: accessPolicy.seatLimitReached ? `${T.error}35` : `${T.primary}30`,
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[13px]">badge</span>
+                                <AppIcon name="badge" className="text-[13px]" />
                                 Seats: {accessPolicy.usedUsers ?? displayedUsers.length} / {accessPolicy.maxUsers} ({accessPolicy.planName || 'Plan'})
                             </span>
                         )}
@@ -133,7 +134,7 @@ export default function AgentManagementSettings() {
                             setShowInvite(true)
                         }}
                             className="crm-btn-primary w-full sm:w-auto justify-center flex items-center gap-2 text-sm">
-                            <span className="material-symbols-outlined text-[16px]">{accessPolicy?.seatLimitReached ? 'lock' : 'person_add'}</span>
+                            <AppIcon name={accessPolicy?.seatLimitReached ? 'lock' : 'person_add'} className="text-[16px]" />
                             Add Team Member
                         </button>
                     )}

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { T } from '../constants/theme'
 import { extractApiErrorMessage } from '../api'
 import CustomSelect from './ui/CustomSelect'
+import AppIcon from './ui/AppIcon'
 
 export default function InlineEdit({ value, onSave, options, placeholder = '0', type = 'text', readonly = false, allowCustom = false, children }) {
     const [editing, setEditing] = useState(false)
@@ -85,7 +86,7 @@ export default function InlineEdit({ value, onSave, options, placeholder = '0', 
                             }} />
                     )}
                     {error && (
-                        <span className="material-symbols-outlined absolute text-[16px] cursor-help"
+                        <AppIcon name="error" className="absolute text-[16px] cursor-help"
                             style={{ 
                                 position: 'absolute', 
                                 right: '6px', 
@@ -93,9 +94,7 @@ export default function InlineEdit({ value, onSave, options, placeholder = '0', 
                                 fontSize: 16,
                                 pointerEvents: 'auto'
                             }}
-                            title={error}>
-                            error
-                        </span>
+                            title={error} />
                     )}
                 </div>
             ) : (
@@ -106,10 +105,8 @@ export default function InlineEdit({ value, onSave, options, placeholder = '0', 
                     onClick={() => { if (!readonly) { setError(''); setIsCustom(false); setEditing(true) } }}>
                     {children ?? <span style={{ color: value ? T.textSecondary : T.textMuted }}>{value || placeholder}</span>}
                     {!readonly && (
-                        <span className="material-symbols-outlined shrink-0"
-                            style={{ fontSize: 13, color: T.primary, opacity: hovering ? 1 : 0, transition: 'opacity 0.15s' }}>
-                            edit
-                        </span>
+                        <AppIcon name="edit" className="shrink-0"
+                            style={{ fontSize: 13, color: T.primary, opacity: hovering ? 1 : 0, transition: 'opacity 0.15s' }} />
                     )}
                 </div>
             )}

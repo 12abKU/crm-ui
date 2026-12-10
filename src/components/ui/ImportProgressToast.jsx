@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { T, SHADOW } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function ImportProgressToast() {
     const [state, setState] = useState({
@@ -174,10 +175,8 @@ export default function ImportProgressToast() {
             }}>
             
             <div className="px-4 py-3.5 flex items-start gap-3">
-                <span className={`material-symbols-outlined text-[22px] shrink-0 mt-0.5 ${iconClass}`} 
-                    style={{ color: statusColor }}>
-                    {icon}
-                </span>
+                <AppIcon name={icon} className={`text-[22px] shrink-0 mt-0.5 ${iconClass}`} 
+                    style={{ color: statusColor }} />
                 
                 <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>
@@ -193,7 +192,7 @@ export default function ImportProgressToast() {
                     style={{ color: T.textMuted }}
                     onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <AppIcon name="close" className="text-[16px]" />
                 </button>
             </div>
 

@@ -6,6 +6,7 @@ import RoleBadge from './RoleBadge'
 import PermissionEditor from './PermissionEditor'
 import EditUserModal from './EditUserModal'
 import { getArchetypeConfig } from '../../constants/archetypes'
+import AppIcon from '../ui/AppIcon'
 
 const HEADERS = ['User', 'Email', 'Role', 'Archetype & Scope', 'Designation', 'Reports To', 'Joined', 'Actions']
 
@@ -72,9 +73,7 @@ export default function UserTable({
     if (!users || !users.length) {
         return (
             <div className="p-12 flex flex-col items-center gap-2">
-                <span className="material-symbols-outlined text-[36px]" style={{ color: T.border }}>
-                    group_off
-                </span>
+                <AppIcon name="group_off" className="text-[36px]" style={{ color: T.border }} />
                 <p className="text-sm" style={{ color: T.textMuted }}>
                     No users found
                 </p>
@@ -90,12 +89,8 @@ export default function UserTable({
                 style={{ borderBottom: `1px solid ${T.borderSubtle}`, background: T.surface }}
             >
                 <div className="relative flex-1 w-full sm:max-w-xs">
-                    <span
-                        className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px]"
-                        style={{ color: T.textMuted }}
-                    >
-                        search
-                    </span>
+                    <AppIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-[18px]"
+                        style={{ color: T.textMuted }} />
                     <input
                         type="text"
                         placeholder="Search name, email, designation, manager..."
@@ -115,7 +110,7 @@ export default function UserTable({
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs p-0.5 rounded"
                             style={{ color: T.textMuted }}
                         >
-                            <span className="material-symbols-outlined text-[16px]">close</span>
+                            <AppIcon name="close" className="text-[16px]" />
                         </button>
                     )}
                 </div>
@@ -276,12 +271,8 @@ export default function UserTable({
                                                     title={canInlineEdit ? `Reports to ${u.managerName} (Click to edit)` : `Reports to ${u.managerName}`}
                                                     onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
                                                 >
-                                                    <span
-                                                        className="material-symbols-outlined text-[15px] shrink-0"
-                                                        style={{ color: T.primary }}
-                                                    >
-                                                        account_tree
-                                                    </span>
+                                                    <AppIcon name="account_tree" className="text-[15px] shrink-0"
+                                                        style={{ color: T.primary }} />
                                                     <span
                                                         className="text-sm font-semibold truncate"
                                                         style={{ color: T.textPrimary }}
@@ -330,7 +321,7 @@ export default function UserTable({
                                                         e.currentTarget.style.boxShadow = 'none'
                                                     }}
                                                 >
-                                                    <span className="material-symbols-outlined text-[13px]">person</span>
+                                                    <AppIcon name="person" className="text-[13px]" />
                                                     Profile
                                                 </button>
 
@@ -355,7 +346,7 @@ export default function UserTable({
                                                         }}
                                                         title="Edit Designation and Manager"
                                                     >
-                                                        <span className="material-symbols-outlined text-[13px]">edit</span>
+                                                        <AppIcon name="edit" className="text-[13px]" />
                                                         Edit
                                                     </button>
                                                 )}
@@ -380,7 +371,7 @@ export default function UserTable({
                                                             e.currentTarget.style.boxShadow = 'none'
                                                         }}
                                                     >
-                                                        <span className="material-symbols-outlined text-[13px]">shield</span>
+                                                        <AppIcon name="shield" className="text-[13px]" />
                                                         Permissions
                                                     </button>
                                                 )}
@@ -396,7 +387,7 @@ export default function UserTable({
                                                                 onMouseEnter={e => { e.currentTarget.style.background = T.primary + '33' }}
                                                                 onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim }}
                                                             >
-                                                                <span className="material-symbols-outlined text-[13px]">arrow_upward</span>
+                                                                <AppIcon name="arrow_upward" className="text-[13px]" />
                                                                 Make Admin
                                                             </button>
                                                         )}
@@ -409,7 +400,7 @@ export default function UserTable({
                                                                 onMouseEnter={e => { e.currentTarget.style.background = T.warning + '22' }}
                                                                 onMouseLeave={e => { e.currentTarget.style.background = T.warningDim }}
                                                             >
-                                                                <span className="material-symbols-outlined text-[13px]">arrow_downward</span>
+                                                                <AppIcon name="arrow_downward" className="text-[13px]" />
                                                                 Make Agent
                                                             </button>
                                                         )}
@@ -428,7 +419,7 @@ export default function UserTable({
                                                                     e.currentTarget.style.color = T.textMuted
                                                                 }}
                                                             >
-                                                                <span className="material-symbols-outlined text-[16px]">delete</span>
+                                                                <AppIcon name="delete" className="text-[16px]" />
                                                             </button>
                                                         )}
                                                     </>

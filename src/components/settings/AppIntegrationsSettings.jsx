@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { T } from '../../constants/theme'
 import api from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 // ── Status banner ────────────────────────────────────────────────────────────
 function StatusBanner({ status }) {
@@ -14,9 +15,7 @@ function StatusBanner({ status }) {
             border: `1px solid ${ok ? T.success + '35' : T.error + '35'}`,
             color: ok ? T.success : T.error, fontSize: 13, fontWeight: 600,
         }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
-                {ok ? 'check_circle' : 'error'}
-            </span>
+            <AppIcon name={ok ? 'check_circle' : 'error'} style={{ fontSize: 17 }} />
             {status.msg}
         </div>
     )
@@ -109,7 +108,7 @@ export default function AppIntegrationsSettings() {
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center text-blue-500" style={{ background: 'rgba(59, 130, 246, 0.1)' }}>
-                            <span className="material-symbols-outlined">mail</span>
+                            <AppIcon name="mail" />
                         </div>
                         <div>
                             <h3 className="text-lg font-bold">Email Integration (SMTP)</h3>
@@ -164,13 +163,13 @@ export default function AppIntegrationsSettings() {
                                 placeholder="App password or standard password"
                             />
                             <button type="button" onClick={() => setShowSmtpPw(!showSmtpPw)}
-                                className="material-symbols-outlined"
+                                className="inline-flex items-center justify-center"
                                 style={{
                                     position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
                                     fontSize: 17, background: 'none', border: 'none', cursor: 'pointer',
                                     color: showSmtpPw ? T.primary : T.textMuted, transition: 'color 0.15s',
                                 }}>
-                                {showSmtpPw ? 'visibility' : 'visibility_off'}
+                                <AppIcon name={showSmtpPw ? 'visibility' : 'visibility_off'} />
                             </button>
                         </div>
                     </div>
@@ -193,7 +192,7 @@ export default function AppIntegrationsSettings() {
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center text-green-500" style={{ background: 'rgba(34, 197, 94, 0.1)' }}>
-                            <span className="material-symbols-outlined">chat</span>
+                            <AppIcon name="chat" />
                         </div>
                         <div>
                             <h3 className="text-lg font-bold">WhatsApp Integration (UltraMsg)</h3>
@@ -226,13 +225,13 @@ export default function AppIntegrationsSettings() {
                                 placeholder="Enter UltraMsg Token"
                             />
                             <button type="button" onClick={() => setShowToken(!showToken)}
-                                className="material-symbols-outlined"
+                                className="inline-flex items-center justify-center"
                                 style={{
                                     position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
                                     fontSize: 17, background: 'none', border: 'none', cursor: 'pointer',
                                     color: showToken ? T.primary : T.textMuted, transition: 'color 0.15s',
                                 }}>
-                                {showToken ? 'visibility' : 'visibility_off'}
+                                <AppIcon name={showToken ? 'visibility' : 'visibility_off'} />
                             </button>
                         </div>
                     </div>

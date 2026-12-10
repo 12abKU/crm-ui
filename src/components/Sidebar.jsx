@@ -5,6 +5,7 @@ import { T, NAV_GROUPS, getThemeName } from '../constants/theme'
 import { usePermissions } from '../hooks/usePermission'
 import { ROUTE_FEATURE_MAP, isAnyFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 import api from '../api'
+import AppIcon from './ui/AppIcon'
 
 export default function Sidebar() {
     const navigate = useNavigate()
@@ -206,8 +207,7 @@ export default function Sidebar() {
                         )}
 
                         {/* Icon with active glow */}
-                        <span
-                            className={`material-symbols-outlined text-[19px] shrink-0 transition-transform duration-200 ${
+                        <AppIcon name={icon} className={`text-[19px] shrink-0 transition-transform duration-200 ${
                                 isActive
                                     ? 'filled scale-110'
                                     : isDark
@@ -216,10 +216,7 @@ export default function Sidebar() {
                             }`}
                             style={{
                                 color: isActive ? T.primary : undefined,
-                            }}
-                        >
-                            {icon}
-                        </span>
+                            }} />
 
                         {/* Label */}
                         <span className="flex-1 truncate tracking-tight">{label}</span>
@@ -233,7 +230,7 @@ export default function Sidebar() {
                                     color: '#D97706',
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[10px]">lock</span>
+                                <AppIcon name="lock" className="text-[10px]" />
                                 Pro
                             </span>
                         )}
@@ -299,7 +296,7 @@ export default function Sidebar() {
                                     borderColor: isDark ? 'rgba(255, 255, 255, 0.20)' : 'rgba(0, 0, 0, 0.10)',
                                 }}
                             >
-                                <span className="material-symbols-outlined filled text-white text-[19px]">dataset</span>
+                                <AppIcon name="dataset" className="filled text-white text-[19px]" />
                             </div>
 
                             <div className="min-w-0">
@@ -322,7 +319,7 @@ export default function Sidebar() {
                                     : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
                             }`}
                         >
-                            <span className="material-symbols-outlined text-[18px]">close</span>
+                            <AppIcon name="close" className="text-[18px]" />
                         </button>
                     </div>
                 </div>
@@ -433,18 +430,14 @@ export default function Sidebar() {
                                                         {groupBadgeCount > 99 ? '99+' : groupBadgeCount}
                                                     </span>
                                                 )}
-                                                <span
-                                                    className={`material-symbols-outlined text-[14px] transition-transform duration-200 ${
+                                                <AppIcon name="expand_more" className={`text-[14px] transition-transform duration-200 ${
                                                         isDark
                                                             ? 'text-slate-500 group-hover:text-slate-300'
                                                             : 'text-slate-400 group-hover:text-slate-700'
                                                     }`}
                                                     style={{
                                                         transform: isCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                                                    }}
-                                                >
-                                                    expand_more
-                                                </span>
+                                                    }} />
                                             </div>
                                         </button>
 
@@ -531,15 +524,11 @@ export default function Sidebar() {
                         </div>
 
                         {/* Action Icon */}
-                        <span
-                            className={`material-symbols-outlined text-[16px] group-hover:rotate-45 transition-all duration-200 shrink-0 ${
+                        <AppIcon name={isSuperAdmin ? 'manage_accounts' : 'settings'} className={`text-[16px] group-hover:rotate-45 transition-all duration-200 shrink-0 ${
                                 isDark
                                     ? 'text-slate-400 group-hover:text-white'
                                     : 'text-slate-500 group-hover:text-slate-900'
-                            }`}
-                        >
-                            {isSuperAdmin ? 'manage_accounts' : 'settings'}
-                        </span>
+                            }`} />
                     </button>
                 </div>
             </aside>

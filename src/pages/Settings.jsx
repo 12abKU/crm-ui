@@ -19,6 +19,7 @@ import DataMigrationWizard from '../components/migration/DataMigrationWizard'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import { T } from '../constants/theme'
 import { SETTINGS_TAB_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
+import AppIcon from '../components/ui/AppIcon'
 
 // -- Role metadata (unchanged) ---------------------------------
 const ROLE_META = {
@@ -222,7 +223,7 @@ export default function Settings() {
                                     boxShadow: active ? `0 8px 18px -4px ${T.primary}40` : 'none',
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[17px]">{tab.icon}</span>
+                                <AppIcon name={tab.icon} className="text-[17px]" />
                                 <span>{tab.label}</span>
                             </button>
                         )

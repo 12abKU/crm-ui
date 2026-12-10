@@ -8,6 +8,7 @@ import usePermission from '../hooks/usePermission'
 import EntityAuditHistory from '../components/audit/EntityAuditHistory'
 import EditLeadSlideForm from '../components/leadPanel/EditLeadSlideForm'
 import PrivacyTab from '../components/privacy/PrivacyTab'
+import AppIcon from '../components/ui/AppIcon'
 
 const HERO_ACCENTS = T.heroAccents
 
@@ -29,8 +30,8 @@ const SectionCard = ({ title, badge, icon, children, action }) => (
                 {icon && (
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center"
                         style={{ background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[15px]"
-                            style={{ color: T.primary }}>{icon}</span>
+                        <AppIcon name={icon} className="filled text-[15px]"
+                            style={{ color: T.primary }} />
                     </div>
                 )}
                 <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>{title}</h3>
@@ -89,8 +90,8 @@ export default function LeadProfile() {
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
                         style={{ background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[30px]"
-                            style={{ color: T.primary }}>person_search</span>
+                        <AppIcon name="person_search" className="filled text-[30px]"
+                            style={{ color: T.primary }} />
                     </div>
                     <p className="text-sm font-bold" style={{ color: T.textPrimary }}>Lead not found</p>
                     <button onClick={() => navigate(-1)}
@@ -98,7 +99,7 @@ export default function LeadProfile() {
                         style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                         onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                         onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                        <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                        <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                         Back
                     </button>
                 </div>
@@ -121,7 +122,7 @@ export default function LeadProfile() {
                     style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                     onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                     onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                    <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                    <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                     Back
                 </button>
 
@@ -189,7 +190,7 @@ export default function LeadProfile() {
                                 }}
                                 onMouseEnter={e => { if (profile?.senderPhone) e.currentTarget.style.background = 'rgba(255,255,255,0.18)' }}
                                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.10)'}>
-                                <span className="material-symbols-outlined text-[16px]">call</span>Call
+                                <AppIcon name="call" className="text-[16px]" />Call
                             </button>
                             <button
                                 className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all w-full sm:w-auto"
@@ -200,7 +201,7 @@ export default function LeadProfile() {
                                 }}
                                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.18)'}
                                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.10)'}>
-                                <span className="material-symbols-outlined text-[16px]">mail</span>Email
+                                <AppIcon name="mail" className="text-[16px]" />Email
                             </button>
                             {canEdit && (
                                 <button onClick={() => setEditOpen(true)}
@@ -213,7 +214,7 @@ export default function LeadProfile() {
                                     }}
                                     onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
                                     onMouseLeave={e => e.currentTarget.style.background = T.primary}>
-                                    <span className="material-symbols-outlined text-[16px]">edit</span>Edit
+                                    <AppIcon name="edit" className="text-[16px]" />Edit
                                 </button>
                             )}
                         </div>
@@ -243,7 +244,7 @@ export default function LeadProfile() {
                                 e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)'
                             }}>
                             <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: bg }}>
-                                <span className="material-symbols-outlined filled text-[22px]" style={{ color }}>{icon}</span>
+                                <AppIcon name={icon} className="filled text-[22px]" style={{ color }} />
                             </div>
                             <div className="overflow-hidden">
                                 <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>{label}</p>
@@ -314,7 +315,7 @@ export default function LeadProfile() {
                                 <div className="p-4 rounded-xl transition-all" style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: T.primaryDim }}>
-                                            <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>person</span>
+                                            <AppIcon name="person" className="text-[16px]" style={{ color: T.primary }} />
                                         </div>
                                         <div>
                                             <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Contact</p>
@@ -332,7 +333,7 @@ export default function LeadProfile() {
                                 <div className="p-4 rounded-xl transition-all" style={{ background: T.borderSubtle, border: `1px solid ${T.border}` }}>
                                     <div className="flex items-center gap-3 mb-2">
                                         <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: T.primaryDim }}>
-                                            <span className="material-symbols-outlined text-[16px]" style={{ color: T.primary }}>business</span>
+                                            <AppIcon name="business" className="text-[16px]" style={{ color: T.primary }} />
                                         </div>
                                         <div>
                                             <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>Account</p>

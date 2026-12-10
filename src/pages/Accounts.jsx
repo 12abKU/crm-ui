@@ -24,6 +24,7 @@ import api, { extractApiErrorMessage } from '../api'
 import Skeleton from 'react-loading-skeleton'
 import { useDialog } from '../contexts/DialogContext'
 import DynamicFields from '../components/DynamicFields'
+import AppIcon from '../components/ui/AppIcon'
 
 const PAGE_SIZE = 20
 
@@ -280,13 +281,13 @@ export default function Accounts() {
                                 className="crm-btn-ghost whitespace-nowrap shrink-0"
                                 title="Export filtered accounts to CSV"
                             >
-                                <span className="material-symbols-outlined text-[18px]">download</span>
+                                <AppIcon name="download" className="text-[18px]" />
                                 {exportingCsv ? 'Exporting...' : 'Export CSV'}
                             </button>
                             {can.ACCOUNTS_CREATE && (
                                 <button onClick={handleOpenModal}
                                     className="crm-btn-primary whitespace-nowrap shrink-0 w-full sm:w-auto">
-                                    <span className="material-symbols-outlined text-[18px]">add</span>
+                                    <AppIcon name="add" className="text-[18px]" />
                                     Add Account
                                 </button>
                             )}
@@ -386,7 +387,7 @@ export default function Accounts() {
                                                 )}
                                                 {(a.creditLimit != null || a.closingBalance != null) && (
                                                     <span className="inline-flex items-center gap-1 text-[10px] font-bold mt-1 text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">
-                                                        <span className="material-symbols-outlined text-[11px]">credit_card</span>
+                                                        <AppIcon name="credit_card" className="text-[11px]" />
                                                         Bal: ₹{Number(a.closingBalance || 0).toLocaleString('en-IN')}
                                                     </span>
                                                 )}

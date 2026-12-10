@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { T, SHADOW } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 const NOTIF_STYLES = {
     TICKET_SUBMITTED: { icon: 'confirmation_number', color: '#2563EB', label: 'New Ticket' },
@@ -78,9 +79,7 @@ export default function WebSocketToast() {
                     background: styleMeta.color + '15',
                     border: `1.5px solid ${styleMeta.color}30`
                 }}>
-                <span className="material-symbols-outlined filled text-[18px]" style={{ color: styleMeta.color }}>
-                    {styleMeta.icon}
-                </span>
+                <AppIcon name={styleMeta.icon} className="filled text-[18px]" style={{ color: styleMeta.color }} />
             </div>
             
             {/* Content */}
@@ -103,7 +102,7 @@ export default function WebSocketToast() {
                 style={{ color: T.textMuted }}
                 onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                <span className="material-symbols-outlined text-[16px]">close</span>
+                <AppIcon name="close" className="text-[16px]" />
             </button>
         </div>
     )

@@ -3,6 +3,7 @@ import { T } from '../../constants/theme'
 import { useSelector } from 'react-redux'
 import api from '../../api'
 import { triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 export const PERMISSION_GROUPS = [
     {
@@ -227,7 +228,7 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
                     </div>
                     <button onClick={onClose} className="p-1.5 rounded-lg"
                         style={{ color: T.textMuted }}>
-                        <span className="material-symbols-outlined text-[20px]">close</span>
+                        <AppIcon name="close" className="text-[20px]" />
                     </button>
                 </div>
 
@@ -252,7 +253,7 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
                             {isTargetAdmin && (
                                 <div className="p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2.5"
                                     style={{ background: T.primaryDim, border: `1px solid ${T.primary}35`, color: T.primary }}>
-                                    <span className="material-symbols-outlined text-[16px]">shield</span>
+                                    <AppIcon name="shield" className="text-[16px]" />
                                     <span>Admins possess full default administrative privileges that cannot be customized.</span>
                                 </div>
                             )}
@@ -265,8 +266,8 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
                                         {/* Group header with toggle-all */}
                                         <div className="flex items-center justify-between mb-3">
                                             <div className="flex items-center gap-2">
-                                                <span className="material-symbols-outlined text-[16px]"
-                                                    style={{ color: T.primary }}>{group.icon}</span>
+                                                <AppIcon name={group.icon} className="text-[16px]"
+                                                    style={{ color: T.primary }} />
                                                 <span className="text-sm font-bold" style={{ color: T.textPrimary }}>
                                                     {group.label}
                                                 </span>
@@ -312,8 +313,8 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
                                                         <div className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
                                                             style={{ background: block ? T.warningDim : (on ? T.success : T.border) }}>
                                                             {block ? (
-                                                                <span className="material-symbols-outlined text-[12px]" style={{ color: T.warning }}>lock</span>
-                                                            ) : (on && <span className="material-symbols-outlined text-[13px] text-white">check</span>)}
+                                                                <AppIcon name="lock" className="text-[12px]" style={{ color: T.warning }} />
+                                                            ) : (on && <AppIcon name="check" className="text-[13px] text-white" />)}
                                                         </div>
                                                         <span className="text-sm" style={{ color: on ? T.textPrimary : T.textSecondary }}>
                                                             {perm.label}
@@ -346,7 +347,7 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
                                     <button onClick={reset} disabled={resetting}
                                         className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold"
                                         style={{ background: T.warningDim, color: T.warning }}>
-                                        <span className="material-symbols-outlined text-[15px]">restart_alt</span>
+                                        <AppIcon name="restart_alt" className="text-[15px]" />
                                         {resetting ? 'Resetting...' : 'Reset to defaults'}
                                     </button>
                                 )}

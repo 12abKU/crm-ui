@@ -6,6 +6,7 @@ import TopBar from '../components/TopBar'
 import api, { extractApiErrorMessage } from '../api'
 import { logoutAndSignOut, updateProfileSession } from '../store/authSlice'
 import AppIntegrationsSettings from '../components/settings/AppIntegrationsSettings'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Dot grid SVG ────────────────────────────────────────────────────────────
 const DOT_GRID = `url("data:image/svg+xml,%3Csvg width='28' height='28' viewBox='0 0 28 28' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E")`
@@ -35,9 +36,7 @@ function StatusBanner({ status }) {
             border: `1px solid ${ok ? T.success + '35' : T.error + '35'}`,
             color: ok ? T.success : T.error, fontSize: 13, fontWeight: 600,
         }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 17 }}>
-                {ok ? 'check_circle' : 'error'}
-            </span>
+            <AppIcon name={ok ? 'check_circle' : 'error'} style={{ fontSize: 17 }} />
             {status.msg}
         </div>
     )
@@ -168,14 +167,14 @@ export default function PlatformProfile() {
                                     background: T.heroBadgeBg, border: `1px solid ${T.heroBadgeBorder}`,
                                     borderRadius: 999, padding: '4px 12px', marginBottom: 10,
                                 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 11, color: T.heroBadgeText }}>shield_person</span>
+                                    <AppIcon name="shield_person" style={{ fontSize: 11, color: T.heroBadgeText }} />
                                     <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.09em', color: T.heroBadgeText, textTransform: 'uppercase' }}>Super Admin</span>
                                 </div>
                                 <h1 style={{ fontSize: 30, fontWeight: 900, color: '#fff', margin: 0, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
                                     {profile?.name}
                                 </h1>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 13, color: 'rgba(255,255,255,0.40)' }}>mail</span>
+                                    <AppIcon name="mail" style={{ fontSize: 13, color: 'rgba(255,255,255,0.40)' }} />
                                     <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)', fontWeight: 500 }}>{profile?.email}</span>
                                     <span style={{ color: 'rgba(255,255,255,0.20)', fontSize: 12 }}>·</span>
                                     <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.40)', fontWeight: 500 }}>Platform Administrator</span>
@@ -198,7 +197,7 @@ export default function PlatformProfile() {
                             onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.28)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
                             onMouseLeave={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.18)'; e.currentTarget.style.transform = 'none' }}
                         >
-                            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>logout</span>
+                            <AppIcon name="logout" style={{ fontSize: 16 }} />
                             Sign out
                         </button>
                     </div>
@@ -232,7 +231,7 @@ export default function PlatformProfile() {
                                     background: T.primaryDim, border: `1px solid ${T.border}`,
                                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.primary,
                                 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 17 }}>person</span>
+                                    <AppIcon name="person" style={{ fontSize: 17 }} />
                                 </div>
                                 <div>
                                     <p style={{ fontSize: 13, fontWeight: 800, color: T.textPrimary, margin: 0 }}>Personal Info</p>
@@ -257,7 +256,7 @@ export default function PlatformProfile() {
                                         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
                                         {profileSaving
                                             ? <><div style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #fff', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />Saving...</>
-                                            : <><span className="material-symbols-outlined" style={{ fontSize: 15 }}>save</span>Save Changes</>
+                                            : <><AppIcon name="save" style={{ fontSize: 15 }} />Save Changes</>
                                         }
                                     </button>
                                 </div>
@@ -285,7 +284,7 @@ export default function PlatformProfile() {
                                     background: T.primaryDim, border: `1px solid ${T.border}`,
                                     display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.primary,
                                 }}>
-                                    <span className="material-symbols-outlined" style={{ fontSize: 17 }}>lock</span>
+                                    <AppIcon name="lock" style={{ fontSize: 17 }} />
                                 </div>
                                 <div>
                                     <p style={{ fontSize: 13, fontWeight: 800, color: T.textPrimary, margin: 0 }}>Change Password</p>
@@ -313,13 +312,13 @@ export default function PlatformProfile() {
                                                 required
                                             />
                                             <button type="button" onClick={() => togglePw(key)}
-                                                className="material-symbols-outlined"
+                                                className="inline-flex items-center justify-center"
                                                 style={{
                                                     position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
                                                     fontSize: 17, background: 'none', border: 'none', cursor: 'pointer',
                                                     color: showPw[key] ? T.primary : T.textMuted, transition: 'color 0.15s',
                                                 }}>
-                                                {showPw[key] ? 'visibility' : 'visibility_off'}
+                                                <AppIcon name={showPw[key] ? 'visibility' : 'visibility_off'} />
                                             </button>
                                         </div>
                                     </FormField>
@@ -329,7 +328,7 @@ export default function PlatformProfile() {
                                         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
                                         {pwSaving
                                             ? <><div style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid #fff', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />Updating...</>
-                                            : <><span className="material-symbols-outlined" style={{ fontSize: 15 }}>lock</span>Update Password</>
+                                            : <><AppIcon name="lock" style={{ fontSize: 15 }} />Update Password</>
                                         }
                                     </button>
                                 </div>
@@ -357,7 +356,7 @@ export default function PlatformProfile() {
                                 background: T.primaryDim, border: `1px solid ${T.border}`,
                                 display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.primary,
                             }}>
-                                <span className="material-symbols-outlined" style={{ fontSize: 17 }}>extension</span>
+                                <AppIcon name="extension" style={{ fontSize: 17 }} />
                             </div>
                             <div>
                                 <p style={{ fontSize: 13, fontWeight: 800, color: T.textPrimary, margin: 0 }}>Platform Integrations</p>

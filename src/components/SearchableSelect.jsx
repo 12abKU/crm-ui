@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Field } from './FormField'
 import { T } from '../constants/theme'
 import { useFloating, autoUpdate, offset, flip, shift } from '@floating-ui/react'
+import AppIcon from './ui/AppIcon'
 
 export default function SearchableSelect({
     label,
@@ -123,13 +124,11 @@ export default function SearchableSelect({
                 <span className="truncate text-sm">{selectedLabel || placeholder}</span>
                 <div className="flex items-center gap-1 shrink-0">
                     {clearable && selectedLabel && !disabled && (
-                        <span onClick={e => { e.stopPropagation(); onChange(''); setSearch('') }}
-                            className="material-symbols-outlined text-[15px]" style={{ color: T.textMuted }}>close</span>
+                        <AppIcon name="close" onClick={e => { e.stopPropagation(); onChange(''); setSearch('') }}
+                            className="text-[15px]" style={{ color: T.textMuted }} />
                     )}
-                    <span className="material-symbols-outlined text-[18px]"
-                        style={{ color: T.textMuted, transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }}>
-                        expand_more
-                    </span>
+                    <AppIcon name="expand_more" className="text-[18px]"
+                        style={{ color: T.textMuted, transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} />
                 </div>
             </button>
 
@@ -148,7 +147,7 @@ export default function SearchableSelect({
                     }}>
                     <div className="p-2" style={{ borderBottom: `1px solid ${T.borderSubtle}` }}>
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: T.bg }}>
-                            <span className="material-symbols-outlined text-[16px]" style={{ color: T.textMuted }}>search</span>
+                            <AppIcon name="search" className="text-[16px]" style={{ color: T.textMuted }} />
                             <input ref={inputRef} type="text" value={search} onChange={e => setSearch(e.target.value)}
                                 placeholder="Search..." className="flex-1 bg-transparent text-sm outline-none" style={{ color: T.textPrimary }} />
                         </div>
@@ -175,7 +174,7 @@ export default function SearchableSelect({
                                             style={{ background: active ? T.primary : 'transparent', color: active ? '#fff' : (isNewItem ? T.primary : T.textSecondary) }}
                                             onMouseEnter={e => { if (!active) e.currentTarget.style.background = T.surfaceRaised }}
                                             onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent' }}>
-                                            {isNewItem && <span className="material-symbols-outlined text-[16px]">add_circle</span>}
+                                            {isNewItem && <AppIcon name="add_circle" className="text-[16px]" />}
                                             {opt.label}
                                         </button>
                                     )

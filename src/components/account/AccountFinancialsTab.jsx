@@ -7,6 +7,7 @@ import {
 } from '../../utils/tallyGstUtils'
 import { T } from '../../constants/theme'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 /**
  * AccountFinancialsTab
@@ -108,7 +109,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
         return (
             <div className="p-8 rounded-2xl border text-center flex flex-col items-center gap-3" style={{ background: T.surfaceRaised, borderColor: T.border }}>
                 <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{ background: T.warningDim, color: T.warning }}>
-                    <span className="material-symbols-outlined text-[24px]">lock</span>
+                    <AppIcon name="lock" className="text-[24px]" />
                 </div>
                 <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>Accounting & ERP Financials Locked</h4>
                 <p className="text-xs max-w-md" style={{ color: T.textMuted }}>
@@ -132,9 +133,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
     if (loading) {
         return (
             <div className="p-8 text-center text-xs" style={{ color: T.textMuted }}>
-                <span className="material-symbols-outlined text-[24px] animate-spin block mb-2" style={{ color: T.primary }}>
-                    sync
-                </span>
+                <AppIcon name="sync" className="text-[24px] animate-spin block mb-2" style={{ color: T.primary }} />
                 Loading TallyPrime credit and aging financials...
             </div>
         )
@@ -149,9 +148,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
                     className="p-4 rounded-xl border flex items-center gap-3"
                     style={{ background: T.errorDim, borderColor: T.error + '40', color: T.error }}
                 >
-                    <span className="material-symbols-outlined text-[24px] shrink-0" style={{ color: T.error }}>
-                        warning
-                    </span>
+                    <AppIcon name="warning" className="text-[24px] shrink-0" style={{ color: T.error }} />
                     <div>
                         <p className="text-xs font-black uppercase tracking-wider">Credit Limit Exceeded</p>
                         <p className="text-xs mt-0.5">
@@ -163,7 +160,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
 
             {errorMsg && (
                 <div className="p-4 rounded-xl border text-xs flex items-center gap-2" style={{ background: T.surfaceHigh, borderColor: T.borderSubtle, color: T.textSecondary }}>
-                    <span className="material-symbols-outlined text-[18px]" style={{ color: T.textMuted }}>info</span>
+                    <AppIcon name="info" className="text-[18px]" style={{ color: T.textMuted }} />
                     <span>{errorMsg}</span>
                 </div>
             )}
@@ -174,7 +171,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
                 <div className="p-4 rounded-2xl border shadow-sm flex flex-col justify-between" style={{ background: T.surface, borderColor: T.border }}>
                     <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Credit Limit</span>
-                        <span className="material-symbols-outlined text-[18px]" style={{ color: T.primary }}>credit_card</span>
+                        <AppIcon name="credit_card" className="text-[18px]" style={{ color: T.primary }} />
                     </div>
                     <p data-testid="account-credit-limit" className="text-xl font-black mt-2" style={{ color: T.textPrimary }}>
                         ₹{metrics.limit.toLocaleString('en-IN')}
@@ -188,7 +185,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
                 <div className="p-4 rounded-2xl border shadow-sm flex flex-col justify-between" style={{ background: T.surface, borderColor: T.border }}>
                     <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Total Outstanding</span>
-                        <span className="material-symbols-outlined text-[18px]" style={{ color: '#8b5cf6' }}>account_balance_wallet</span>
+                        <AppIcon name="account_balance_wallet" className="text-[18px]" style={{ color: '#8b5cf6' }} />
                     </div>
                     <p data-testid="account-closing-balance" className="text-xl font-black mt-2" style={{ color: T.textPrimary }}>
                         ₹{metrics.balance.toLocaleString('en-IN')}
@@ -202,7 +199,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
                 <div className="p-4 rounded-2xl border shadow-sm flex flex-col justify-between" style={{ background: T.surface, borderColor: T.border }}>
                     <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Available Credit</span>
-                        <span className="material-symbols-outlined text-[18px]" style={{ color: '#10b981' }}>verified_user</span>
+                        <AppIcon name="verified_user" className="text-[18px]" style={{ color: '#10b981' }} />
                     </div>
                     <p data-testid="account-available-credit" className="text-xl font-black mt-2" style={{ color: '#10b981' }}>
                         ₹{metrics.availableCredit.toLocaleString('en-IN')}
@@ -216,7 +213,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
                 <div className="p-4 rounded-2xl border shadow-sm flex flex-col justify-between" style={{ background: T.surface, borderColor: T.border }}>
                     <div className="flex items-center justify-between">
                         <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Credit Risk Rating</span>
-                        <span className="material-symbols-outlined text-[18px]" style={{ color: '#f59e0b' }}>shield</span>
+                        <AppIcon name="shield" className="text-[18px]" style={{ color: '#f59e0b' }} />
                     </div>
                     <div className="mt-2">
                         <span
@@ -261,7 +258,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
             <div className="p-5 rounded-2xl border shadow-sm flex flex-col gap-4" style={{ background: T.surface, borderColor: T.border }}>
                 <div className="flex items-center justify-between">
                     <h4 className="text-xs font-bold uppercase tracking-wider flex items-center gap-2" style={{ color: T.textPrimary }}>
-                        <span className="material-symbols-outlined text-[16px]" style={{ color: T.textMuted }}>schedule</span>
+                        <AppIcon name="schedule" className="text-[16px]" style={{ color: T.textMuted }} />
                         5-Tier Overdue Bill Aging Breakdown
                     </h4>
                     <span className="text-[11px]" style={{ color: T.textMuted }}>Values in INR (₹)</span>

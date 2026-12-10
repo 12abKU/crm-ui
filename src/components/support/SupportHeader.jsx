@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function SupportHeader({ isAdmin, companyName, badge }) {
     return (
@@ -38,8 +39,8 @@ export default function SupportHeader({ isAdmin, companyName, badge }) {
                             border: '1px solid rgba(255,255,255,0.18)',
                             backdropFilter: 'blur(8px)',
                         }}>
-                        <span className="material-symbols-outlined filled text-[32px]"
-                            style={{ color: T.sidebarActiveText }}>contact_support</span>
+                        <AppIcon name="contact_support" className="filled text-[32px]"
+                            style={{ color: T.sidebarActiveText }} />
                     </div>
 
                     <div>
@@ -62,8 +63,8 @@ export default function SupportHeader({ isAdmin, companyName, badge }) {
                                 background: 'rgba(220,38,38,0.18)',
                                 border: '1px solid rgba(220,38,38,0.35)',
                             }}>
-                            <span className="material-symbols-outlined filled text-[16px]"
-                                style={{ color: T.errorLight }}>warning</span>
+                            <AppIcon name="warning" className="filled text-[16px]"
+                                style={{ color: T.errorLight }} />
                             <span className="text-sm font-bold" style={{ color: T.errorLight }}>
                                 {badge.myOpenTickets} open ticket{badge.myOpenTickets !== 1 ? 's' : ''}
                             </span>
@@ -75,8 +76,8 @@ export default function SupportHeader({ isAdmin, companyName, badge }) {
                                 background: 'rgba(255,255,255,0.08)',
                                 border: '1px solid rgba(255,255,255,0.15)',
                             }}>
-                            <span className="material-symbols-outlined filled text-[16px]"
-                                style={{ color: T.sidebarActiveText }}>group</span>
+                            <AppIcon name="group" className="filled text-[16px]"
+                                style={{ color: T.sidebarActiveText }} />
                             <span className="text-sm font-bold" style={{ color: '#DBEAFE' }}>
                                 {badge.companyTotalTickets} total
                             </span>
@@ -89,8 +90,8 @@ export default function SupportHeader({ isAdmin, companyName, badge }) {
                             background: 'rgba(255,255,255,0.08)',
                             border: '1px solid rgba(255,255,255,0.12)',
                         }}>
-                        <span className="material-symbols-outlined filled text-[16px]"
-                            style={{ color: T.successLight }}>schedule</span>
+                        <AppIcon name="schedule" className="filled text-[16px]"
+                            style={{ color: T.successLight }} />
                         <span className="text-sm font-bold" style={{ color: T.successLightBg }}>
                             24h response
                         </span>

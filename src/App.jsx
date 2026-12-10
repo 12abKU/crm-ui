@@ -186,6 +186,7 @@ function CompanyStatusLoader() {
 }
 
 import { setDealStages, setLeadStages } from './store/pipelineSlice'
+import AppIcon from './components/ui/AppIcon'
 
 function PipelineStagesLoader() {
   const token = useSelector(state => state.auth.token)
@@ -230,7 +231,7 @@ const FeatureRouteGate = ({ featureKey, anyOf, children }) => {
     <div className="p-6 sm:p-10 flex items-center justify-center flex-1">
       <div className="w-full max-w-md rounded-2xl p-6 border text-center space-y-4" style={{ background: T.surface, borderColor: T.border }}>
         <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style={{ background: T.primaryDim, color: T.primary }}>
-          <span className="material-symbols-outlined text-[26px]">workspace_premium</span>
+          <AppIcon name="workspace_premium" className="text-[26px]" />
         </div>
         <h2 className="text-lg font-black" style={{ color: T.textPrimary }}>Upgrade Required to Use {meta.label}</h2>
         <p className="text-xs leading-relaxed" style={{ color: T.textSecondary }}>

@@ -8,6 +8,7 @@ import CallWidget from '../components/voice/CallWidget'
 import CallStatCard from '../components/voice/CallStatCard'
 import QuickDialerModal from '../components/voice/QuickDialerModal'
 import api from '../api'
+import AppIcon from '../components/ui/AppIcon'
 
 // ── Constants (unchanged) ──────────────────────────────────────
 const PAGE_SIZE = 20
@@ -84,7 +85,7 @@ export default function Calls() {
                     actions={
                         <button onClick={() => setShowDialer(true)}
                             className="crm-btn-primary whitespace-nowrap shrink-0">
-                            <span className="material-symbols-outlined text-[18px]">add_call</span>
+                            <AppIcon name="add_call" className="text-[18px]" />
                             New Call
                         </button>
                     }
@@ -114,8 +115,8 @@ export default function Calls() {
                     <div className="px-6 py-4 flex items-center justify-between flex-wrap gap-3"
                         style={{ borderBottom: `1px solid ${T.border}`, background: T.surfaceRaised }}>
                         <div className="flex items-center gap-3">
-                            <span className="material-symbols-outlined filled text-[18px]"
-                                style={{ color: T.primary }}>list_alt</span>
+                            <AppIcon name="list_alt" className="filled text-[18px]"
+                                style={{ color: T.primary }} />
                             <h3 className="text-sm font-bold" style={{ color: T.textPrimary }}>Call Logs</h3>
                             {!loading && (
                                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
@@ -138,7 +139,7 @@ export default function Calls() {
                                             background: isActive ? T.primary : 'transparent',
                                             color: isActive ? '#fff' : T.textMuted,
                                         }}>
-                                        <span className="material-symbols-outlined text-[12px]">{meta.icon}</span>
+                                        <AppIcon name={meta.icon} className="text-[12px]" />
                                         {item.charAt(0) + item.slice(1).toLowerCase()}
                                     </button>
                                 )

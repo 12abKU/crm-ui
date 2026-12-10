@@ -15,6 +15,7 @@ import {
 import { DASHBOARD_ACCENTS, fmt, fmtK, tableSurface } from '../dashboardDesign'
 import { BarChart } from '../DashboardCharts'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
+import AppIcon from '../../ui/AppIcon'
 
 export default function BottlenecksTab({ data, activeStages = [] }) {
     const navigate = useNavigate()
@@ -77,9 +78,7 @@ export default function BottlenecksTab({ data, activeStages = [] }) {
                             background: 'linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(16,185,129,0.05) 100%)',
                         }}
                     >
-                        <span className="material-symbols-outlined text-[32px] text-emerald-400">
-                            verified
-                        </span>
+                        <AppIcon name="verified" className="text-[32px] text-emerald-400" />
                     </div>
                     <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                         Zero Bottlenecks Detected
@@ -91,7 +90,7 @@ export default function BottlenecksTab({ data, activeStages = [] }) {
                         onClick={() => navigate('/deals')}
                         className="mt-6 crm-btn-primary flex items-center gap-2"
                     >
-                        <span className="material-symbols-outlined text-[18px]">handshake</span>
+                        <AppIcon name="handshake" className="text-[18px]" />
                         Review Live Deals Pipeline
                     </button>
                 </div>

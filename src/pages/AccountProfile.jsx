@@ -13,6 +13,7 @@ import EntityAuditHistory from '../components/audit/EntityAuditHistory'
 import DocumentList from './DocumentList'
 import CustomFieldsDisplay from '../components/CustomFieldsDisplay'
 import AccountFinancialsTab from '../components/account/AccountFinancialsTab'
+import AppIcon from '../components/ui/AppIcon'
 
 
 // ── Helpers (unchanged) ─────────────────────────────────────────
@@ -46,8 +47,8 @@ const SectionCard = ({ title, badge, icon, children, action }) => (
                 {icon && (
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center"
                         style={{ background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[15px]"
-                            style={{ color: T.primary }}>{icon}</span>
+                        <AppIcon name={icon} className="filled text-[15px]"
+                            style={{ color: T.primary }} />
                     </div>
                 )}
                 <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>{title}</h3>
@@ -146,8 +147,8 @@ export default function AccountProfile() {
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
                         style={{ background: T.primaryDim }}>
-                        <span className="material-symbols-outlined filled text-[30px]"
-                            style={{ color: T.primary }}>business</span>
+                        <AppIcon name="business" className="filled text-[30px]"
+                            style={{ color: T.primary }} />
                     </div>
                     <p className="text-sm font-bold" style={{ color: T.textPrimary }}>Account not found</p>
                     <button onClick={() => navigate(-1)}
@@ -155,7 +156,7 @@ export default function AccountProfile() {
                         style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                         onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                         onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                        <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                        <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                         Back
                     </button>
                 </div>
@@ -176,7 +177,7 @@ export default function AccountProfile() {
                     style={{ background: T.primaryDim, color: T.primary, border: `1.5px solid ${T.primary}30` }}
                     onMouseEnter={e => { e.currentTarget.style.background = `${T.primary}22`; e.currentTarget.style.boxShadow = `0 4px 12px ${T.primary}20` }}
                     onMouseLeave={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.boxShadow = 'none' }}>
-                    <span className="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5">arrow_back</span>
+                    <AppIcon name="arrow_back" className="text-[16px] transition-transform duration-200 group-hover:-translate-x-0.5" />
                     Back
                 </button>
 
@@ -233,7 +234,7 @@ export default function AccountProfile() {
                                     <a href={`https://${profile.website}`} target="_blank" rel="noreferrer"
                                         className="text-sm font-semibold mt-1 flex items-center gap-1 hover:underline w-fit"
                                         style={{ color: T.heroSubText }}>
-                                        <span className="material-symbols-outlined text-[13px]">link</span>
+                                        <AppIcon name="link" className="text-[13px]" />
                                         {profile.website}
                                     </a>
                                 )}
@@ -246,7 +247,7 @@ export default function AccountProfile() {
                                 style={{ background: T.heroBadgeBg, color: T.sidebarActiveText, border: `1px solid ${T.heroBadgeBorder}` }}
                                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.18)'}
                                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.10)'}>
-                                <span className="material-symbols-outlined text-[16px]">mail</span>Email
+                                <AppIcon name="mail" className="text-[16px]" />Email
                             </button>
                             {canCreateDeal && (
                                 <button onClick={() => setDealFormOpen(true)}
@@ -258,7 +259,7 @@ export default function AccountProfile() {
                                     }}
                                     onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
                                     onMouseLeave={e => e.currentTarget.style.background = T.primary}>
-                                    <span className="material-symbols-outlined text-[16px]">handshake</span>Add Deal
+                                    <AppIcon name="handshake" className="text-[16px]" />Add Deal
                                 </button>
                             )}
                         </div>
@@ -288,7 +289,7 @@ export default function AccountProfile() {
                                 e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)'
                             }}>
                             <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: bg }}>
-                                <span className="material-symbols-outlined filled text-[22px]" style={{ color }}>{icon}</span>
+                                <AppIcon name={icon} className="filled text-[22px]" style={{ color }} />
                             </div>
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>{label}</p>
@@ -361,13 +362,13 @@ export default function AccountProfile() {
                                                 <p className="text-[12px]" style={{ color: T.textMuted }}>{c.designation || 'No value'}</p>
                                             </div>
                                             <p className="text-[12px] hidden sm:block truncate" style={{ color: T.textMuted }}>{c.email}</p>
-                                            <span className="material-symbols-outlined text-[14px] shrink-0" style={{ color: T.primary }}>chevron_right</span>
+                                            <AppIcon name="chevron_right" className="text-[14px] shrink-0" style={{ color: T.primary }} />
                                         </div>
                                     ))}
                                 </div>
                             ) : (
                                 <div className="flex flex-col items-center py-8 gap-2">
-                                    <span className="material-symbols-outlined text-[28px]" style={{ color: T.textMuted }}>group_off</span>
+                                    <AppIcon name="group_off" className="text-[28px]" style={{ color: T.textMuted }} />
                                     <p className="text-sm" style={{ color: T.textMuted }}>No contacts linked</p>
                                 </div>
                             )}
@@ -381,7 +382,7 @@ export default function AccountProfile() {
                                     style={{ background: T.primaryDim, color: T.primaryText }}
                                     onMouseEnter={e => e.currentTarget.style.background = T.primary.replace(')', ', 0.2)').replace('rgb', 'rgba')}
                                     onMouseLeave={e => e.currentTarget.style.background = T.primaryDim}>
-                                    <span className="material-symbols-outlined text-[13px]">add</span>Add Deal
+                                    <AppIcon name="add" className="text-[13px]" />Add Deal
                                 </button>
                             )}>
                             {profile.openDeals?.length > 0 ? (
@@ -400,8 +401,8 @@ export default function AccountProfile() {
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-9 h-9 rounded-xl flex items-center justify-center"
                                                         style={{ background: T.primaryDim }}>
-                                                        <span className="material-symbols-outlined filled text-[18px]"
-                                                            style={{ color: T.primary }}>handshake</span>
+                                                        <AppIcon name="handshake" className="filled text-[18px]"
+                                                            style={{ color: T.primary }} />
                                                     </div>
                                                     <div>
                                                         <p className="text-sm font-bold" style={{ color: T.textPrimary }}>{d.title}</p>
@@ -418,7 +419,7 @@ export default function AccountProfile() {
                                 </div>
                             ) : (
                                 <div className="flex flex-col items-center py-8 gap-2">
-                                    <span className="material-symbols-outlined text-[28px]" style={{ color: T.textMuted }}>handshake</span>
+                                    <AppIcon name="handshake" className="text-[28px]" style={{ color: T.textMuted }} />
                                     <p className="text-sm" style={{ color: T.textMuted }}>No open deals</p>
                                 </div>
                             )}
@@ -447,8 +448,8 @@ export default function AccountProfile() {
                                                 onMouseLeave={e => e.currentTarget.style.background = i % 2 === 0 ? T.borderSubtle : 'transparent'}>
                                                 <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
                                                     style={{ background: s.bg }}>
-                                                    <span className="material-symbols-outlined filled text-[14px]"
-                                                        style={{ color: s.color }}>{s.icon}</span>
+                                                    <AppIcon name={s.icon} className="filled text-[14px]"
+                                                        style={{ color: s.color }} />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <p className="text-[12px] font-semibold" style={{ color: T.textPrimary }}>{a.subject}</p>
@@ -462,7 +463,7 @@ export default function AccountProfile() {
                                 </div>
                             ) : (
                                 <div className="flex flex-col items-center py-8 gap-2">
-                                    <span className="material-symbols-outlined text-[26px]" style={{ color: T.textMuted }}>event_note</span>
+                                    <AppIcon name="event_note" className="text-[26px]" style={{ color: T.textMuted }} />
                                     <p className="text-sm" style={{ color: T.textMuted }}>No recent activity</p>
                                 </div>
                             )}

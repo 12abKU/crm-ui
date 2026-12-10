@@ -8,6 +8,7 @@ import AssignDealModal from './AssignDealModal'
 import TallySyncBadge from './TallySyncBadge'
 import BusySyncBadge from './BusySyncBadge'
 import { formatDealAmount } from '../../utils/currency'
+import AppIcon from '../ui/AppIcon'
 
 // ── Helpers ───────────────────────────────────────────────────────
 function OwnerAvatar({ user, onClick }) {
@@ -151,7 +152,7 @@ export default function DealCard({
                                 className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide shrink-0"
                                 style={{ background: T.warningDim, border: `1px solid ${T.warning}30`, color: T.warning }}
                             >
-                                <span className="material-symbols-outlined text-[11px]" style={{ verticalAlign: 'middle' }}>warning</span>
+                                <AppIcon name="warning" className="text-[11px]" style={{ verticalAlign: 'middle' }} />
                                 <span>{daysInStage}d in stage</span>
                             </div>
                         ) : deal.expectedCloseDate ? (
@@ -163,9 +164,7 @@ export default function DealCard({
                                     color: isOverdue ? T.error : T.textMuted
                                 }}
                             >
-                                <span className="material-symbols-outlined text-[11px]">
-                                    {isOverdue ? 'error' : 'event'}
-                                </span>
+                                <AppIcon name={isOverdue ? 'error' : 'event'} className="text-[11px]" />
                                 <span>
                                     {new Date(deal.expectedCloseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                                 </span>
@@ -191,7 +190,7 @@ export default function DealCard({
                             className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9.5px] font-extrabold tracking-wide"
                             style={{ background: T.secondaryFaint, border: `1px solid ${T.secondaryDim}`, color: T.secondaryText }}
                         >
-                            <span className="material-symbols-outlined text-[12px]">assignment_ind</span>
+                            <AppIcon name="assignment_ind" className="text-[12px]" />
                             <span>Assigned by {assignedByName}</span>
                         </div>
                     )}
@@ -276,16 +275,14 @@ export default function DealCard({
                                         border: `1px solid ${deal.source === 'INDIAMART' ? '#f9731630' : deal.source === 'WHATSAPP' ? '#22c55e30' : deal.source === 'SULEKHA' ? '#3b82f630' : 'transparent'}`,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[12px] opacity-80 shrink-0">
-                                        {deal.source === 'INDIAMART' ? 'storefront' : deal.source === 'WHATSAPP' ? 'chat' : deal.source === 'SULEKHA' ? 'campaign' : 'api'}
-                                    </span>
+                                    <AppIcon name={deal.source === 'INDIAMART' ? 'storefront' : deal.source === 'WHATSAPP' ? 'chat' : deal.source === 'SULEKHA' ? 'campaign' : 'api'} className="text-[12px] opacity-80 shrink-0" />
                                     <span>{deal.source}</span>
                                 </div>
                             )}
 
                             {deal.account?.name && (
                                 <div className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: T.textSecondary }}>
-                                    <span className="material-symbols-outlined text-[13px] opacity-70 shrink-0">business</span>
+                                    <AppIcon name="business" className="text-[13px] opacity-70 shrink-0" />
                                     <span className="truncate" title={deal.account.name}>
                                         {deal.account.name}
                                     </span>
@@ -294,7 +291,7 @@ export default function DealCard({
 
                             {stage === 'LOST' && deal.lostReason && (
                                 <div className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: T.error }}>
-                                    <span className="material-symbols-outlined text-[13px] shrink-0">flag</span>
+                                    <AppIcon name="flag" className="text-[13px] shrink-0" />
                                     <span className="truncate" title={deal.lostReason}>
                                         {deal.lostReason}
                                     </span>
@@ -358,7 +355,7 @@ export default function DealCard({
                                         className="p-1 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-all opacity-0 group-hover:opacity-100 shrink-0 cursor-pointer"
                                         title="Edit Deal"
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">edit</span>
+                                        <AppIcon name="edit" className="text-[16px]" />
                                     </button>
                                 )}
                                 {onRemove && (
@@ -367,7 +364,7 @@ export default function DealCard({
                                         className="p-1 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all opacity-0 group-hover:opacity-100 shrink-0 cursor-pointer"
                                         title="Delete Deal"
                                     >
-                                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                                        <AppIcon name="delete" className="text-[16px]" />
                                     </button>
                                 )}
                             </div>

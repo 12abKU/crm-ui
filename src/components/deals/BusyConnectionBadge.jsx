@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { fetchBusyConnectionStatus, setBusyConnection } from '../../store/dealsSlice'
 import { T } from '../../constants/theme'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 function formatRelativeTime(dateString) {
     if (!dateString) return null
@@ -85,7 +86,7 @@ export default function BusyConnectionBadge({ className = '' }) {
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition shadow-sm cursor-pointer ${className}`}
                 style={{ background: T.warningDim, borderColor: T.border, color: T.warning }}
             >
-                <span className="material-symbols-outlined text-[12px]">lock</span>
+                <AppIcon name="lock" className="text-[12px]" />
                 <span>ERP Sync · PRO</span>
             </button>
         )
@@ -115,9 +116,7 @@ export default function BusyConnectionBadge({ className = '' }) {
                     className="ml-1 p-0.5 rounded hover:opacity-80 transition cursor-pointer flex items-center justify-center"
                     title="Check BUSY configuration"
                 >
-                    <span className={`material-symbols-outlined text-[13px] ${loading ? 'animate-spin' : ''}`}>
-                        refresh
-                    </span>
+                    <AppIcon name="refresh" className={`text-[13px] ${loading ? 'animate-spin' : ''}`} />
                 </button>
             </div>
         )
@@ -158,12 +157,8 @@ export default function BusyConnectionBadge({ className = '' }) {
                 className="ml-1 p-0.5 rounded hover:opacity-80 transition cursor-pointer flex items-center justify-center"
                 title="Refresh BUSY connection"
             >
-                <span
-                    className={`material-symbols-outlined text-[13px] ${loading ? 'animate-spin' : ''}`}
-                    style={{ color: isConnected ? '#10b981' : T.textMuted }}
-                >
-                    refresh
-                </span>
+                <AppIcon name="refresh" className={`text-[13px] ${loading ? 'animate-spin' : ''}`}
+                    style={{ color: isConnected ? '#10b981' : T.textMuted }} />
             </button>
         </div>
     )

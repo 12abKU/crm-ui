@@ -10,6 +10,7 @@ import {
     getArchetypePermissionCount,
     TOTAL_SYSTEM_PERMISSIONS,
 } from '../../constants/archetypes'
+import AppIcon from '../ui/AppIcon'
 
 const DEFAULT_DESIGNATIONS = [
     'CEO / Founder',
@@ -123,7 +124,7 @@ export default function EditUserModal({
                         style={{ background: T.surface, border: `1px solid ${T.border}` }}
                     >
                         <div className="flex items-center gap-2 mb-3" style={{ color: T.error }}>
-                            <span className="material-symbols-outlined text-[24px]">block</span>
+                            <AppIcon name="block" className="text-[24px]" />
                             <h3 className="text-base font-bold">Access Restricted</h3>
                         </div>
                         <p className="text-sm mb-5" style={{ color: T.textSecondary }}>
@@ -269,7 +270,7 @@ export default function EditUserModal({
                             onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh }}
                             onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
                         >
-                            <span className="material-symbols-outlined text-[20px]">close</span>
+                            <AppIcon name="close" className="text-[20px]" />
                         </button>
                     </div>
 
@@ -280,9 +281,7 @@ export default function EditUserModal({
                                 className="px-4 py-3 rounded-xl text-xs font-semibold flex items-start gap-2"
                                 style={{ background: T.errorDim, color: T.error, border: `1px solid ${T.error}30` }}
                             >
-                                <span className="material-symbols-outlined text-[18px] shrink-0">
-                                    error
-                                </span>
+                                <AppIcon name="error" className="text-[18px] shrink-0" />
                                 <span>{error}</span>
                             </div>
                         )}
@@ -472,7 +471,7 @@ export default function EditUserModal({
                                         style={{ borderColor: 'white', borderTopColor: 'transparent' }}
                                     />
                                 ) : (
-                                    <span className="material-symbols-outlined text-[16px]">save</span>
+                                    <AppIcon name="save" className="text-[16px]" />
                                 )}
                                 {loading ? 'Saving...' : 'Save Changes'}
                             </button>

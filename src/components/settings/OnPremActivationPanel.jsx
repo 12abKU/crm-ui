@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { T } from '../../constants/theme'
 import { activateOnPremLicense, syncOnPremLease } from '../../api/billing'
+import AppIcon from '../ui/AppIcon'
 
 export default function OnPremActivationPanel({ status, onActivated }) {
   const [tokenInput, setTokenInput] = useState('')
@@ -123,7 +124,7 @@ export default function OnPremActivationPanel({ status, onActivated }) {
       {/* Upload .lic file or paste key */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <label className="p-5 rounded-xl border border-dashed flex flex-col items-center justify-center text-center gap-2 cursor-pointer" style={{ borderColor: T.primary + '60', background: T.bg }}>
-          <span className="material-symbols-outlined text-[28px]" style={{ color: T.primary }}>upload_file</span>
+          <AppIcon name="upload_file" className="text-[28px]" style={{ color: T.primary }} />
           <span className="text-xs font-extrabold" style={{ color: T.textPrimary }}>Upload Signed `.lic` File</span>
           <span className="text-[11px]" style={{ color: T.textMuted }}>Supports `IINVENTIVE_CRM_LIC_V1` `.lic` or `.json`</span>
           <input type="file" accept=".lic,.json,.txt" onChange={handleFileUpload} className="hidden" />

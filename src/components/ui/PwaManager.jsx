@@ -7,6 +7,7 @@ import {
   isRunningStandalone,
   registerPwaServiceWorker,
 } from '../../utils/pwa'
+import AppIcon from './AppIcon'
 
 export default function PwaManager() {
   const [isOnline, setIsOnline] = useState(() =>
@@ -82,9 +83,7 @@ export default function PwaManager() {
             color: T.textPrimary,
           }}
         >
-          <span className="material-symbols-outlined text-[18px]" style={{ color: T.warning }}>
-            wifi_off
-          </span>
+          <AppIcon name="wifi_off" className="text-[18px]" style={{ color: T.warning }} />
           <span>Offline mode — reconnect to sync live CRM updates.</span>
         </div>
       )}
@@ -99,9 +98,7 @@ export default function PwaManager() {
           }}
         >
           <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-[18px]" style={{ color: T.primary }}>
-              system_update
-            </span>
+            <AppIcon name="system_update" className="text-[18px]" style={{ color: T.primary }} />
             <span className="font-semibold">A new version of Iinventive CRM is ready.</span>
           </div>
           <button
@@ -152,7 +149,7 @@ export default function PwaManager() {
               className="p-1.5 rounded-lg cursor-pointer transition-opacity hover:opacity-75"
               style={{ color: T.textMuted }}
             >
-              <span className="material-symbols-outlined text-[16px]">close</span>
+              <AppIcon name="close" className="text-[16px]" />
             </button>
           </div>
         </div>

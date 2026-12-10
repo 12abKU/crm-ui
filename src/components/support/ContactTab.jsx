@@ -1,6 +1,7 @@
 import { T } from '../../constants/theme'
 import { IconMail, IconMessageCircle, IconPhone, IconClock, IconShieldCheck } from '@tabler/icons-react'
 import { PRIORITY_STYLES } from './supportConstants'
+import AppIcon from '../ui/AppIcon'
 
 const CHANNELS = [
     {
@@ -106,7 +107,7 @@ export default function ContactTab() {
                                     color: T.textMuted,
                                     border: `1px solid ${T.border}`,
                                 }}>
-                                <span className="material-symbols-outlined text-[14px]">schedule</span>
+                                <AppIcon name="schedule" className="text-[14px]" />
                                 {actionLabel}
                             </div>
                         )}
@@ -166,8 +167,8 @@ export default function ContactTab() {
                             background: T.surface,
                             border: `1px solid ${T.border}`,
                         }}>
-                        <span className="material-symbols-outlined filled text-[22px]"
-                            style={{ color: T.primary }}>{icon}</span>
+                        <AppIcon name={icon} className="filled text-[22px]"
+                            style={{ color: T.primary }} />
                         <div>
                             <p className="text-sm font-bold" style={{ color: T.textPrimary }}>{label}</p>
                             <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>{sub}</p>

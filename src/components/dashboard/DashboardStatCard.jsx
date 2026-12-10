@@ -1,6 +1,7 @@
 import Skeleton from 'react-loading-skeleton'
 import { T } from '../../constants/theme'
 import { DASHBOARD_ACCENTS, luxeShadow, luxeSurface } from './dashboardDesign'
+import AppIcon from '../ui/AppIcon'
 
 const ICON_COLORS = {
     handshake: { bg: 'rgba(56,189,248,0.12)', color: DASHBOARD_ACCENTS.blue },
@@ -71,12 +72,8 @@ export default function DashboardStatCard({ icon, label, value, sub, loading }) 
                         border: `1px solid ${accent.color}30`,
                     }}
                 >
-                    <span
-                        className="material-symbols-outlined filled text-[16px] sm:text-[18px]"
-                        style={{ color: accent.color }}
-                    >
-                        {icon}
-                    </span>
+                    <AppIcon name={icon} className="filled text-[16px] sm:text-[18px]"
+                        style={{ color: accent.color }} />
                 </div>
 
                 {sub && (

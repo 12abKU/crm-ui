@@ -1,4 +1,5 @@
 import { T } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 export default function QuickDialerModal({ number, onNumberChange, onClose, onCall }) {
     return (
@@ -9,7 +10,7 @@ export default function QuickDialerModal({ number, onNumberChange, onClose, onCa
                 <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold" style={{ color: T.textPrimary }}>Dial a number</h3>
                     <button onClick={onClose} style={{ color: T.textMuted }}>
-                        <span className="material-symbols-outlined text-[18px]">close</span>
+                        <AppIcon name="close" className="text-[18px]" />
                     </button>
                 </div>
                 <input
@@ -22,7 +23,7 @@ export default function QuickDialerModal({ number, onNumberChange, onClose, onCa
                     disabled={!number.trim()}
                     onClick={() => onCall(number)}
                     className="crm-btn-primary w-full flex items-center justify-center gap-2 py-3">
-                    <span className="material-symbols-outlined text-[18px]">call</span>
+                    <AppIcon name="call" className="text-[18px]" />
                     Call
                 </button>
             </div>

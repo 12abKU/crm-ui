@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { T } from '../../constants/theme'
 import { decodeHtml, timeAgo } from './conversationUtils'
+import AppIcon from '../ui/AppIcon'
 
 export default function EmailBubble({ email, onReply }) {
     const [expanded, setExpanded] = useState(false)
@@ -51,9 +52,7 @@ export default function EmailBubble({ email, onReply }) {
                     )}
                     {email.body?.trim().length > 0 && (
                         <div className="flex items-center gap-1 mt-2">
-                            <span className="material-symbols-outlined text-[13px]" style={{ color: isReceived ? T.textMuted : T.primary }}>
-                                {expanded ? 'expand_less' : 'expand_more'}
-                            </span>
+                            <AppIcon name={expanded ? 'expand_less' : 'expand_more'} className="text-[13px]" style={{ color: isReceived ? T.textMuted : T.primary }} />
                             <p className="text-[11px] font-semibold cursor-pointer"
                                 style={{ color: isReceived ? T.textMuted : T.primary }}
                                 onClick={() => {
@@ -73,7 +72,7 @@ export default function EmailBubble({ email, onReply }) {
                         style={{ color: T.textMuted, background: 'transparent' }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.primaryDim; e.currentTarget.style.color = T.primary }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}>
-                        <span className="material-symbols-outlined" style={{ fontSize: 13 }}>reply</span>
+                        <AppIcon name="reply" style={{ fontSize: 13 }} />
                         Reply
                     </button>
                 )}

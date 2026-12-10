@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import api from '../../api'
 import { T } from '../../constants/theme'
 import { useDialog } from '../../contexts/DialogContext'
+import AppIcon from '../ui/AppIcon'
 
 export default function CustomFieldsSettings() {
     const [fields, setFields] = useState([])
@@ -98,7 +99,7 @@ export default function CustomFieldsSettings() {
                     className="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2"
                     style={{ background: T.primary, color: '#fff' }}
                 >
-                    <span className="material-symbols-outlined text-[18px]">add</span>
+                    <AppIcon name="add" className="text-[18px]" />
                     New Field
                 </button>
             </div>
@@ -234,7 +235,7 @@ export default function CustomFieldsSettings() {
                 <div className="p-8 text-center text-sm font-bold" style={{ color: T.textMuted }}>Loading fields...</div>
             ) : fields.length === 0 ? (
                 <div className="p-8 text-center border-2 border-dashed rounded-2xl" style={{ borderColor: T.borderSubtle, background: T.surfaceRaised }}>
-                    <span className="material-symbols-outlined text-4xl mb-2" style={{ color: T.border }}>extension</span>
+                    <AppIcon name="extension" className="text-4xl mb-2" style={{ color: T.border }} />
                     <h3 className="text-sm font-bold" style={{ color: T.textPrimary }}>No Custom Fields</h3>
                     <p className="text-xs mt-1" style={{ color: T.textMuted }}>Click New Field to create dynamic attributes for your CRM entities.</p>
                 </div>
@@ -282,7 +283,7 @@ export default function CustomFieldsSettings() {
                                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                                             title="Delete Field"
                                         >
-                                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                                            <AppIcon name="delete" className="text-[16px]" />
                                         </button>
                                     </td>
                                 </tr>

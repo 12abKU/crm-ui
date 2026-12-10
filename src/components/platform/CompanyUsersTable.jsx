@@ -3,6 +3,7 @@ import { T } from '../../constants/theme'
 import { ROLE_STYLES } from './platformConstants'
 import CustomSelect from '../ui/CustomSelect'
 import { getArchetypeConfig, ARCHETYPE_OPTIONS } from '../../constants/archetypes'
+import AppIcon from '../ui/AppIcon'
 
 export default function CompanyUsersTable({
     users, loading, updating, impersonating,
@@ -174,7 +175,7 @@ export default function CompanyUsersTable({
                                                         style={{ color: '#22c55e', opacity: updating === 'active' + u.id ? 0.4 : 1 }}
                                                         onMouseEnter={e => { e.currentTarget.style.background = 'rgba(34,197,94,0.15)' }}
                                                         onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                                                        <span className="material-symbols-outlined text-[15px] font-bold">check_circle</span>
+                                                        <AppIcon name="check_circle" className="text-[15px] font-bold" />
                                                     </button>
                                                 )}
                                                 <button title="Delete user forever"
@@ -184,7 +185,7 @@ export default function CompanyUsersTable({
                                                     style={{ color: '#DC2626', opacity: updating === 'delForever' + u.id ? 0.4 : 1 }}
                                                     onMouseEnter={e => { e.currentTarget.style.background = T.errorDim }}
                                                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                                                    <span className="material-symbols-outlined text-[16px] font-bold">delete_forever</span>
+                                                    <AppIcon name="delete_forever" className="text-[16px] font-bold" />
                                                 </button>
                                             </div>
                                         )}

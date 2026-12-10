@@ -5,6 +5,7 @@ import SettingsSection from './SettingsSection'
 import RoleBadge from './RoleBadge'
 import api, { extractApiErrorMessage } from '../../api'
 import { updateProfileSession } from '../../store/authSlice'
+import AppIcon from '../ui/AppIcon'
 
 export default function ProfileForm() {
     const dispatch = useDispatch()
@@ -46,9 +47,7 @@ export default function ProfileForm() {
                             borderColor: status.type === 'success' ? `${T.success}30` : `${T.error}30`,
                         }}
                     >
-                        <span className="material-symbols-outlined text-[18px]">
-                            {status.type === 'success' ? 'check_circle' : 'error'}
-                        </span>
+                        <AppIcon name={status.type === 'success' ? 'check_circle' : 'error'} className="text-[18px]" />
                         <span>{status.msg}</span>
                     </div>
                 )}
@@ -119,7 +118,7 @@ export default function ProfileForm() {
                             style={{ borderColor: 'white', borderTopColor: 'transparent' }}
                         />
                     ) : (
-                        <span className="material-symbols-outlined text-[17px]">save</span>
+                        <AppIcon name="save" className="text-[17px]" />
                     )}
                     <span>{loading ? 'Saving Changes...' : 'Save Profile Changes'}</span>
                 </button>

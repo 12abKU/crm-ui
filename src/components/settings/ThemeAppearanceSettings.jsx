@@ -19,6 +19,7 @@ import {
     resetAppearanceConfig,
     applyAppearanceConfig
 } from '../../constants/theme'
+import AppIcon from '../ui/AppIcon'
 
 // Preset popular brand accent swatches
 const QUICK_SWATCHES = [
@@ -142,7 +143,7 @@ export default function ThemeAppearanceSettings() {
                     </button>
                     {savedSuccess && (
                         <span className="text-xs font-bold text-emerald-500 flex items-center gap-1 animate-in fade-in">
-                            <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                            <AppIcon name="check_circle" className="text-[16px]" />
                             Saved & Applied
                         </span>
                     )}
@@ -172,7 +173,7 @@ export default function ThemeAppearanceSettings() {
                                 borderColor: active ? T.primary : T.border,
                             }}
                         >
-                            <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
+                            <AppIcon name={tab.icon} className="text-[16px]" />
                             <span>{tab.label}</span>
                         </button>
                     )
@@ -188,7 +189,7 @@ export default function ThemeAppearanceSettings() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b" style={{ borderColor: T.border }}>
                         <div>
                             <h2 className="text-base font-extrabold flex items-center gap-2" style={{ color: T.textPrimary }}>
-                                <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>text_fields</span>
+                                <AppIcon name="text_fields" className="text-[20px]" style={{ color: T.primary }} />
                                 Typography & Font Studio
                             </h2>
                             <p className="text-xs mt-1" style={{ color: T.textMuted }}>
@@ -358,7 +359,7 @@ export default function ThemeAppearanceSettings() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b" style={{ borderColor: T.border }}>
                         <div>
                             <h2 className="text-base font-extrabold flex items-center gap-2" style={{ color: T.textPrimary }}>
-                                <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>shape_line</span>
+                                <AppIcon name="shape_line" className="text-[20px]" style={{ color: T.primary }} />
                                 Interface Geometry & Card Depth
                             </h2>
                             <p className="text-xs mt-1" style={{ color: T.textMuted }}>
@@ -453,7 +454,7 @@ export default function ThemeAppearanceSettings() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b" style={{ borderColor: T.border }}>
                             <div>
                                 <h2 className="text-base font-extrabold flex items-center gap-2" style={{ color: T.textPrimary }}>
-                                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>contrast</span>
+                                    <AppIcon name="contrast" className="text-[20px]" style={{ color: T.primary }} />
                                     Color Mode
                                 </h2>
                                 <p className="text-xs mt-1" style={{ color: T.textMuted }}>
@@ -474,7 +475,7 @@ export default function ThemeAppearanceSettings() {
                                         borderColor: !isDark ? T.primary : T.border,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[17px]">light_mode</span>
+                                    <AppIcon name="light_mode" className="text-[17px]" />
                                     Light Mode
                                 </button>
 
@@ -490,7 +491,7 @@ export default function ThemeAppearanceSettings() {
                                         borderColor: isDark ? T.primary : T.border,
                                     }}
                                 >
-                                    <span className="material-symbols-outlined text-[17px]">dark_mode</span>
+                                    <AppIcon name="dark_mode" className="text-[17px]" />
                                     Dark Mode
                                 </button>
                             </div>
@@ -508,7 +509,7 @@ export default function ThemeAppearanceSettings() {
                                 }}
                             >
                                 <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-500/10 text-amber-500 border border-amber-500/20 shrink-0">
-                                    <span className="material-symbols-outlined text-[22px]">light_mode</span>
+                                    <AppIcon name="light_mode" className="text-[22px]" />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <h3 className="text-xs font-bold" style={{ color: T.textPrimary }}>Crisp Light Mode</h3>
@@ -517,9 +518,7 @@ export default function ThemeAppearanceSettings() {
                                     </p>
                                 </div>
                                 {!isDark && (
-                                    <span className="material-symbols-outlined text-[20px] font-bold" style={{ color: T.primary }}>
-                                        check_circle
-                                    </span>
+                                    <AppIcon name="check_circle" className="text-[20px] font-bold" style={{ color: T.primary }} />
                                 )}
                             </div>
 
@@ -534,7 +533,7 @@ export default function ThemeAppearanceSettings() {
                                 }}
                             >
                                 <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
-                                    <span className="material-symbols-outlined text-[22px]">dark_mode</span>
+                                    <AppIcon name="dark_mode" className="text-[22px]" />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <h3 className="text-xs font-bold" style={{ color: T.textPrimary }}>Obsidian Dark Mode</h3>
@@ -543,9 +542,7 @@ export default function ThemeAppearanceSettings() {
                                     </p>
                                 </div>
                                 {isDark && (
-                                    <span className="material-symbols-outlined text-[20px] font-bold" style={{ color: T.primary }}>
-                                        check_circle
-                                    </span>
+                                    <AppIcon name="check_circle" className="text-[20px] font-bold" style={{ color: T.primary }} />
                                 )}
                             </div>
                         </div>
@@ -559,7 +556,7 @@ export default function ThemeAppearanceSettings() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b" style={{ borderColor: T.border }}>
                             <div>
                                 <h2 className="text-base font-extrabold flex items-center gap-2" style={{ color: T.textPrimary }}>
-                                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>palette</span>
+                                    <AppIcon name="palette" className="text-[20px]" style={{ color: T.primary }} />
                                     Curated Theme Palettes
                                 </h2>
                                 <p className="text-xs mt-1" style={{ color: T.textMuted }}>
@@ -629,7 +626,7 @@ export default function ThemeAppearanceSettings() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b" style={{ borderColor: T.border }}>
                             <div>
                                 <h2 className="text-base font-extrabold flex items-center gap-2" style={{ color: T.textPrimary }}>
-                                    <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>tune</span>
+                                    <AppIcon name="tune" className="text-[20px]" style={{ color: T.primary }} />
                                     Bespoke Custom Theme Studio
                                 </h2>
                                 <p className="text-xs mt-1" style={{ color: T.textMuted }}>
@@ -762,7 +759,7 @@ export default function ThemeAppearanceSettings() {
                                             boxShadow: `0 8px 20px -4px ${customConfig.primary}50`,
                                         }}
                                     >
-                                        <span className="material-symbols-outlined text-[18px]">check</span>
+                                        <AppIcon name="check" className="text-[18px]" />
                                         Save & Apply Custom Theme
                                     </button>
 
@@ -814,9 +811,7 @@ export default function ThemeAppearanceSettings() {
                                                 className="absolute left-0 top-1/2 -translate-y-1/2 w-1.2 h-5 rounded-r-full"
                                                 style={{ background: customConfig.primary, boxShadow: `0 0 10px ${customConfig.primary}` }}
                                             />
-                                            <span className="material-symbols-outlined text-[18px] filled" style={{ color: customConfig.primary }}>
-                                                dashboard
-                                            </span>
+                                            <AppIcon name="dashboard" className="text-[18px] filled" style={{ color: customConfig.primary }} />
                                             <span>Dashboard (Active)</span>
                                         </div>
                                     </div>
@@ -853,9 +848,7 @@ export default function ThemeAppearanceSettings() {
                                             <span className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color: T.textMuted }}>
                                                 Sample Revenue Card
                                             </span>
-                                            <span className="material-symbols-outlined text-[16px]" style={{ color: customConfig.primary }}>
-                                                trending_up
-                                            </span>
+                                            <AppIcon name="trending_up" className="text-[16px]" style={{ color: customConfig.primary }} />
                                         </div>
                                         <div className="text-lg font-black" style={{ color: customConfig.primary }}>
                                             ₹ 14,85,000
@@ -884,7 +877,7 @@ export default function ThemeAppearanceSettings() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b" style={{ borderColor: T.border }}>
                     <div>
                         <h2 className="text-base font-extrabold flex items-center gap-2" style={{ color: T.textPrimary }}>
-                            <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>preview</span>
+                            <AppIcon name="preview" className="text-[20px]" style={{ color: T.primary }} />
                             Live Enterprise Component Playground
                         </h2>
                         <p className="text-xs mt-1" style={{ color: T.textMuted }}>
@@ -986,9 +979,7 @@ export default function ThemeAppearanceSettings() {
                     </label>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <div className="relative flex-1">
-                            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]" style={{ color: T.textMuted }}>
-                                search
-                            </span>
+                            <AppIcon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]" style={{ color: T.textMuted }} />
                             <input
                                 type="text"
                                 readOnly

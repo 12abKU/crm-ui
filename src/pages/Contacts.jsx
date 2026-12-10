@@ -25,6 +25,7 @@ import api, { extractApiErrorMessage } from '../api'
 import Skeleton from 'react-loading-skeleton'
 import { useDialog } from '../contexts/DialogContext'
 import DynamicFields from '../components/DynamicFields'
+import AppIcon from '../components/ui/AppIcon'
 
 const PAGE_SIZE = 20
 
@@ -318,19 +319,19 @@ export default function Contacts() {
                                 className="crm-btn-ghost whitespace-nowrap shrink-0"
                                 title="Export filtered contacts to CSV"
                             >
-                                <span className="material-symbols-outlined text-[18px]">download</span>
+                                <AppIcon name="download" className="text-[18px]" />
                                 {exportingCsv ? 'Exporting...' : 'Export CSV'}
                             </button>
                             {can.CONTACTS_CREATE && (
                                 <>
                                     <button onClick={() => setImportOpen(true)}
                                         className="crm-btn-ghost whitespace-nowrap shrink-0">
-                                        <span className="material-symbols-outlined text-[18px]">upload</span>
+                                        <AppIcon name="upload" className="text-[18px]" />
                                         Import
                                     </button>
                                     <button onClick={handleOpenModal}
                                         className="crm-btn-primary whitespace-nowrap shrink-0">
-                                        <span className="material-symbols-outlined text-[18px]">add</span>
+                                        <AppIcon name="add" className="text-[18px]" />
                                         Add Contact
                                     </button>
                                 </>
@@ -437,7 +438,7 @@ export default function Contacts() {
                                             {c.account && (
                                                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold"
                                                     style={{ background: T.primaryFaint, color: T.primaryText, border: `1px solid ${T.primary}20` }}>
-                                                    <span className="material-symbols-outlined text-[11px]">business</span>
+                                                    <AppIcon name="business" className="text-[11px]" />
                                                     {c.account.name}
                                                 </span>
                                             )}
@@ -553,7 +554,7 @@ export default function Contacts() {
                         <div className="flex items-center justify-between px-8 py-5"
                             style={{ borderBottom: `1px solid ${T.border}` }}>
                             <div className="flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[20px]" style={{ color: T.primary }}>upload</span>
+                                <AppIcon name="upload" className="text-[20px]" style={{ color: T.primary }} />
                                 <h2 className="text-base font-black tracking-tight" style={{ color: T.textPrimary }}>Import Contacts</h2>
                             </div>
                             <button onClick={() => {
@@ -563,11 +564,11 @@ export default function Contacts() {
                                 setImportError('');
                             }}
                                 disabled={importing}
-                                className="material-symbols-outlined text-[20px] p-1.5 rounded-lg transition-colors"
+                                className="text-[20px] p-1.5 rounded-lg transition-colors inline-flex items-center justify-center"
                                 style={{ color: T.textMuted }}
                                 onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh; e.currentTarget.style.color = T.textPrimary }}
                                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = T.textMuted }}>
-                                close
+                                <AppIcon name="close" />
                             </button>
                         </div>
 
@@ -576,7 +577,7 @@ export default function Contacts() {
                             {importError && (
                                 <div className="px-4 py-3 rounded-xl text-sm font-medium flex items-start gap-2"
                                     style={{ background: T.errorDim, color: T.error }}>
-                                    <span className="material-symbols-outlined text-[16px] mt-0.5">error</span>
+                                    <AppIcon name="error" className="text-[16px] mt-0.5" />
                                     <span className="break-words">{importError}</span>
                                 </div>
                             )}
@@ -586,7 +587,7 @@ export default function Contacts() {
                                 <div className="flex flex-col items-center justify-center py-8 text-center animate-fade-in">
                                     <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
                                         style={{ background: T.successFaint, border: `2px solid ${T.success}` }}>
-                                        <span className="material-symbols-outlined text-[36px]" style={{ color: T.success }}>check</span>
+                                        <AppIcon name="check" className="text-[36px]" style={{ color: T.success }} />
                                     </div>
                                     <h3 className="text-lg font-black mb-2" style={{ color: T.textPrimary }}>Import Complete!</h3>
                                     <p className="text-sm mb-6" style={{ color: T.textSecondary }}>We processed your file successfully.</p>
@@ -632,7 +633,7 @@ export default function Contacts() {
                                     <div className="p-5 rounded-2xl flex flex-col gap-3 text-sm leading-relaxed"
                                         style={{ background: T.primaryFaint, border: `1px solid ${T.border}` }}>
                                         <div className="flex items-center gap-2 font-bold" style={{ color: T.textSecondary }}>
-                                            <span className="material-symbols-outlined text-[18px]">info</span>
+                                            <AppIcon name="info" className="text-[18px]" />
                                             CSV File Requirements
                                         </div>
                                         <ul className="list-disc pl-5 flex flex-col gap-1.5 text-[13px]" style={{ color: T.textSecondary }}>
@@ -652,7 +653,7 @@ export default function Contacts() {
                                             }}
                                             onMouseEnter={e => e.currentTarget.style.background = T.primaryFaint}
                                             onMouseLeave={e => e.currentTarget.style.background = T.surface}>
-                                            <span className="material-symbols-outlined text-[16px]">download</span>
+                                            <AppIcon name="download" className="text-[16px]" />
                                             Download Sample Template
                                         </button>
                                     </div>
@@ -683,7 +684,7 @@ export default function Contacts() {
 
                                         {importFile ? (
                                             <div className="flex flex-col items-center text-center">
-                                                <span className="material-symbols-outlined text-[40px] mb-2" style={{ color: T.primary }}>description</span>
+                                                <AppIcon name="description" className="text-[40px] mb-2" style={{ color: T.primary }} />
                                                 <p className="text-sm font-bold truncate max-w-[280px]" style={{ color: T.textPrimary }}>{importFile.name}</p>
                                                 <p className="text-xs mt-1" style={{ color: T.textSecondary }}>{(importFile.size / 1024).toFixed(1)} KB</p>
                                                 <button
@@ -699,7 +700,7 @@ export default function Contacts() {
                                         ) : (
                                             <label htmlFor="csv-file-upload" className="cursor-pointer flex flex-col items-center text-center">
                                                 <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: T.surfaceHigh }}>
-                                                    <span className="material-symbols-outlined text-[24px]" style={{ color: T.primary }}>cloud_upload</span>
+                                                    <AppIcon name="cloud_upload" className="text-[24px]" style={{ color: T.primary }} />
                                                 </div>
                                                 <p className="text-sm font-bold" style={{ color: T.textPrimary }}>
                                                     Drag and drop your CSV here, or <span style={{ color: T.primary }}>browse</span>
@@ -746,7 +747,7 @@ export default function Contacts() {
                                                 </>
                                             ) : (
                                                 <>
-                                                    <span className="material-symbols-outlined text-[18px]">upload</span>
+                                                    <AppIcon name="upload" className="text-[18px]" />
                                                     Upload & Import
                                                 </>
                                             )}

@@ -7,6 +7,7 @@ import PageHeroBanner from '../components/ui/PageHeroBanner'
 import TeamTab from '../components/dashboard/tabs/TeamTab'
 import api from '../api'
 import { listCache, listCacheSet, isFresh, LIST_TTL, getCachePrefix } from '../utils/cacheUtils'
+import AppIcon from '../components/ui/AppIcon'
 
 export default function Org() {
     const navigate = useNavigate()
@@ -72,9 +73,7 @@ export default function Org() {
                             className="crm-btn-ghost whitespace-nowrap"
                             title="Refresh team metrics"
                         >
-                            <span className={`material-symbols-outlined text-[16px] ${loading ? 'animate-spin' : ''}`}>
-                                refresh
-                            </span>
+                            <AppIcon name="refresh" className={`text-[16px] ${loading ? 'animate-spin' : ''}`} />
                             <span>Refresh Data</span>
                         </button>
                     }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { T, SHADOW } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 export default function ApiErrorToast() {
     const [notice, setNotice] = useState(null)
@@ -24,9 +25,7 @@ export default function ApiErrorToast() {
     return (
         <div className="fixed top-5 right-5 z-[135] w-96 max-w-[calc(100vw-32px)] px-4 py-3 flex items-start gap-3 rounded-xl"
             style={{ background: T.surface, border: `1px solid ${T.errorDim}`, boxShadow: SHADOW.lg }}>
-            <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5" style={{ color: T.error }}>
-                error
-            </span>
+            <AppIcon name="error" className="text-[20px] shrink-0 mt-0.5" style={{ color: T.error }} />
             <div className="min-w-0 flex-1">
                 <p className="text-[12px] font-black uppercase tracking-widest" style={{ color: T.error }}>
                     Request failed
@@ -39,7 +38,7 @@ export default function ApiErrorToast() {
                 style={{ color: T.textMuted }}
                 onMouseEnter={e => { e.currentTarget.style.background = T.surfaceHigh }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
-                <span className="material-symbols-outlined text-[16px]">close</span>
+                <AppIcon name="close" className="text-[16px]" />
             </button>
         </div>
     )

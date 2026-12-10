@@ -1,3 +1,4 @@
+import AppIcon from '../ui/AppIcon'
 ﻿import { T } from '../../constants/theme'
 
 export default function GmailNotConnected({ connecting, onConnect }) {
@@ -5,7 +6,7 @@ export default function GmailNotConnected({ connecting, onConnect }) {
         <div className="flex-1 flex flex-col items-center justify-center gap-5 p-8">
             <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
                 style={{ background: T.primaryDim }}>
-                <span className="material-symbols-outlined text-[30px]" style={{ color: T.primary }}>forum</span>
+                <AppIcon name="forum" className="text-[30px]" style={{ color: T.primary }} />
             </div>
             <div className="text-center max-w-xs">
                 <p className="text-base font-black" style={{ color: T.textPrimary }}>Connect Gmail to view conversations</p>
@@ -16,7 +17,7 @@ export default function GmailNotConnected({ connecting, onConnect }) {
             <button onClick={onConnect} disabled={connecting}
                 className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm"
                 style={{ background: T.primary, color: '#fff', opacity: connecting ? 0.7 : 1, boxShadow: '0 4px 14px 4D' }}>
-                <span className="material-symbols-outlined text-[16px]">mail</span>
+                <AppIcon name="mail" className="text-[16px]" />
                 {connecting ? 'Redirecting...' : 'Connect Gmail'}
             </button>
         </div>

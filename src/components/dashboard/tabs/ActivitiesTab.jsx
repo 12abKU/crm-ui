@@ -4,6 +4,7 @@ import DashboardStatCard from '../DashboardStatCard'
 import { Card, CardTitle, Empty, TabSkeleton } from '../DashboardWidgets'
 import { DASHBOARD_ACCENTS, fmt } from '../dashboardDesign'
 import { BarChart } from '../DashboardCharts'
+import AppIcon from '../../ui/AppIcon'
 
 export default function ActivitiesTab({ data }) {
     const navigate = useNavigate()
@@ -46,8 +47,8 @@ export default function ActivitiesTab({ data }) {
                                         style={{ background: T.surfaceRaised, border: `1px solid ${T.borderSubtle}` }}>
                                         <div className="w-9 h-9 flex items-center justify-center shrink-0"
                                             style={{ borderRadius: 12, background: s.bg, border: `1px solid ${s.color}22` }}>
-                                            <span className="material-symbols-outlined filled text-[14px]"
-                                                style={{ color: s.color }}>{s.icon}</span>
+                                            <AppIcon name={s.icon} className="filled text-[14px]"
+                                                style={{ color: s.color }} />
                                         </div>
                                         <span className="text-xs font-black w-24 shrink-0 uppercase"
                                             style={{ color: T.textSecondary }}>{r.type}</span>

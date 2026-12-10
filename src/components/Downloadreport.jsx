@@ -5,6 +5,7 @@ import { downloadExcelReport } from '../utils/downloadExcelAsync'
 import { T } from '../constants/theme'
 import { isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
 import { useFloating, autoUpdate, offset, flip, shift, FloatingPortal } from '@floating-ui/react'
+import AppIcon from './ui/AppIcon'
 
 // ─── CSV ─────────────────────────────────────────────────────────────────────
 function downloadCSV(stats, name) {
@@ -189,16 +190,10 @@ export default function DownloadReport({ stats }) {
                 className="crm-btn-ghost flex items-center gap-2"
                 disabled={isBusy}
             >
-                <span className="material-symbols-outlined text-[16px]">
-                    {isBusy ? 'hourglass_empty' : 'download'}
-                </span>
+                <AppIcon name={isBusy ? 'hourglass_empty' : 'download'} className="text-[16px]" />
                 {pdfDownloading ? 'Generating PDF...' : excelDownloading ? 'Generating Excel...' : 'Download Report'}
-                <span
-                    className="material-symbols-outlined text-[14px]"
-                    style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                >
-                    expand_more
-                </span>
+                <AppIcon name="expand_more" className="text-[14px]"
+                    style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }} />
             </button>
 
             {open && (
@@ -226,7 +221,7 @@ export default function DownloadReport({ stats }) {
                             onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh || '#f8f9ff'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                         >
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: '#0369a1' }}>visibility</span>
+                            <AppIcon name="visibility" className="text-[18px]" style={{ color: '#0369a1' }} />
                             View PDF
                             <span className="ml-auto text-[10px] font-normal" style={{ color: T.textMuted || '#737686' }}>Open in tab</span>
                         </button>
@@ -240,7 +235,7 @@ export default function DownloadReport({ stats }) {
                             onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh || '#f8f9ff'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                         >
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: '#ba1a1a' }}>picture_as_pdf</span>
+                            <AppIcon name="picture_as_pdf" className="text-[18px]" style={{ color: '#ba1a1a' }} />
                             PDF
                             <span className="ml-auto text-[10px] font-normal" style={{ color: T.textMuted || '#737686' }}>Multi-page</span>
                         </button>
@@ -254,7 +249,7 @@ export default function DownloadReport({ stats }) {
                             onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh || '#f8f9ff'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                         >
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: '#15803d' }}>table_chart</span>
+                            <AppIcon name="table_chart" className="text-[18px]" style={{ color: '#15803d' }} />
                             Excel (.xlsx)
                             <span className="ml-auto text-[10px] font-normal" style={{ color: T.textMuted || '#737686' }}>Styled Workbook</span>
                         </button>
@@ -268,7 +263,7 @@ export default function DownloadReport({ stats }) {
                             onMouseEnter={e => e.currentTarget.style.background = T.surfaceHigh || '#f8f9ff'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                         >
-                            <span className="material-symbols-outlined text-[18px]" style={{ color: '#64748B' }}>text_snippet</span>
+                            <AppIcon name="text_snippet" className="text-[18px]" style={{ color: '#64748B' }} />
                             CSV (.csv)
                             <span className="ml-auto text-[10px] font-normal" style={{ color: T.textMuted || '#737686' }}>Raw data</span>
                         </button>

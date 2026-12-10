@@ -1,5 +1,6 @@
 import React from 'react'
 import { T } from '../../constants/theme'
+import AppIcon from './AppIcon'
 
 /**
  * PageHeroBanner
@@ -74,12 +75,8 @@ export default function PageHeroBanner({
                                 boxShadow: '0 8px 20px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
                             }}
                         >
-                            <span
-                                className="material-symbols-outlined filled text-[20px] sm:text-[26px]"
-                                style={{ color: '#FFFFFF' }}
-                            >
-                                {icon}
-                            </span>
+                            <AppIcon name={icon} className="filled text-[20px] sm:text-[26px]"
+                                style={{ color: '#FFFFFF' }} />
                         </div>
                     )}
 
@@ -135,12 +132,8 @@ export default function PageHeroBanner({
                                     }}
                                 >
                                     {st.icon && (
-                                        <span
-                                            className="material-symbols-outlined text-[16px]"
-                                            style={{ color: st.color || '#FFFFFF' }}
-                                        >
-                                            {st.icon}
-                                        </span>
+                                        <AppIcon name={st.icon} className="text-[16px]"
+                                            style={{ color: st.color || '#FFFFFF' }} />
                                     )}
                                     <div className="flex flex-col">
                                         <span

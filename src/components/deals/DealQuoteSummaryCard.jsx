@@ -8,6 +8,7 @@ import TallyConnectionBadge from './TallyConnectionBadge'
 import BusyConnectionBadge from './BusyConnectionBadge'
 import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import AppIcon from '../ui/AppIcon'
 
 const QUOTE_STATUS_STYLE = {
     DRAFT: { label: 'Draft', bg: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.35)', color: '#64748b' },
@@ -107,7 +108,7 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder, onDealU
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
                 <div className="flex items-center gap-2 flex-wrap">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: T.primaryDim, color: T.primary }}>
-                        <span className="material-symbols-outlined text-[16px]">receipt_long</span>
+                        <AppIcon name="receipt_long" className="text-[16px]" />
                     </div>
                     <h4 className="text-sm font-bold tracking-tight" style={{ color: T.textPrimary }}>Quotation & Line Items</h4>
                     {lineItems.length > 0 && (
@@ -127,7 +128,7 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder, onDealU
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase cursor-pointer"
                             style={{ background: T.warningDim, color: T.warning }}
                         >
-                            <span className="material-symbols-outlined text-[12px]">lock</span>
+                            <AppIcon name="lock" className="text-[12px]" />
                             PRO
                         </button>
                     )}
@@ -142,7 +143,7 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder, onDealU
                                 style={{ color: T.textSecondary }}
                                 title="Preview Quotation PDF"
                             >
-                                <span className="material-symbols-outlined text-[13px]">picture_as_pdf</span>
+                                <AppIcon name="picture_as_pdf" className="text-[13px]" />
                                 PDF
                             </button>
                             <span className="w-px h-3.5" style={{ background: T.borderSubtle }} />
@@ -153,7 +154,7 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder, onDealU
                                 style={{ color: T.primary }}
                                 title="Send Quote via Email or WhatsApp"
                             >
-                                <span className="material-symbols-outlined text-[13px]">send</span>
+                                <AppIcon name="send" className="text-[13px]" />
                                 Send
                             </button>
                         </div>
@@ -166,7 +167,7 @@ export default function DealQuoteSummaryCard({ deal, onOpenQuoteBuilder, onDealU
                             style={{ background: T.primaryDim, color: T.primary }}
                         >
                             <span>Manage Quote</span>
-                            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                            <AppIcon name="arrow_forward" className="text-[14px]" />
                         </button>
                     )}
                 </div>

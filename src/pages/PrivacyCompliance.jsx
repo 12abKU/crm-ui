@@ -7,6 +7,7 @@ import { useDialog } from '../contexts/DialogContext';
 import { Link } from 'react-router-dom';
 import TopBar from '../components/TopBar';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
+import AppIcon from '../components/ui/AppIcon'
 
 export default function PrivacyCompliance() {
     const { confirm, prompt } = useDialog();
@@ -114,7 +115,7 @@ export default function PrivacyCompliance() {
                             className="crm-btn-primary whitespace-nowrap shrink-0"
                             style={{ background: '#EF4444' }}
                         >
-                            <span className="material-symbols-outlined text-[18px]">warning</span>
+                            <AppIcon name="warning" className="text-[18px]" />
                             Log Security Breach
                         </button>
                     }

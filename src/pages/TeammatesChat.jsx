@@ -9,6 +9,7 @@ import DocumentPreviewModal from '../components/documents/DocumentPreviewModal';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import TopBar from '../components/TopBar';
 import StorageLimitBar from '../components/ui/StorageLimitBar';
+import AppIcon from '../components/ui/AppIcon'
 
 const SingleTick = ({ className = '', size = 16, color = 'currentColor' }) => (
   <svg
@@ -92,7 +93,7 @@ const SecureImage = ({ messageId, alt, className, style, onClick }) => {
   if (!src) {
     return (
       <div className="flex items-center justify-center bg-gray-800 text-red-400 text-[10px] w-64 h-40 rounded-lg gap-1.5 select-none">
-        <span className="material-symbols-outlined text-[18px]">broken_image</span>
+        <AppIcon name="broken_image" className="text-[18px]" />
         <span>Failed to load image</span>
       </div>
     );
@@ -166,9 +167,7 @@ const DocumentCard = ({
             <span className="text-xs font-bold text-white leading-tight truncate max-w-[180px]">
               {msg.fileName?.split('.')[0]}
             </span>
-            <span className="material-symbols-outlined text-[28px] text-white/30 shrink-0">
-              {iconName}
-            </span>
+            <AppIcon name={iconName} className="text-[28px] text-white/30 shrink-0" />
           </div>
         </div>
       </div>
@@ -176,9 +175,7 @@ const DocumentCard = ({
       {/* 2. Metadata details row */}
       <div className="p-2.5 flex items-start gap-2 relative">
         <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: iconColor + '20' }}>
-          <span className="material-symbols-outlined text-[20px]" style={{ color: iconColor }}>
-            {iconName}
-          </span>
+          <AppIcon name={iconName} className="text-[20px]" style={{ color: iconColor }} />
         </div>
         <div className="min-w-0 flex-1 pr-12">
           <p className="text-[11px] font-bold truncate leading-tight" style={{ color: isMe ? '#fff' : T.textPrimary }}>
@@ -790,7 +787,7 @@ export default function TeammatesChat() {
               className="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs"
               style={{ background: T.borderSubtle, borderColor: T.border }}
             >
-              <span className="material-symbols-outlined text-[16px] text-gray-400">search</span>
+              <AppIcon name="search" className="text-[16px] text-gray-400" />
               <input
                 type="text"
                 placeholder="Search colleagues..."
@@ -904,7 +901,7 @@ export default function TeammatesChat() {
                     className="md:hidden p-1 mr-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 flex items-center justify-center transition-colors"
                     title="Back to teammates"
                   >
-                    <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+                    <AppIcon name="arrow_back" className="text-[20px]" />
                   </button>
 
                   <div
@@ -942,7 +939,7 @@ export default function TeammatesChat() {
                     className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 cursor-pointer"
                     title="Menu Options"
                   >
-                    <span className="material-symbols-outlined text-[20px]">more_vert</span>
+                    <AppIcon name="more_vert" className="text-[20px]" />
                   </button>
 
                   {/* Dropdown Menu */}
@@ -961,7 +958,7 @@ export default function TeammatesChat() {
                         className="w-full px-4 py-2.5 text-left flex items-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
                         style={{ color: T.textPrimary }}
                       >
-                        <span className="material-symbols-outlined text-[16px]">account_circle</span>
+                        <AppIcon name="account_circle" className="text-[16px]" />
                         Profile
                       </button>
                       <button
@@ -971,7 +968,7 @@ export default function TeammatesChat() {
                         }}
                         className="w-full px-4 py-2.5 text-left flex items-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer text-red-500 hover:text-red-600"
                       >
-                        <span className="material-symbols-outlined text-[16px]">delete_sweep</span>
+                        <AppIcon name="delete_sweep" className="text-[16px]" />
                         Clear Chat
                       </button>
                     </div>
@@ -1002,9 +999,7 @@ export default function TeammatesChat() {
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center gap-2">
-                    <span className="material-symbols-outlined text-[36px]" style={{ color: T.textMuted }}>
-                      forum
-                    </span>
+                    <AppIcon name="forum" className="text-[36px]" style={{ color: T.textMuted }} />
                     <p className="text-xs font-bold" style={{ color: T.textPrimary }}>
                       Say hello to {activeColleague.name}!
                     </p>
@@ -1126,7 +1121,7 @@ export default function TeammatesChat() {
                                   className="max-h-64 max-w-sm w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] rounded-lg"
                                 />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                  <span className="material-symbols-outlined text-white">visibility</span>
+                                  <AppIcon name="visibility" className="text-white" />
                                 </div>
                                 {/* Translucent Metadata Overlay */}
                                 <div
@@ -1174,7 +1169,7 @@ export default function TeammatesChat() {
                                     className="max-h-64 max-w-sm w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] rounded-lg"
                                   />
                                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                    <span className="material-symbols-outlined text-white">visibility</span>
+                                    <AppIcon name="visibility" className="text-white" />
                                   </div>
                                 </div>
                                 
@@ -1321,7 +1316,7 @@ export default function TeammatesChat() {
                   }}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
+                    <AppIcon name="error" className="text-[18px] shrink-0" />
                     <span className="leading-tight">{error}</span>
                   </div>
                   <button
@@ -1331,7 +1326,7 @@ export default function TeammatesChat() {
                     style={{ color: T.error }}
                     title="Dismiss"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <AppIcon name="close" className="text-[16px]" />
                   </button>
                 </div>
               )}
@@ -1380,15 +1375,13 @@ export default function TeammatesChat() {
                       className="flex items-center gap-2 self-start px-3 py-1.5 rounded-full border text-[10px] font-bold"
                       style={{ background: T.primaryFaint, borderColor: T.primary }}
                     >
-                      <span className="material-symbols-outlined text-[14px]" style={{ color: T.primary }}>
-                        {getFileIcon(attachedFile.type)}
-                      </span>
+                      <AppIcon name={getFileIcon(attachedFile.type)} className="text-[14px]" style={{ color: T.primary }} />
                       <span className="truncate max-w-[200px]" style={{ color: T.textPrimary }}>
                         {attachedFile.name}
                       </span>
                       <span className="text-gray-400">({formatFileSize(attachedFile.size)})</span>
                       <button onClick={removeAttachment} className="w-4 h-4 rounded-full flex items-center justify-center hover:bg-black/10 text-gray-500">
-                        <span className="material-symbols-outlined text-[12px]">close</span>
+                        <AppIcon name="close" className="text-[12px]" />
                       </button>
                     </div>
                   )}
@@ -1403,7 +1396,7 @@ export default function TeammatesChat() {
                       style={{ borderColor: T.border }}
                       title="Attach File/Image"
                     >
-                      <span className="material-symbols-outlined text-[20px]">attach_file</span>
+                      <AppIcon name="attach_file" className="text-[20px]" />
                     </button>
                     <input
                       type="file"
@@ -1433,7 +1426,7 @@ export default function TeammatesChat() {
                       className="w-10 h-10 rounded-xl flex items-center justify-center text-white transition-all hover:opacity-90 disabled:opacity-40 shrink-0"
                       style={{ background: T.primary, boxShadow: `0 2px 8px ${T.primary}20` }}
                     >
-                      <span className="material-symbols-outlined text-[20px]">send</span>
+                      <AppIcon name="send" className="text-[20px]" />
                     </button>
                   </form>
                 </div>
@@ -1442,9 +1435,7 @@ export default function TeammatesChat() {
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-12 gap-3">
               <div className="w-16 h-16 rounded-3xl flex items-center justify-center" style={{ background: T.primaryDim }}>
-                <span className="material-symbols-outlined text-[36px]" style={{ color: T.primary }}>
-                  chat_bubble
-                </span>
+                <AppIcon name="chat_bubble" className="text-[36px]" style={{ color: T.primary }} />
               </div>
               <div>
                 <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
@@ -1529,7 +1520,7 @@ export default function TeammatesChat() {
             className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
             style={{ color: T.textPrimary }}
           >
-            <span className="material-symbols-outlined text-[16px]">check_box</span>
+            <AppIcon name="check_box" className="text-[16px]" />
             Select
           </button>
           <button
@@ -1542,7 +1533,7 @@ export default function TeammatesChat() {
             }}
             className="w-full px-4 py-2 text-left flex items-center gap-2 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer text-red-500 hover:text-red-600"
           >
-            <span className="material-symbols-outlined text-[16px]">delete</span>
+            <AppIcon name="delete" className="text-[16px]" />
             Delete
           </button>
         </div>

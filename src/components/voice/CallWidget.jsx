@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { T, SHADOW } from '../../constants/theme'
 import { twilioService } from '../../services/twilioService'
 import api, { extractApiErrorMessage } from '../../api'
+import AppIcon from '../ui/AppIcon'
 
 const fmt = (s) => {
     const m = Math.floor(s / 60).toString().padStart(2, '0')
@@ -83,15 +84,15 @@ function ErrorBanner({ error, onDismiss }) {
     return (
         <div className="mx-4 mt-3 mb-1 px-4 py-3 rounded-2xl flex items-start gap-3"
             style={{ background: error.bg, border: `1px solid ${error.color}22` }}>
-            <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5"
-                style={{ color: error.color }}>{error.icon}</span>
+            <AppIcon name={error.icon} className="text-[20px] shrink-0 mt-0.5"
+                style={{ color: error.color }} />
             <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-black" style={{ color: error.color }}>{error.title}</p>
                 <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: T.textSecondary }}>{error.detail}</p>
             </div>
             {onDismiss && (
                 <button onClick={onDismiss} style={{ color: T.textMuted }}>
-                    <span className="material-symbols-outlined text-[15px]">close</span>
+                    <AppIcon name="close" className="text-[15px]" />
                 </button>
             )}
         </div>
@@ -237,9 +238,7 @@ export default function CallWidget({ contact, onClose, onCallComplete }) {
                                     border: `1px solid ${T.border}`,
                                     color: muted ? T.warning : T.textSecondary
                                 }}>
-                                <span className="material-symbols-outlined text-[22px]">
-                                    {muted ? 'mic_off' : 'mic'}
-                                </span>
+                                <AppIcon name={muted ? 'mic_off' : 'mic'} className="text-[22px]" />
                             </button>
 
                             {/* Hang up */}
@@ -247,13 +246,13 @@ export default function CallWidget({ contact, onClose, onCallComplete }) {
                                 disabled={status === 'completed' || status === 'failed'}
                                 className="w-16 h-16 rounded-full flex items-center justify-center transition-all"
                                 style={{ background: '#DC2626', color: 'white' }}>
-                                <span className="material-symbols-outlined text-[26px]">call_end</span>
+                                <AppIcon name="call_end" className="text-[26px]" />
                             </button>
 
                             {/* Speaker (cosmetic) */}
                             <button className="w-14 h-14 rounded-full flex items-center justify-center"
                                 style={{ background: T.surfaceRaised, border: `1px solid ${T.border}`, color: T.textSecondary }}>
-                                <span className="material-symbols-outlined text-[22px]">volume_up</span>
+                                <AppIcon name="volume_up" className="text-[22px]" />
                             </button>
                         </div>
 
