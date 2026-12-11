@@ -14,6 +14,7 @@ import {
     uploadMigrationFiles,
 } from '../../api/migration'
 import { T } from '../../constants/theme'
+import { useDialog } from '../../contexts/DialogContext'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
 
@@ -64,6 +65,7 @@ const formatBytes = (bytes) => {
 }
 
 export default function DataMigrationWizard({ compact = false }) {
+    const { confirm } = useDialog()
     const role = useSelector(s => s.auth.role)
     const entitlements = useSelector(s => s.auth.entitlements)
     const isAdminOrAbove = role === 'COMPANY_SUPER_ADMIN' || role === 'ADMIN' || role === 'SUPER_ADMIN'
@@ -300,9 +302,13 @@ export default function DataMigrationWizard({ compact = false }) {
     }
 
     const handleRollback = async (jobId) => {
-        if (!window.confirm(`Undo Migration #${jobId}? This will delete ONLY records newly created by this migration in reverse dependency order and reclaim document storage.`)) {
-            return
-        }
+        const isConfirmed = await confirm({
+            title: `Undo Migration #${jobId}`,
+            message: 'This will delete ONLY records newly created by this migration in reverse dependency order and reclaim document storage.',
+            confirmText: 'Undo Migration',
+            confirmColor: T.error,
+        })
+        if (!isConfirmed) return
         setBusy(true)
         try {
             const updated = await rollbackMigrationJob(jobId)
