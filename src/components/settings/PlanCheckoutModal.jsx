@@ -22,7 +22,12 @@ export default function PlanCheckoutModal({
   const hasActiveSub = Boolean(status?.hasActiveSubscription)
   const isSamePlan = status?.planCode === plan?.code && status?.subscriptionStatus === 'ACTIVE'
 
-  const [seatQuantity, setSeatQuantity] = useState(() => Math.max(1, status?.seatQuantity || 1))
+  const isUnlimitedSeats = (plan?.maxUsers ?? 0) >= 999999
+  const [seatQuantity, setSeatQuantity] = useState(() => (
+    isUnlimitedSeats ? 1 : Math.max(1, status?.seatQuantity || 1)
+  ))
+  const effectiveQuantity = isUnlimitedSeats ? 1 : seatQuantity
+  const includedSeatsPerPack = isUnlimitedSeats ? 0 : Math.max(1, plan?.maxUsers || 25)
   const [scheduleAt, setScheduleAt] = useState('now')
   const [quote, setQuote] = useState(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
@@ -39,7 +44,7 @@ export default function PlanCheckoutModal({
     setError('')
     calculateBillingQuote({
       planCode: plan.code,
-      seatQuantity,
+      seatQuantity: effectiveQuantity,
       billingStateCode,
       gstin,
     })
@@ -55,7 +60,7 @@ export default function PlanCheckoutModal({
     return () => {
       mounted = false
     }
-  }, [plan?.code, isFree, seatQuantity, billingStateCode, gstin])
+  }, [plan?.code, isFree, effectiveQuantity, billingStateCode, gstin])
 
   const openRazorpaySubscription = async (checkout) => {
     const ready = await loadRazorpayScript()
@@ -66,6 +71,7 @@ export default function PlanCheckoutModal({
       const rzp = new window.Razorpay({
         key: checkout.keyId,
         subscription_id: checkout.subscriptionId,
+        currency: checkout.currency || 'INR',
         name: 'IInventive CRM',
         description: checkout.planName || plan.name,
         prefill: {
@@ -139,25 +145,26 @@ export default function PlanCheckoutModal({
       }
 
       if (!hasActiveSub) {
-        const checkout = await createSubscriptionCheckout(plan.code, seatQuantity)
+        const checkout = await createSubscriptionCheckout(plan.code, effectiveQuantity)
         await openRazorpaySubscription(checkout)
-        onSuccess(`${plan.name} (${seatQuantity} ${seatQuantity === 1 ? 'seat' : 'seats'}) is now active.`)
+        const packLabel = isUnlimitedSeats ? 'Unlimited seats' : `${effectiveQuantity * includedSeatsPerPack} user seats`
+        onSuccess(`${plan.name} (${packLabel}) is now active.`)
         return
       }
 
-      const res = await changePlanOrSeats(plan.code, seatQuantity, scheduleAt)
+      const res = await changePlanOrSeats(plan.code, effectiveQuantity, scheduleAt)
       if (res.flow === 'NEW_SUBSCRIPTION' && res.checkout) {
         await openRazorpaySubscription(res.checkout)
         onSuccess(`${plan.name} subscription activated.`)
       } else if (res.flow === 'DELTA_ORDER') {
         await openRazorpayOrder(res)
-        onSuccess(`Upgraded cleanly to ${plan.name} (${seatQuantity} seats).`)
+        onSuccess(`Upgraded cleanly to ${plan.name} (${isUnlimitedSeats ? 'Unlimited seats' : `${effectiveQuantity * includedSeatsPerPack} user seats`}).`)
       } else if (res.flow === 'SCHEDULED_CYCLE_END') {
         onSuccess(`${plan.name} change scheduled for your next billing cycle.`)
       } else if (res.flow === 'NO_CHANGE') {
-        onSuccess('Your subscription already matches this plan and seat count.')
+        onSuccess('Your subscription already matches this plan and seat pack.')
       } else {
-        onSuccess(`Updated subscription to ${plan.name} (${seatQuantity} ${seatQuantity === 1 ? 'seat' : 'seats'}).`)
+        onSuccess(`Updated subscription to ${plan.name} (${isUnlimitedSeats ? 'Unlimited seats' : `${effectiveQuantity * includedSeatsPerPack} user seats`}).`)
       }
     } catch (err) {
       if (err?.message !== 'Checkout dismissed' && err?.message !== 'Upgrade checkout dismissed') {
@@ -218,35 +225,46 @@ export default function PlanCheckoutModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-3.5 rounded-xl border" style={{ borderColor: T.border, background: T.surfaceHigh }}>
               <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-2" style={{ color: T.textMuted }}>
-                Subscription Units / Seats
+                {isUnlimitedSeats ? 'Seat Allocation' : `Plan Packs (× ${includedSeatsPerPack} seats each)`}
               </label>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSeatQuantity((q) => Math.max(1, q - 1))}
-                  className="w-8 h-8 rounded-lg border font-black text-sm cursor-pointer"
-                  style={{ borderColor: T.border, color: T.textPrimary, background: T.surface }}
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  min={1}
-                  max={1000}
-                  value={seatQuantity}
-                  onChange={(e) => setSeatQuantity(Math.max(1, Math.min(1000, Number(e.target.value) || 1)))}
-                  className="w-full text-center py-1.5 rounded-lg border text-sm font-black"
-                  style={{ borderColor: T.border, background: T.surface, color: T.textPrimary }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setSeatQuantity((q) => Math.min(1000, q + 1))}
-                  className="w-8 h-8 rounded-lg border font-black text-sm cursor-pointer"
-                  style={{ borderColor: T.border, color: T.textPrimary, background: T.surface }}
-                >
-                  +
-                </button>
-              </div>
+              {isUnlimitedSeats ? (
+                <div className="py-1.5 text-xs font-extrabold" style={{ color: T.textPrimary }}>
+                  Unlimited seats included (1 org subscription)
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSeatQuantity((q) => Math.max(1, q - 1))}
+                      className="w-8 h-8 rounded-lg border font-black text-sm cursor-pointer"
+                      style={{ borderColor: T.border, color: T.textPrimary, background: T.surface }}
+                    >
+                      -
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      value={seatQuantity}
+                      onChange={(e) => setSeatQuantity(Math.max(1, Math.min(1000, Number(e.target.value) || 1)))}
+                      className="w-full text-center py-1.5 rounded-lg border text-sm font-black"
+                      style={{ borderColor: T.border, background: T.surface, color: T.textPrimary }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSeatQuantity((q) => Math.min(1000, q + 1))}
+                      className="w-8 h-8 rounded-lg border font-black text-sm cursor-pointer"
+                      style={{ borderColor: T.border, color: T.textPrimary, background: T.surface }}
+                    >
+                      +
+                    </button>
+                  </div>
+                  <p className="text-[11px] font-semibold mt-1.5" style={{ color: T.textMuted }}>
+                    {effectiveQuantity * includedSeatsPerPack} total user seats
+                  </p>
+                </>
+              )}
             </div>
 
             <div className="p-3.5 rounded-xl border" style={{ borderColor: T.border, background: T.surfaceHigh }}>
@@ -288,11 +306,11 @@ export default function PlanCheckoutModal({
         {!isFree ? (
           <div className="p-4 rounded-xl border space-y-2 text-xs" style={{ borderColor: T.border, background: T.surfaceHigh }}>
             <div className="flex items-center justify-between font-bold" style={{ color: T.textPrimary }}>
-              <span>{plan.name} × {seatQuantity}</span>
+              <span>{plan.name}{isUnlimitedSeats ? '' : ` × ${effectiveQuantity}`}</span>
               <span>
                 {quoteLoading
                   ? 'Calculating...'
-                  : `₹${Number(quote?.baseAmountInr ?? (plan.amountInr * seatQuantity)).toLocaleString('en-IN')}`}
+                  : `₹${Number(quote?.baseAmountInr ?? (plan.amountInr * effectiveQuantity)).toLocaleString('en-IN')}`}
               </span>
             </div>
             {quote && (
@@ -317,9 +335,12 @@ export default function PlanCheckoutModal({
               </>
             )}
             <div className="pt-2 border-t flex items-center justify-between text-sm font-black" style={{ borderColor: T.border, color: T.textPrimary }}>
-              <span>Total Payable ({cycleLabel}ly · SAC {quote?.sacCode || plan.sacCode})</span>
-              <span>₹{Number(quote?.totalAmountInr ?? (plan.totalAmountInr * seatQuantity)).toLocaleString('en-IN')}</span>
+              <span>Total Payable ({cycleLabel}ly · INR · SAC {quote?.sacCode || plan.sacCode})</span>
+              <span>₹{Number(quote?.totalAmountInr ?? (plan.totalAmountInr * effectiveQuantity)).toLocaleString('en-IN')}</span>
             </div>
+            <p className="text-[11px]" style={{ color: T.textMuted }}>
+              Domestic INR billing only (UPI, Indian cards, NetBanking, eNACH).
+            </p>
             {!status?.selfServeBillingAvailable && (
               <p className="text-[11px] font-semibold pt-1" style={{ color: '#F59E0B' }}>
                 Online checkout requires <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> configured on your backend.

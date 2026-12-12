@@ -38,6 +38,7 @@ export default function BillingSettings() {
   const [invoices, setInvoices] = useState([])
   const [interval, setInterval] = useState('MONTHLY')
   const [loading, setLoading] = useState(true)
+  const [renderedAtMs] = useState(() => Date.now())
   const [busyAction, setBusyAction] = useState('')
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [selectedPlanForModal, setSelectedPlanForModal] = useState(null)
@@ -173,6 +174,44 @@ export default function BillingSettings() {
         >
           <span>{feedback.text}</span>
           <button onClick={() => setFeedback(null)} className="text-xs underline cursor-pointer">Dismiss</button>
+        </div>
+      )}
+
+      {(status?.isTrialing && status?.trialEndsAt && new Date(status.trialEndsAt).getTime() <= renderedAtMs) && (
+        <div className="p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          style={{ background: 'rgba(245,158,11,0.08)', borderColor: '#F59E0B' }}>
+          <div>
+            <p className="text-sm font-extrabold" style={{ color: '#F59E0B' }}>
+              14-Day Pro Trial Ended — Action Required
+            </p>
+            <p className="text-xs mt-1" style={{ color: T.textMuted }}>
+              Switch to the Free Starter tier to resume with base quotas, or upgrade to Pro/Enterprise with domestic INR + GST billing.
+            </p>
+          </div>
+          {isAdmin && (
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {plans.find((p) => p.tier === 'FREE') && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlanForModal(plans.find((p) => p.tier === 'FREE'))}
+                  className="px-4 py-2 rounded-xl border text-xs font-extrabold cursor-pointer"
+                  style={{ borderColor: T.border, background: T.surface, color: T.textPrimary }}
+                >
+                  Switch to Free
+                </button>
+              )}
+              {(plans.find((p) => p.tier === 'PRO' && p.billingInterval === interval) || plans.find((p) => p.tier === 'PRO')) && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlanForModal(plans.find((p) => p.tier === 'PRO' && p.billingInterval === interval) || plans.find((p) => p.tier === 'PRO'))}
+                  className="px-4 py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer"
+                  style={{ background: T.primary }}
+                >
+                  Upgrade to Pro
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 
