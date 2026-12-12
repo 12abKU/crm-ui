@@ -463,44 +463,49 @@ export default function TallySettings() {
 
                 {/* Local Desktop Agent Key Info Card */}
                 {config.syncMode === 'LOCAL_AGENT' && config.agentApiKey && (
-                    <div className="p-4 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style={{ background: T.surfaceHigh, borderColor: T.borderSubtle }}>
-                        <div>
-                            <p className="text-xs font-bold" style={{ color: T.textPrimary }}>Local Bridge Agent API Key</p>
-                            <p className="text-[11px] font-mono mt-0.5" style={{ color: T.textMuted }}>
-                                {showApiKey ? config.agentApiKey : '••••••••••••••••••••••••••••••••'}
-                            </p>
+                    <div className="p-4 rounded-xl border flex flex-col gap-2.5" style={{ background: T.surfaceHigh, borderColor: T.borderSubtle }}>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div>
+                                <p className="text-xs font-bold" style={{ color: T.textPrimary }}>Local Bridge Agent API Key</p>
+                                <p className="text-[11px] font-mono mt-0.5" style={{ color: T.textMuted }}>
+                                    {showApiKey ? config.agentApiKey : '••••••••••••••••••••••••••••••••'}
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <a
+                                    href="/TallyBridge.zip"
+                                    download="TallyBridge.zip"
+                                    className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer flex items-center gap-1"
+                                    style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                                    title="Download Windows Desktop Bridge"
+                                >
+                                    <AppIcon name="download" className="text-[14px]" />
+                                    Download Bridge (.zip)
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowApiKey(!showApiKey)}
+                                    className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
+                                    style={{ background: T.surface, borderColor: T.border, color: T.textSecondary }}
+                                >
+                                    {showApiKey ? 'Hide' : 'Reveal'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleCopyApiKey}
+                                    className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1"
+                                    style={{ background: T.primary }}
+                                    onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
+                                    onMouseLeave={e => e.currentTarget.style.background = T.primary}
+                                >
+                                    <AppIcon name={copiedKey ? 'check' : 'content_copy'} className="text-[14px]" />
+                                    {copiedKey ? 'Copied!' : 'Copy Key'}
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <a
-                                href="/TallyBridge.zip"
-                                download="TallyBridge.zip"
-                                className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer flex items-center gap-1"
-                                style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                                title="Download Windows Desktop Bridge"
-                            >
-                                <AppIcon name="download" className="text-[14px]" />
-                                Download Bridge (.zip)
-                            </a>
-                            <button
-                                type="button"
-                                onClick={() => setShowApiKey(!showApiKey)}
-                                className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
-                                style={{ background: T.surface, borderColor: T.border, color: T.textSecondary }}
-                            >
-                                {showApiKey ? 'Hide' : 'Reveal'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleCopyApiKey}
-                                className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1"
-                                style={{ background: T.primary }}
-                                onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
-                                onMouseLeave={e => e.currentTarget.style.background = T.primary}
-                            >
-                                <AppIcon name={copiedKey ? 'check' : 'content_copy'} className="text-[14px]" />
-                                {copiedKey ? 'Copied!' : 'Copy Key'}
-                            </button>
-                        </div>
+                        <p className="text-[11px] pt-2 border-t leading-relaxed" style={{ borderColor: T.borderSubtle, color: T.textMuted }}>
+                            <strong style={{ color: T.textPrimary }}>Windows Setup:</strong> Before extracting, right-click <code className="font-mono">TallyBridge.zip</code> → <strong>Properties</strong> → tick <strong>Unblock</strong> → <strong>OK</strong>. Then extract the folder and open <code className="font-mono">Launch-Tally-Bridge.bat</code> (Java included, no Admin needed).
+                        </p>
                     </div>
                 )}
             </div>
