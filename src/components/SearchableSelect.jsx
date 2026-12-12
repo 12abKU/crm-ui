@@ -33,6 +33,11 @@ export default function SearchableSelect({
     const floatingElRef = useRef(null)
     const inputRef = useRef(null)
     const requestIdRef = useRef(0)
+    const onSearchRef = useRef(onSearch)
+
+    useEffect(() => {
+        onSearchRef.current = onSearch
+    }, [onSearch])
 
     const isToolbar = !label && !compact
 
@@ -79,7 +84,7 @@ export default function SearchableSelect({
 
     useEffect(() => {
         requestIdRef.current += 1
-        if (!open || !onSearch) return
+        if (!open || !onSearchRef.current) return
 
         const q = search.trim()
         const requestId = requestIdRef.current
@@ -94,9 +99,9 @@ export default function SearchableSelect({
         }
 
         const timer = setTimeout(() => {
-            if (requestId !== requestIdRef.current) return
+            if (requestId !== requestIdRef.current || !onSearchRef.current) return
             setRemoteLoading(true)
-            Promise.resolve(onSearch(q))
+            Promise.resolve(onSearchRef.current(q))
                 .then(result => {
                     if (requestId === requestIdRef.current) {
                         setRemoteOptions(Array.isArray(result) ? result : [])
@@ -111,9 +116,12 @@ export default function SearchableSelect({
         }, searchDelay)
 
         return () => clearTimeout(timer)
-    }, [open, search, onSearch, searchDelay, minSearchLength])
+    }, [open, search, searchDelay, minSearchLength])
 
-    const displayOptions = onSearch ? remoteOptions : options
+    const hasRemoteSource = Boolean(onSearch)
+    const displayOptions = hasRemoteSource
+        ? (remoteOptions.length > 0 || search.trim() !== '' ? remoteOptions : options)
+        : options
     let filtered = onSearch
         ? displayOptions.slice(0, maxItems)
         : options.filter(o =>
@@ -186,7 +194,7 @@ export default function SearchableSelect({
                             </div>
                         </div>
                         <div style={{ maxHeight: 240, overflowY: 'auto' }}>
-                            {isLoading ? (
+                            {isLoading && (filtered.length === 0 || search.trim() !== '') ? (
                                 <div className="flex items-center justify-center py-6 gap-2">
                                     <div className="w-4 h-4 rounded-full border-2 animate-spin" style={{ borderColor: T.primary, borderTopColor: 'transparent' }} />
                                     <span className="text-xs" style={{ color: T.textMuted }}>Loading...</span>

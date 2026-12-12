@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
@@ -120,6 +120,10 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
     const [lineItems, setLineItems] = useState([])
     const [inventory, setInventory] = useState([])
+    const inventoryRef = useRef([])
+    useEffect(() => {
+        inventoryRef.current = inventory
+    }, [inventory])
     const [locations, setLocations] = useState([])
     const [defaultLocation, setDefaultLocation] = useState('')
     const [sellerGstin, setSellerGstin] = useState('')
@@ -221,16 +225,17 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
         } catch (err) {
             console.error('Inventory search failed, using cached catalog:', err)
             const qLower = trimmed.toLowerCase()
+            const cached = inventoryRef.current
             const localMatches = qLower
-                ? inventory.filter(inv =>
+                ? cached.filter(inv =>
                     inv.itemName.toLowerCase().includes(qLower) ||
                     (inv.partNumber || '').toLowerCase().includes(qLower) ||
                     (inv.hsnCode || '').toLowerCase().includes(qLower)
                   )
-                : inventory
+                : cached
             return localMatches.map(toInventoryOption)
         }
-    }, [isBusy, inventory])
+    }, [isBusy])
 
     const handleRefreshLiveInventory = async () => {
         if (!erpUnlocked) {
@@ -270,14 +275,17 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
     // Auto-refresh when ERP reconnects
     useEffect(() => {
+        const wasConnected = prevConnected
+        if (wasConnected !== isConnected) {
+            setPrevConnected(isConnected)
+        }
         if (!erpUnlocked || isNone) return
-        if (!prevConnected && isConnected) {
+        if (!wasConnected && isConnected) {
             setLiveBanner(`🟢 ${erpLabel} is now Online! Live stock and inventory loaded.`)
             const timer = setTimeout(() => setLiveBanner(null), 5000)
             fetchCatalogAndLocations().catch(() => {})
             return () => clearTimeout(timer)
         }
-        setPrevConnected(isConnected)
     }, [isConnected, prevConnected, isNone, erpLabel, erpUnlocked, fetchCatalogAndLocations])
 
     // Load initial data (always load saved quote line items; load ERP catalog/locations only if erpSync is licensed)
