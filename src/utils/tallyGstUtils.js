@@ -11,8 +11,10 @@ export function checkGodownAvailability(item, requestedGodown, requestedQty) {
             shortfall: Number(requestedQty) || 0,
         }
     }
-    const godown = item.godowns?.find(g => g.godownName === requestedGodown)
-        || item.godownBalances?.find(g => g.godownName === requestedGodown)
+    const targetGodown = String(requestedGodown || '').trim().toLowerCase()
+    const matchName = (g) => String(g?.godownName || '').trim().toLowerCase() === targetGodown
+    const godown = item.godowns?.find(matchName)
+        || item.godownBalances?.find(matchName)
     const availableStock = godown ? (godown.balance ?? godown.closingBalance ?? 0) : 0
     const req = Number(requestedQty) || 0
     const isAvailable = availableStock >= req
@@ -79,8 +81,16 @@ export function computeGstSplit(sellerGstin, buyerGstin, taxableAmount, gstRate)
     }
 }
 
-export function computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems = []) {
-    const base = computeGstSplit(sellerGstin, buyerGstin, 0, 0)
+export function computeMixedQuoteSummary(
+    sellerGstin,
+    buyerGstin,
+    lineItems = [],
+    sellerStateCode = '',
+    buyerStateCode = ''
+) {
+    const effectiveSeller = (sellerGstin && sellerGstin.length >= 2) ? sellerGstin : (sellerStateCode || '')
+    const effectiveBuyer = (buyerGstin && buyerGstin.length >= 2) ? buyerGstin : (buyerStateCode || '')
+    const base = computeGstSplit(effectiveSeller, effectiveBuyer, 0, 0)
     let totalGross = 0
     let totalDiscount = 0
     let totalTaxable = 0
@@ -95,10 +105,10 @@ export function computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems = []
         const discPct = Number(item.discountPercent) || 0
         const { gross, discount, taxable } = computeLineItemAmounts(qty, rate, discPct)
         const rawRate = item.taxRate ?? item.gstRate
-        const gstRate = (rawRate !== '' && rawRate != null) ? Number(rawRate) : 18.0
+        const gstRate = (rawRate !== '' && rawRate != null) ? Number(rawRate) : 0
         rates.add(gstRate)
 
-        const split = computeGstSplit(sellerGstin, buyerGstin, taxable, gstRate)
+        const split = computeGstSplit(effectiveSeller, effectiveBuyer, taxable, gstRate)
         totalGross += gross
         totalDiscount += discount
         totalTaxable += taxable

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
@@ -15,6 +15,62 @@ import BusyConnectionBadge from './BusyConnectionBadge'
 import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
+import SearchableSelect from '../SearchableSelect'
+
+const resolveLocationName = (loc) => {
+    if (!loc) return ''
+    if (typeof loc === 'string') return loc
+    return loc.centerName || loc.materialCenterName || loc.godownName || loc.name || ''
+}
+
+const normalizeInventoryItem = (inv) => {
+    const itemName = inv?.itemName || inv?.busyItemName || inv?.tallyItemName || inv?.name || ''
+    const candidates = [inv?.closingRate, inv?.standardSellingPrice, inv?.sellingPrice, inv?.salePrice]
+    const resolvedRate = candidates.map(Number).find(n => Number.isFinite(n) && n > 0) || 0
+    const rawTax = inv?.gstRate ?? inv?.taxRate
+    const resolvedGstRate = (rawTax !== '' && rawTax != null) ? Number(rawTax) : 0
+    const balances = inv?.materialCenterBalances || inv?.materialCenters || inv?.centerBalances || inv?.godowns || inv?.godownBalances || []
+    return {
+        ...inv,
+        itemName,
+        partNumber: inv?.partNumber || inv?.itemCode || inv?.sku || '',
+        hsnCode: inv?.hsnCode || '',
+        unit: inv?.baseUnit || inv?.unit || inv?.uom || '',
+        resolvedRate,
+        resolvedGstRate,
+        balances: Array.isArray(balances) ? balances : [],
+    }
+}
+
+const mergeInventoryItems = (existing, incoming) => {
+    const map = new Map()
+    for (const item of existing) {
+        if (item?.itemName) map.set(item.itemName, item)
+    }
+    for (const item of incoming) {
+        if (item?.itemName) map.set(item.itemName, item)
+    }
+    return Array.from(map.values())
+}
+
+const toInventoryOption = (inv) => {
+    const name = inv.itemName || ''
+    const meta = []
+    if (inv.partNumber) meta.push(`Part: ${inv.partNumber}`)
+    if (inv.hsnCode) meta.push(`HSN: ${inv.hsnCode}`)
+    if (inv.resolvedRate > 0) meta.push(`₹${inv.resolvedRate.toLocaleString('en-IN')}`)
+    const bal = inv.closingBalance ?? inv.balance
+    if (bal != null) {
+        const unitSuffix = inv.unit ? ` ${inv.unit}` : ''
+        meta.push(`Stock: ${bal}${unitSuffix}`)
+    }
+    return {
+        id: name,
+        label: name,
+        sublabel: meta.join(' • '),
+        item: inv,
+    }
+}
 
 /**
  * DealQuoteBuilder
@@ -57,7 +113,6 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
     const erpLabel = isBusy ? 'BUSY ERP' : (isTally ? 'TallyPrime' : 'CRM')
     const locationHeader = isBusy ? 'Material Center / Store' : 'Godown / Warehouse'
-    const defaultLocation = isBusy ? 'Main Store' : 'Main Location'
 
     const [offlineModeChoice, setOfflineModeChoice] = useState('cached') // 'cached' | 'wait'
     const [liveBanner, setLiveBanner] = useState(null)
@@ -66,7 +121,9 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     const [lineItems, setLineItems] = useState([])
     const [inventory, setInventory] = useState([])
     const [locations, setLocations] = useState([])
+    const [defaultLocation, setDefaultLocation] = useState('')
     const [sellerGstin, setSellerGstin] = useState('')
+    const [sellerStateCode, setSellerStateCode] = useState('')
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
@@ -114,6 +171,67 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
         }
     }, [companyId, erpUnlocked])
 
+    const inventoryOptions = useMemo(() => inventory.map(toInventoryOption), [inventory])
+
+    const resolveFallbackLocation = useCallback((cfg = {}, locList = []) => {
+        const cfgDefault = cfg?.defaultGodown || cfg?.defaultMaterialCenter || ''
+        if (cfgDefault) return cfgDefault
+        const flaggedDefault = locList.find(l => l?.isDefault)
+        return resolveLocationName(flaggedDefault) || resolveLocationName(locList[0]) || ''
+    }, [])
+
+    const fetchCatalogAndLocations = useCallback(async (searchQuery = '') => {
+        const params = { size: 50 }
+        if (searchQuery && searchQuery.trim()) params.search = searchQuery.trim()
+        const [invRes, locRes] = await Promise.allSettled([
+            isBusy ? busyAPI.getItems(params) : tallyAPI.getInventory(params),
+            isBusy ? busyAPI.getMaterialCenters() : tallyAPI.getGodowns(),
+        ])
+        let normalizedInv = []
+        if (invRes.status === 'fulfilled') {
+            const raw = invRes.value?.data || invRes.value || []
+            normalizedInv = (Array.isArray(raw) ? raw : [])
+                .map(normalizeInventoryItem)
+                .filter(i => i.itemName)
+            setInventory(prev => mergeInventoryItems(prev, normalizedInv))
+        }
+        let locList = []
+        if (locRes.status === 'fulfilled') {
+            const rawLocs = locRes.value?.data || locRes.value || []
+            locList = Array.isArray(rawLocs) ? rawLocs : []
+            setLocations(locList)
+        }
+        return { normalizedInv, locList }
+    }, [isBusy])
+
+    const handleSearchInventory = useCallback(async (query) => {
+        const trimmed = (query || '').trim()
+        try {
+            const params = { size: 50 }
+            if (trimmed) params.search = trimmed
+            const res = await (isBusy ? busyAPI.getItems(params) : tallyAPI.getInventory(params))
+            const raw = res?.data || res || []
+            const normalized = (Array.isArray(raw) ? raw : [])
+                .map(normalizeInventoryItem)
+                .filter(i => i.itemName)
+            if (normalized.length > 0) {
+                setInventory(prev => mergeInventoryItems(prev, normalized))
+            }
+            return normalized.map(toInventoryOption)
+        } catch (err) {
+            console.error('Inventory search failed, using cached catalog:', err)
+            const qLower = trimmed.toLowerCase()
+            const localMatches = qLower
+                ? inventory.filter(inv =>
+                    inv.itemName.toLowerCase().includes(qLower) ||
+                    (inv.partNumber || '').toLowerCase().includes(qLower) ||
+                    (inv.hsnCode || '').toLowerCase().includes(qLower)
+                  )
+                : inventory
+            return localMatches.map(toInventoryOption)
+        }
+    }, [isBusy, inventory])
+
     const handleRefreshLiveInventory = async () => {
         if (!erpUnlocked) {
             const meta = resolveFeatureMeta(entitlements, 'erpSync', 'Accounting & ERP Bridge')
@@ -122,43 +240,26 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
         }
         setRefreshing(true)
         try {
-            if (isBusy) {
-                dispatch(fetchBusyConnectionStatus(true))
-                const [invRes, mcRes] = await Promise.allSettled([
-                    busyAPI.getItems({ size: 100 }),
-                    busyAPI.getMaterialCenters(),
-                ])
-                if (invRes.status === 'fulfilled') {
-                    const invList = invRes.value?.data || invRes.value || []
-                    setInventory((Array.isArray(invList) ? invList : []).map(inv => ({
-                        ...inv,
-                        itemName: inv.itemName || inv.busyItemName || inv.name || '',
-                    })))
-                }
-                if (mcRes.status === 'fulfilled') {
-                    const mcList = mcRes.value?.data || mcRes.value || []
-                    setLocations(Array.isArray(mcList) ? mcList : [])
-                }
-                setLiveBanner('🟢 Live BUSY catalog and Material Center stock refreshed!')
-            } else {
-                dispatch(fetchTallyConnectionStatus(true))
-                const [invRes, godownsRes] = await Promise.allSettled([
-                    tallyAPI.getInventory({ size: 100 }),
-                    tallyAPI.getGodowns(),
-                ])
-                if (invRes.status === 'fulfilled') {
-                    const invList = invRes.value?.data || invRes.value || []
-                    setInventory((Array.isArray(invList) ? invList : []).map(inv => ({
-                        ...inv,
-                        itemName: inv.itemName || inv.tallyItemName || '',
-                    })))
-                }
-                if (godownsRes.status === 'fulfilled') {
-                    const gList = godownsRes.value?.data || godownsRes.value || []
-                    setLocations(Array.isArray(gList) ? gList : [])
-                }
-                setLiveBanner('🟢 Live Tally catalog and warehouse stock refreshed!')
+            if (isBusy) dispatch(fetchBusyConnectionStatus(true))
+            else dispatch(fetchTallyConnectionStatus(true))
+
+            const [catalogRes, configRes] = await Promise.allSettled([
+                fetchCatalogAndLocations(),
+                (isBusy ? busyAPI : tallyAPI).getConfig(),
+            ])
+            if (configRes.status === 'fulfilled') {
+                const cfg = configRes.value?.data || configRes.value || {}
+                setSellerGstin(cfg.companyGstin || '')
+                setSellerStateCode(cfg.stateCode || '')
+                const locs = catalogRes.status === 'fulfilled' ? catalogRes.value.locList : locations
+                const fallbackLoc = resolveFallbackLocation(cfg, locs)
+                if (fallbackLoc) setDefaultLocation(fallbackLoc)
             }
+            setLiveBanner(
+                isBusy
+                    ? '🟢 Live BUSY catalog and Material Center stock refreshed!'
+                    : '🟢 Live Tally catalog and warehouse stock refreshed!'
+            )
             setTimeout(() => setLiveBanner(null), 4000)
         } catch (err) {
             console.error('Failed to refresh inventory:', err)
@@ -169,50 +270,15 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
     // Auto-refresh when ERP reconnects
     useEffect(() => {
-        if (!erpUnlocked) return
+        if (!erpUnlocked || isNone) return
         if (!prevConnected && isConnected) {
             setLiveBanner(`🟢 ${erpLabel} is now Online! Live stock and inventory loaded.`)
             const timer = setTimeout(() => setLiveBanner(null), 5000)
-
-            if (isBusy) {
-                Promise.allSettled([
-                    busyAPI.getItems({ size: 100 }),
-                    busyAPI.getMaterialCenters(),
-                ]).then(([invRes, mcRes]) => {
-                    if (invRes.status === 'fulfilled') {
-                        const invList = invRes.value?.data || invRes.value || []
-                        setInventory((Array.isArray(invList) ? invList : []).map(inv => ({
-                            ...inv,
-                            itemName: inv.itemName || inv.busyItemName || inv.name || '',
-                        })))
-                    }
-                    if (mcRes.status === 'fulfilled') {
-                        const mcList = mcRes.value?.data || mcRes.value || []
-                        setLocations(Array.isArray(mcList) ? mcList : [])
-                    }
-                })
-            } else {
-                Promise.allSettled([
-                    tallyAPI.getInventory({ size: 100 }),
-                    tallyAPI.getGodowns(),
-                ]).then(([invRes, godownsRes]) => {
-                    if (invRes.status === 'fulfilled') {
-                        const invList = invRes.value?.data || invRes.value || []
-                        setInventory((Array.isArray(invList) ? invList : []).map(inv => ({
-                            ...inv,
-                            itemName: inv.itemName || inv.tallyItemName || '',
-                        })))
-                    }
-                    if (godownsRes.status === 'fulfilled') {
-                        const gList = godownsRes.value?.data || godownsRes.value || []
-                        setLocations(Array.isArray(gList) ? gList : [])
-                    }
-                })
-            }
+            fetchCatalogAndLocations().catch(() => {})
             return () => clearTimeout(timer)
         }
         setPrevConnected(isConnected)
-    }, [isConnected, prevConnected, isBusy, erpLabel, erpUnlocked])
+    }, [isConnected, prevConnected, isNone, erpLabel, erpUnlocked, fetchCatalogAndLocations])
 
     // Load initial data (always load saved quote line items; load ERP catalog/locations only if erpSync is licensed)
     useEffect(() => {
@@ -228,21 +294,36 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
                 const [summaryRes, invRes, locsRes, configRes] = await Promise.allSettled([
                     tallyAPI.getDealQuoteSummary(deal.id),
-                    erpUnlocked ? (isBusy ? busyAPI.getItems({ size: 100 }) : tallyAPI.getInventory({ size: 100 })) : Promise.resolve({ data: [] }),
-                    erpUnlocked ? (isBusy ? busyAPI.getMaterialCenters() : tallyAPI.getGodowns()) : Promise.resolve({ data: [] }),
-                    erpUnlocked ? api.getConfig() : Promise.resolve({ data: {} }),
+                    erpUnlocked && !isNone ? (isBusy ? busyAPI.getItems({ size: 50 }) : tallyAPI.getInventory({ size: 50 })) : Promise.resolve({ data: [] }),
+                    erpUnlocked && !isNone ? (isBusy ? busyAPI.getMaterialCenters() : tallyAPI.getGodowns()) : Promise.resolve({ data: [] }),
+                    erpUnlocked && !isNone ? api.getConfig() : Promise.resolve({ data: {} }),
                 ])
 
                 if (!isMounted) return
 
                 let defaultMaxCap = 100
-                if (configRes.status === 'fulfilled') {
-                    const cfg = configRes.value?.data || configRes.value || {}
-                    setSellerGstin(cfg.companyGstin || '')
-                    if (cfg.defaultMaxDiscountPercent != null && Number(cfg.defaultMaxDiscountPercent) < 100) {
-                        defaultMaxCap = Number(cfg.defaultMaxDiscountPercent)
-                    }
-                    setCompanyDefaultMaxDisc(defaultMaxCap)
+                const cfg = configRes.status === 'fulfilled' ? (configRes.value?.data || configRes.value || {}) : {}
+                const lList = locsRes.status === 'fulfilled'
+                    ? (Array.isArray(locsRes.value?.data || locsRes.value) ? (locsRes.value?.data || locsRes.value) : [])
+                    : []
+
+                setSellerGstin(cfg.companyGstin || '')
+                setSellerStateCode(cfg.stateCode || '')
+                if (cfg.defaultMaxDiscountPercent != null && Number(cfg.defaultMaxDiscountPercent) < 100) {
+                    defaultMaxCap = Number(cfg.defaultMaxDiscountPercent)
+                }
+                setCompanyDefaultMaxDisc(defaultMaxCap)
+                setLocations(lList)
+
+                const resolvedDefaultLoc = resolveFallbackLocation(cfg, lList)
+                setDefaultLocation(resolvedDefaultLoc)
+
+                if (invRes.status === 'fulfilled') {
+                    const invList = invRes.value?.data || invRes.value || []
+                    const normalized = (Array.isArray(invList) ? invList : [])
+                        .map(normalizeInventoryItem)
+                        .filter(i => i.itemName)
+                    setInventory(normalized)
                 }
 
                 if (summaryRes.status === 'fulfilled') {
@@ -262,31 +343,20 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                   itemId: item.itemId || null,
                                   itemName: item.itemName || item.busyItemName || item.tallyItemName || item.productName || '',
                                   partNumber: item.partNumber || item.itemCode || item.sku || '',
-                                  godownName: item.godownName || defaultLocation,
+                                  hsnCode: item.hsnCode || '',
+                                  unit: item.unit || item.baseUnit || '',
+                                  godownId: item.godownId || null,
+                                  godownName: item.godownName || resolvedDefaultLoc,
                                   quantity: Number(item.quantity) || 1,
                                   rate: Number(item.rate ?? item.unitPrice ?? 0),
                                   baseDiscountPercent: Number(item.baseDiscountPercent ?? item.discountPercent ?? 0),
                                   extraDiscountPercent: Number(item.extraDiscountPercent ?? 0),
                                   discountPercent: Number(item.discountPercent ?? 0),
                                   maxDiscountPercent: Number(item.maxDiscountPercent ?? defaultMaxCap),
-                                  taxRate: Number(item.taxRate ?? item.gstRate ?? 18.0),
+                                  taxRate: Number(item.taxRate ?? item.gstRate ?? 0),
                               }))
                             : []
                     )
-                }
-
-                if (invRes.status === 'fulfilled') {
-                    const invList = invRes.value?.data || invRes.value || []
-                    const normalized = (Array.isArray(invList) ? invList : []).map(inv => ({
-                        ...inv,
-                        itemName: inv.itemName || inv.busyItemName || inv.tallyItemName || inv.name || '',
-                    }))
-                    setInventory(normalized)
-                }
-
-                if (locsRes.status === 'fulfilled') {
-                    const lList = locsRes.value?.data || locsRes.value || []
-                    setLocations(Array.isArray(lList) ? lList : [])
                 }
             } catch (err) {
                 console.error('Failed to load quote builder data:', err)
@@ -301,7 +371,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
         return () => {
             isMounted = false
         }
-    }, [deal?.id, isBusy, defaultLocation, erpUnlocked])
+    }, [deal?.id, isBusy, isNone, erpUnlocked, resolveFallbackLocation])
 
     // Line items mutations
     const resolveEffectiveCap = (invItem) => {
@@ -311,47 +381,84 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     }
 
     const handleAddItem = (preset = null) => {
-        const defaultItem = preset || inventory[0]
-        const defaultName = defaultItem?.itemName || defaultItem?.busyItemName || defaultItem?.tallyItemName || ''
-        const defaultLocName = (typeof locations[0] === 'string' ? locations[0] : (locations[0]?.centerName || locations[0]?.materialCenterName || locations[0]?.godownName || locations[0]?.name)) || defaultLocation
-        const baseDisc = defaultItem?.defaultDiscountPercent != null ? Number(defaultItem.defaultDiscountPercent) : 0
+        const normalizedPreset = preset ? normalizeInventoryItem(preset) : null
+        const defaultLocObj = locations.find(l => l?.isDefault) || locations[0]
+        const resolvedLoc = defaultLocation || resolveLocationName(defaultLocObj) || ''
+        const baseDisc = normalizedPreset?.defaultDiscountPercent != null ? Number(normalizedPreset.defaultDiscountPercent) : 0
         const newItem = {
             id: `temp-${Date.now()}-${Math.random()}`,
-            itemId: defaultItem?.id || null,
-            itemName: defaultName,
-            partNumber: defaultItem?.partNumber || defaultItem?.itemCode || '',
-            godownName: defaultLocName,
+            itemId: normalizedPreset?.id || null,
+            itemName: normalizedPreset?.itemName || '',
+            partNumber: normalizedPreset?.partNumber || '',
+            hsnCode: normalizedPreset?.hsnCode || '',
+            unit: normalizedPreset?.unit || '',
+            godownId: defaultLocObj?.id || null,
+            godownName: resolvedLoc,
             quantity: 1,
-            rate: (defaultItem?.closingRate != null && Number(defaultItem.closingRate) > 0) ? Number(defaultItem.closingRate) : 0,
+            rate: normalizedPreset?.resolvedRate ?? 0,
             baseDiscountPercent: baseDisc,
             extraDiscountPercent: 0,
             discountPercent: baseDisc,
-            maxDiscountPercent: resolveEffectiveCap(defaultItem),
-            taxRate: (defaultItem?.gstRate != null && Number(defaultItem.gstRate) > 0) ? Number(defaultItem.gstRate) : 18.0,
+            maxDiscountPercent: resolveEffectiveCap(normalizedPreset),
+            taxRate: normalizedPreset?.resolvedGstRate ?? 0,
         }
         setLineItems(prev => [...prev, newItem])
     }
 
-    const handleUpdateItem = (id, field, value) => {
+    const handleUpdateItem = (id, field, value, selectedOption = null) => {
         setLineItems(prev =>
             prev.map(item => {
                 if (item.id !== id) return item
 
-                // Auto-fill live rate, partNumber, taxRate, and Tally default/max discount on item selection
+                // Auto-fill live rate, partNumber, hsnCode, unit, taxRate, and ERP default/max discount on item selection
                 if (field === 'itemName') {
-                    const found = inventory.find(inv => (inv.itemName || inv.busyItemName || inv.tallyItemName) === value)
+                    if (!value) {
+                        const extraDisc = Number(item.extraDiscountPercent) || 0
+                        return {
+                            ...item,
+                            itemId: null,
+                            itemName: '',
+                            partNumber: '',
+                            hsnCode: '',
+                            unit: '',
+                            rate: 0,
+                            baseDiscountPercent: 0,
+                            discountPercent: extraDisc,
+                            maxDiscountPercent: resolveEffectiveCap(null),
+                            taxRate: 0,
+                        }
+                    }
+                    const found = selectedOption?.item
+                        || inventory.find(inv => inv.itemName === value)
                     const baseDisc = found?.defaultDiscountPercent != null ? Number(found.defaultDiscountPercent) : 0
                     const extraDisc = Number(item.extraDiscountPercent) || 0
+                    const fallbackRowLoc = item.godownName
+                        || defaultLocation
+                        || resolveLocationName(found?.balances?.[0])
+                        || resolveLocationName(locations[0])
+                        || ''
                     return {
                         ...item,
                         itemId: found?.id || null,
                         itemName: value,
-                        partNumber: found?.partNumber || found?.itemCode || item.partNumber || '',
-                        rate: (found?.closingRate != null && Number(found.closingRate) > 0) ? Number(found.closingRate) : 0,
+                        partNumber: found?.partNumber || '',
+                        hsnCode: found?.hsnCode || '',
+                        unit: found?.unit || '',
+                        godownName: fallbackRowLoc,
+                        rate: found ? found.resolvedRate : item.rate,
                         baseDiscountPercent: baseDisc,
                         discountPercent: baseDisc + extraDisc,
                         maxDiscountPercent: resolveEffectiveCap(found),
-                        taxRate: (found?.gstRate != null && Number(found.gstRate) > 0) ? Number(found.gstRate) : 18.0,
+                        taxRate: found ? found.resolvedGstRate : item.taxRate,
+                    }
+                }
+
+                if (field === 'godownName') {
+                    const matchedLoc = locations.find(l => resolveLocationName(l) === value)
+                    return {
+                        ...item,
+                        godownName: value,
+                        godownId: selectedOption?.godownId ?? matchedLoc?.id ?? null,
                     }
                 }
 
@@ -382,6 +489,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
     // Calculations & aggregation (line-by-line GST prevents mixed-rate drift)
     const buyerGstin = deal?.account?.gstin || ''
+    const buyerStateCode = deal?.account?.stateCode || ''
     const computedRows = lineItems.map(item => {
         const { gross, discount, taxable } = computeLineItemAmounts(
             Number(item.quantity) || 0,
@@ -389,7 +497,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             Number(item.discountPercent) || 0
         )
 
-        const matchedCatalog = inventory.find(inv => (inv.itemName || inv.busyItemName || inv.tallyItemName) === item.itemName)
+        const matchedCatalog = inventory.find(inv => inv.itemName === item.itemName)
         let availability = null
         if (matchedCatalog) {
             if (isBusy) {
@@ -401,6 +509,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
 
         return {
             ...item,
+            matchedCatalog,
+            resolvedUnit: item.unit || matchedCatalog?.unit || '',
             gross,
             discount,
             taxable,
@@ -408,7 +518,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
         }
     })
 
-    const gstSplit = computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems)
+    const gstSplit = computeMixedQuoteSummary(sellerGstin, buyerGstin, lineItems, sellerStateCode, buyerStateCode)
     const totalGross = gstSplit.totalGross
     const totalDiscount = gstSplit.totalDiscount
     const totalTaxable = gstSplit.totalTaxable
@@ -462,15 +572,18 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                 tallyItemName: item.itemName.trim(),
                 busyItemName: item.itemName.trim(),
                 partNumber: item.partNumber || '',
-                godownName: item.godownName || defaultLocation,
+                hsnCode: item.hsnCode || undefined,
+                unit: item.unit || undefined,
+                godownId: item.godownId || undefined,
+                godownName: item.godownName || defaultLocation || undefined,
                 quantity: Number(item.quantity) || 1,
                 unitPrice: Number(item.rate) || 0,
                 rate: Number(item.rate) || 0,
                 baseDiscountPercent: Number(item.baseDiscountPercent) || 0,
                 extraDiscountPercent: Number(item.extraDiscountPercent) || 0,
                 discountPercent: Number(item.discountPercent) || 0,
-                gstRate: Number(item.taxRate) || 18.0,
-                taxRate: Number(item.taxRate) || 18.0,
+                gstRate: (item.taxRate !== '' && item.taxRate != null) ? Number(item.taxRate) : 0,
+                taxRate: (item.taxRate !== '' && item.taxRate != null) ? Number(item.taxRate) : 0,
             }))
 
             const api = isBusy ? busyAPI : tallyAPI
@@ -783,7 +896,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                             Waiting for {erpLabel} to Connect...
                         </h4>
                         <p className="text-xs mt-1 leading-relaxed" style={{ color: T.textMuted }}>
-                            Please start <strong>{erpLabel}</strong> and ensure your bridge daemon is running on {isBusy ? 'Port 981' : 'Port 9000'}.
+                            Please start <strong>{erpLabel}</strong> and ensure your bridge daemon is running.
                             Live inventory, {locationHeader.toLowerCase()} stock, and accurate rates will automatically display once connected.
                         </p>
                     </div>
@@ -851,49 +964,71 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                 </tr>
                             </thead>
                             <tbody>
-                                {computedRows.map((row) => (
+                                {computedRows.map((row) => {
+                                    const unitSuffix = row.resolvedUnit ? ` ${row.resolvedUnit}` : ''
+                                    const locBalanceMap = new Map()
+                                    if (row.matchedCatalog?.balances) {
+                                        for (const b of row.matchedCatalog.balances) {
+                                            const bName = resolveLocationName(b)
+                                            if (bName) locBalanceMap.set(bName, b.balance ?? b.closingBalance ?? b.stock)
+                                        }
+                                    }
+                                    const locOptionMap = new Map()
+                                    for (const loc of locations) {
+                                        const lName = resolveLocationName(loc)
+                                        if (!lName) continue
+                                        const bal = locBalanceMap.get(lName)
+                                        locOptionMap.set(lName, {
+                                            id: lName,
+                                            label: lName,
+                                            sublabel: bal != null ? `Stock: ${bal}${unitSuffix}` : undefined,
+                                            godownId: loc?.id ?? null,
+                                        })
+                                    }
+                                    for (const [lName, bal] of locBalanceMap.entries()) {
+                                        if (!locOptionMap.has(lName)) {
+                                            locOptionMap.set(lName, {
+                                                id: lName,
+                                                label: lName,
+                                                sublabel: bal != null ? `Stock: ${bal}${unitSuffix}` : undefined,
+                                                godownId: null,
+                                            })
+                                        }
+                                    }
+                                    if (row.godownName && !locOptionMap.has(row.godownName)) {
+                                        locOptionMap.set(row.godownName, {
+                                            id: row.godownName,
+                                            label: row.godownName,
+                                            godownId: row.godownId ?? null,
+                                        })
+                                    }
+                                    const locationOptions = Array.from(locOptionMap.values())
+
+                                    return (
                                     <tr key={row.id} className="transition" style={{ borderBottom: '1px solid ' + T.borderSubtle, color: T.textPrimary }}>
                                         {/* Product Selector */}
-                                        <td className="p-3">
+                                        <td className="p-3 min-w-[230px]">
                                             {canEdit ? (
                                                 <div className="flex flex-col gap-1">
-                                                    {inventory.length > 0 ? (
-                                                        <select
-                                                            value={row.itemName}
-                                                            onChange={e => handleUpdateItem(row.id, 'itemName', e.target.value)}
-                                                            className="w-full px-2.5 py-1.5 rounded-lg border font-medium text-xs outline-none"
-                                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                                        >
-                                                            <option value="">-- Select {erpLabel} Product --</option>
-                                                            {inventory.map(inv => {
-                                                                const name = inv.itemName || inv.busyItemName || inv.tallyItemName
-                                                                const bal = inv.closingBalance ?? inv.balance ?? 0
-                                                                return (
-                                                                    <option key={name} value={name} style={{ background: T.surface, color: T.textPrimary }}>
-                                                                        {name} (Stock: {bal} Nos)
-                                                                    </option>
-                                                                )
-                                                            })}
-                                                            {row.itemName && !inventory.find(i => (i.itemName || i.busyItemName || i.tallyItemName) === row.itemName) && (
-                                                                <option value={row.itemName} style={{ background: T.surface, color: T.textPrimary }}>
-                                                                    {row.itemName} (Custom)
-                                                                </option>
-                                                            )}
-                                                        </select>
-                                                    ) : (
-                                                        <input
-                                                            type="text"
-                                                            value={row.itemName}
-                                                            onChange={e => handleUpdateItem(row.id, 'itemName', e.target.value)}
-                                                            placeholder="Enter product / item name..."
-                                                            className="w-full px-2.5 py-1.5 rounded-lg border font-medium text-xs outline-none"
-                                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                                        />
-                                                    )}
-                                                    {row.partNumber && (
-                                                        <span className="text-[10px] font-mono" style={{ color: T.textMuted }}>
-                                                            Part: {row.partNumber}
-                                                        </span>
+                                                    <SearchableSelect
+                                                        compact
+                                                        creatable
+                                                        maxItems={25}
+                                                        minMenuWidth={340}
+                                                        minSearchLength={0}
+                                                        value={row.itemName}
+                                                        options={inventoryOptions}
+                                                        onSearch={erpUnlocked && !isNone ? handleSearchInventory : undefined}
+                                                        onChange={(val, opt) => handleUpdateItem(row.id, 'itemName', val, opt)}
+                                                        placeholder={isNone ? 'Search or enter product...' : `Search ${erpLabel} product, part no, HSN...`}
+                                                        searchPlaceholder="Type product name, part no, or HSN..."
+                                                    />
+                                                    {(row.partNumber || row.hsnCode || row.taxRate != null) && (
+                                                        <div className="flex items-center gap-2 flex-wrap text-[10px] font-mono" style={{ color: T.textMuted }}>
+                                                            {row.partNumber && <span>Part: {row.partNumber}</span>}
+                                                            {row.hsnCode && <span>HSN: {row.hsnCode}</span>}
+                                                            {row.itemName && <span>GST: {row.taxRate ?? 0}%</span>}
+                                                        </div>
                                                     )}
                                                 </div>
                                             ) : (
@@ -909,31 +1044,21 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                         </td>
 
                                         {/* Location (Godown or Material Center) Dropdown & Live Stock Badge */}
-                                        <td className="p-3">
+                                        <td className="p-3 min-w-[180px]">
                                             <div className="flex flex-col gap-1">
                                                 {canEdit ? (
-                                                    <select
+                                                    <SearchableSelect
+                                                        compact
+                                                        creatable
+                                                        clearable={false}
+                                                        maxItems={25}
+                                                        minMenuWidth={220}
                                                         value={row.godownName}
-                                                        onChange={e => handleUpdateItem(row.id, 'godownName', e.target.value)}
-                                                        className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-medium outline-none cursor-pointer"
-                                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                                    >
-                                                        {locations.length > 0 ? (
-                                                            locations.map(loc => {
-                                                                const name = typeof loc === 'string' ? loc : (loc?.centerName || loc?.materialCenterName || loc?.godownName || loc?.name || '')
-                                                                if (!name) return null
-                                                                return (
-                                                                    <option key={loc.id || name} value={name} style={{ background: T.surface, color: T.textPrimary }}>
-                                                                        {name}
-                                                                    </option>
-                                                                )
-                                                            })
-                                                        ) : (
-                                                            <option value={row.godownName} style={{ background: T.surface, color: T.textPrimary }}>
-                                                                {row.godownName || defaultLocation}
-                                                            </option>
-                                                        )}
-                                                    </select>
+                                                        options={locationOptions}
+                                                        onChange={(val, opt) => handleUpdateItem(row.id, 'godownName', val, opt)}
+                                                        placeholder={`Select ${locationHeader.toLowerCase()}...`}
+                                                        searchPlaceholder={`Search ${locationHeader.toLowerCase()}...`}
+                                                    />
                                                 ) : (
                                                     <span className="font-medium" style={{ color: T.textPrimary }}>{row.godownName}</span>
                                                 )}
@@ -954,7 +1079,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     title={`Verified live from ${erpLabel}`}
                                                                 >
                                                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                                                    Live Stock: {row.availability.availableStock} Nos
+                                                                    Live Stock: {row.availability.availableStock}{unitSuffix}
                                                                 </span>
                                                             ) : (
                                                                 <span
@@ -968,7 +1093,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     title={`Live stock shortfall in ${erpLabel}`}
                                                                 >
                                                                     <AppIcon name="warning" className="text-[11px]" />
-                                                                    Live Shortfall: {row.availability.shortfall} Nos (Stock: {row.availability.availableStock})
+                                                                    Live Shortfall: {row.availability.shortfall}{unitSuffix} (Stock: {row.availability.availableStock})
                                                                 </span>
                                                             )
                                                         ) : (
@@ -984,7 +1109,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     title={`Stock level saved from previous sync in CRM database. ${erpLabel} is offline.`}
                                                                 >
                                                                     <AppIcon name="history" className="text-[11px]" />
-                                                                    Cached Stock: {row.availability.availableStock} Nos (Offline)
+                                                                    Cached Stock: {row.availability.availableStock}{unitSuffix} (Offline)
                                                                 </span>
                                                             ) : (
                                                                 <span
@@ -998,7 +1123,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     title="Saved stock shortfall from previous sync"
                                                                 >
                                                                     <AppIcon name="warning" className="text-[11px]" />
-                                                                    Cached Shortfall: {row.availability.shortfall} Nos (Cached: {row.availability.availableStock})
+                                                                    Cached Shortfall: {row.availability.shortfall}{unitSuffix} (Cached: {row.availability.availableStock})
                                                                 </span>
                                                             )
                                                         )}
@@ -1121,7 +1246,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                             </td>
                                         )}
                                     </tr>
-                                ))}
+                                    )
+                                })}
                             </tbody>
                         </table>
                     </div>

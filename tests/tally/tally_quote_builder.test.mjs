@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {
+    checkGodownAvailability,
+    computeMixedQuoteSummary,
+} from '../../src/utils/tallyGstUtils.js'
 
 test('Frontend E2E Test Suite 2: Deal Quote Builder, Godown Stock & GST Engine', async (t) => {
 
@@ -215,5 +219,47 @@ test('Frontend E2E Test Suite 2: Deal Quote Builder, Godown Stock & GST Engine',
 
         assert.equal(apiPayload[0].itemName, 'Steel Flange 50mm')
         assert.equal(apiPayload[0].quantity, 20)
+    })
+
+    await t.test('5. Dynamic computeMixedQuoteSummary (0%, 5%, mixed rates, stateCode fallback) & case-insensitive godown check', () => {
+        const stockItem = {
+            itemName: 'Copper Cable',
+            godownBalances: [{ godownName: 'Main Location', balance: 49 }]
+        }
+        const avail = checkGodownAvailability(stockItem, 'main location', 10)
+        assert.equal(avail.availableStock, 49)
+        assert.equal(avail.isAvailable, true)
+        assert.equal(avail.shortfall, 0)
+
+        // Single 5% GST item (not hardcoded 18%)
+        const fivePct = computeMixedQuoteSummary('27AABCS1429B1Z1', '27AAACB1234C1Z5', [
+            { quantity: 1, rate: 1000, discountPercent: 0, taxRate: 5 }
+        ])
+        assert.equal(fivePct.isIntrastate, true)
+        assert.equal(fivePct.cgstRate, 2.5)
+        assert.equal(fivePct.sgstRate, 2.5)
+        assert.equal(fivePct.cgstAmount, 25)
+        assert.equal(fivePct.sgstAmount, 25)
+        assert.equal(fivePct.netPayable, 1050)
+
+        // Unset / 0% GST stays 0% (never defaults to 18%)
+        const zeroPct = computeMixedQuoteSummary('27AABCS1429B1Z1', '29AAACB1234C1Z5', [
+            { quantity: 1, rate: 1000, discountPercent: 0, taxRate: 0 },
+            { quantity: 1, rate: 500, discountPercent: 0 }
+        ])
+        assert.equal(zeroPct.isIntrastate, false)
+        assert.equal(zeroPct.igstRate, 0)
+        assert.equal(zeroPct.igstAmount, 0)
+        assert.equal(zeroPct.netPayable, 1500)
+
+        // Mixed GST rates with stateCode fallback when GSTIN absent
+        const mixed = computeMixedQuoteSummary('', '', [
+            { quantity: 1, rate: 1000, discountPercent: 0, taxRate: 5 },
+            { quantity: 1, rate: 1000, discountPercent: 0, taxRate: 12 },
+        ], '27', '29')
+        assert.equal(mixed.isIntrastate, false)
+        assert.equal(mixed.igstRate, 'Mixed')
+        assert.equal(mixed.igstAmount, 170)
+        assert.equal(mixed.netPayable, 2170)
     })
 })

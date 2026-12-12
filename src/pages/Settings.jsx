@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import TopBar from '../components/TopBar'
@@ -75,6 +75,58 @@ export default function Settings() {
     const [activeTab, setActiveTab] = useState(
         (tabParam === 'erp' || tabParam === 'tally') ? 'general' : (tabParam || 'general')
     )
+    const tabsScrollRef = useRef(null)
+    const tabButtonRefs = useRef({})
+    const [canScrollLeft, setCanScrollLeft] = useState(false)
+    const [canScrollRight, setCanScrollRight] = useState(false)
+    const isOverflowing = canScrollLeft || canScrollRight
+
+    const updateTabScrollState = useCallback(() => {
+        const el = tabsScrollRef.current
+        if (!el) return
+        const maxScroll = el.scrollWidth - el.clientWidth
+        setCanScrollLeft(el.scrollLeft > 2)
+        setCanScrollRight(maxScroll - el.scrollLeft > 2)
+    }, [])
+
+    useEffect(() => {
+        updateTabScrollState()
+        const el = tabsScrollRef.current
+        if (!el) return
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateTabScrollState) : null
+        ro?.observe(el)
+        window.addEventListener('resize', updateTabScrollState)
+
+        const handleWheel = (e) => {
+            if (el.scrollWidth <= el.clientWidth) return
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault()
+                el.scrollLeft += e.deltaY
+            }
+        }
+        el.addEventListener('wheel', handleWheel, { passive: false })
+
+        return () => {
+            ro?.disconnect()
+            window.removeEventListener('resize', updateTabScrollState)
+            el.removeEventListener('wheel', handleWheel)
+        }
+    }, [updateTabScrollState, role])
+
+    useEffect(() => {
+        const activeBtn = tabButtonRefs.current[activeTab]
+        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
+        }
+        const raf = requestAnimationFrame(updateTabScrollState)
+        return () => cancelAnimationFrame(raf)
+    }, [activeTab, updateTabScrollState])
+
+    const scrollTabsBy = (delta) => {
+        const el = tabsScrollRef.current
+        if (!el) return
+        el.scrollBy({ left: delta, behavior: 'smooth' })
+    }
 
     useEffect(() => {
         if (tabParam === 'erp' || tabParam === 'tally') {
@@ -171,7 +223,7 @@ export default function Settings() {
     return (
         <div>
             <TopBar />
-            <main className="p-4 sm:p-8">
+            <main className="p-4 sm:p-8 min-w-0">
 
                 {/* ── Ultra-Premium Hero Banner ──────────────────── */}
                 <PageHeroBanner
@@ -184,50 +236,84 @@ export default function Settings() {
 
                 {/* ── Sleek Segmented Pill Navigation ──────────────── */}
                 <div
-                    className="flex w-full mb-7 p-1.5 rounded-2xl border overflow-x-auto whitespace-nowrap scrollbar-none gap-1 sm:gap-2"
+                    className="flex items-center w-full mb-7 p-1.5 rounded-2xl border gap-1"
                     style={{
                         background: T.surface,
                         borderColor: T.border,
                         boxShadow: '0 4px 20px -4px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
                     }}
                 >
-                    {[
-                        { id: 'general', label: 'General Settings', icon: 'settings' },
-                        { id: 'appearance', label: 'Theme & Appearance', icon: 'palette' },
-                        { id: 'templates', label: 'Email Templates', icon: 'mail' },
-                        { id: 'sequences', label: 'Automated Sequences', icon: 'bolt' },
-                        ...((role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') ? [
-                            { id: 'billing', label: 'Billing & License', icon: 'credit_card' },
-                        ] : []),
-                        ...((role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN') ? [
-                            { id: 'custom_fields', label: 'Custom Fields', icon: 'extension' },
-                            { id: 'agents', label: 'Team Management', icon: 'manage_accounts' },
-                            { id: 'pipeline', label: 'Pipeline Stages', icon: 'linear_scale' },
-                            { id: 'integrations', label: 'Webhooks & Integrations', icon: 'hub' },
-                            { id: 'data_export', label: 'Data Export', icon: 'cloud_download' },
-                            { id: 'data_migration', label: 'Data Migration', icon: 'move_up' },
-                        ] : [])
-                    ].map(tab => {
-                        const active = activeTab === tab.id
-                        return (
-                            <button
-                                key={tab.id}
-                                onClick={() => handleTabClick(tab.id)}
-                                className={`flex items-center justify-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all duration-200 cursor-pointer shrink-0 ${
-                                    active ? 'shadow-md scale-[1.01]' : 'hover:opacity-90'
-                                }`}
-                                style={{
-                                    background: active ? T.primary : 'transparent',
-                                    color: active ? '#FFFFFF' : T.textMuted,
-                                    border: active ? `1px solid ${T.primary}70` : '1px solid transparent',
-                                    boxShadow: active ? `0 8px 18px -4px ${T.primary}40` : 'none',
-                                }}
-                            >
-                                <AppIcon name={tab.icon} className="text-[17px]" />
-                                <span>{tab.label}</span>
-                            </button>
-                        )
-                    })}
+                    {isOverflowing && (
+                        <button
+                            type="button"
+                            onClick={() => scrollTabsBy(-220)}
+                            disabled={!canScrollLeft}
+                            aria-label="Scroll settings tabs left"
+                            className="shrink-0 flex items-center justify-center w-8 h-9 rounded-xl border transition-opacity cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                        >
+                            <AppIcon name="chevron_left" className="text-[18px]" />
+                        </button>
+                    )}
+
+                    <div
+                        ref={tabsScrollRef}
+                        onScroll={updateTabScrollState}
+                        className="settings-tabs-scroll flex flex-1 min-w-0 overflow-x-auto whitespace-nowrap gap-1 sm:gap-2 py-0.5"
+                    >
+                        {[
+                            { id: 'general', label: 'General Settings', icon: 'settings' },
+                            { id: 'appearance', label: 'Theme & Appearance', icon: 'palette' },
+                            { id: 'templates', label: 'Email Templates', icon: 'mail' },
+                            { id: 'sequences', label: 'Automated Sequences', icon: 'bolt' },
+                            ...((role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') ? [
+                                { id: 'billing', label: 'Billing & License', icon: 'credit_card' },
+                            ] : []),
+                            ...((role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN') ? [
+                                { id: 'custom_fields', label: 'Custom Fields', icon: 'extension' },
+                                { id: 'agents', label: 'Team Management', icon: 'manage_accounts' },
+                                { id: 'pipeline', label: 'Pipeline Stages', icon: 'linear_scale' },
+                                { id: 'integrations', label: 'Webhooks & Integrations', icon: 'hub' },
+                                { id: 'data_export', label: 'Data Export', icon: 'cloud_download' },
+                                { id: 'data_migration', label: 'Data Migration', icon: 'move_up' },
+                            ] : [])
+                        ].map(tab => {
+                            const active = activeTab === tab.id
+                            return (
+                                <button
+                                    key={tab.id}
+                                    ref={el => { tabButtonRefs.current[tab.id] = el }}
+                                    type="button"
+                                    onClick={() => handleTabClick(tab.id)}
+                                    className={`flex items-center justify-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all duration-200 cursor-pointer shrink-0 ${
+                                        active ? 'shadow-md' : 'hover:opacity-90'
+                                    }`}
+                                    style={{
+                                        background: active ? T.primary : 'transparent',
+                                        color: active ? '#FFFFFF' : T.textMuted,
+                                        border: active ? `1px solid ${T.primary}70` : '1px solid transparent',
+                                        boxShadow: active ? `0 8px 18px -4px ${T.primary}40` : 'none',
+                                    }}
+                                >
+                                    <AppIcon name={tab.icon} className="text-[17px]" />
+                                    <span>{tab.label}</span>
+                                </button>
+                            )
+                        })}
+                    </div>
+
+                    {isOverflowing && (
+                        <button
+                            type="button"
+                            onClick={() => scrollTabsBy(220)}
+                            disabled={!canScrollRight}
+                            aria-label="Scroll settings tabs right"
+                            className="shrink-0 flex items-center justify-center w-8 h-9 rounded-xl border transition-opacity cursor-pointer disabled:opacity-30 disabled:cursor-default"
+                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                        >
+                            <AppIcon name="chevron_right" className="text-[18px]" />
+                        </button>
+                    )}
                 </div>
 
                 {/* Settings panel */}

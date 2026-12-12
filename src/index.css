@@ -270,6 +270,22 @@ button {
     scrollbar-width: none; /* Firefox */
 }
 
+/* ── Slim Horizontal Scrollbar for Settings Tabs ── */
+.settings-tabs-scroll {
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+.settings-tabs-scroll::-webkit-scrollbar {
+    height: 4px;
+}
+.settings-tabs-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.settings-tabs-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 9999px;
+}
+
 /* ── WhatsApp Speech Bubble & Ticks ── */
 .whatsapp-bubble {
     position: relative;
