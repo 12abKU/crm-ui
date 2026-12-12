@@ -500,48 +500,53 @@ export default function BusySettings() {
 
                 {/* Section 2: Local Bridge Agent Key Card & Download Zip Button */}
                 {config.agentApiKey && (
-                    <div className="p-4 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-2" style={{ background: T.surfaceHigh, borderColor: T.borderSubtle }}>
-                        <div>
-                            <p className="text-xs font-bold" style={{ color: T.textPrimary }}>BUSY Bridge Agent Authentication Key</p>
-                            <p className="text-[11px] font-mono mt-0.5" style={{ color: T.textMuted }}>
-                                {showApiKey ? config.agentApiKey : '••••••••••••••••••••••••••••••••'}
-                            </p>
-                            <p className="text-[10px] mt-0.5" style={{ color: T.textMuted }}>
-                                Paste into <code className="px-1 py-0.5 rounded bg-black/20 text-emerald-400 font-mono">config.json</code> of BusyBridge daemon.
-                            </p>
+                    <div className="p-4 rounded-xl border flex flex-col gap-3 mt-2" style={{ background: T.surfaceHigh, borderColor: T.borderSubtle }}>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div>
+                                <p className="text-xs font-bold" style={{ color: T.textPrimary }}>BUSY Bridge Agent Authentication Key</p>
+                                <p className="text-[11px] font-mono mt-0.5" style={{ color: T.textMuted }}>
+                                    {showApiKey ? config.agentApiKey : '••••••••••••••••••••••••••••••••'}
+                                </p>
+                                <p className="text-[10px] mt-0.5" style={{ color: T.textMuted }}>
+                                    Paste into <code className="px-1 py-0.5 rounded bg-black/20 text-emerald-400 font-mono">config.json</code> or the BusyBridge UI.
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <a
+                                    href="/BusyBridge.zip"
+                                    download="BusyBridge.zip"
+                                    data-testid="busy-download-bridge-btn"
+                                    className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-sm"
+                                    style={{ background: T.surface, borderColor: T.border, color: T.textPrimary, textDecoration: 'none' }}
+                                    title="Download Windows Desktop Bridge (BusyBridge.zip)"
+                                >
+                                    <AppIcon name="download" className="text-[14px]" />
+                                    <span>Download Bridge (.zip)</span>
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowApiKey(!showApiKey)}
+                                    className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
+                                    style={{ background: T.surface, borderColor: T.border, color: T.textSecondary }}
+                                >
+                                    {showApiKey ? 'Hide' : 'Reveal'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleCopyApiKey}
+                                    className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-sm"
+                                    style={{ background: T.primary }}
+                                    onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
+                                    onMouseLeave={e => e.currentTarget.style.background = T.primary}
+                                >
+                                    <AppIcon name={copiedKey ? 'check' : 'content_copy'} className="text-[14px]" />
+                                    {copiedKey ? 'Copied!' : 'Copy Key'}
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <a
-                                href="/BusyBridge.zip"
-                                download="BusyBridge.zip"
-                                data-testid="busy-download-bridge-btn"
-                                className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-sm"
-                                style={{ background: T.surface, borderColor: T.border, color: T.textPrimary, textDecoration: 'none' }}
-                                title="Download Windows Desktop Bridge (BusyBridge.zip)"
-                            >
-                                <AppIcon name="download" className="text-[14px]" />
-                                <span>Download Bridge (.zip)</span>
-                            </a>
-                            <button
-                                type="button"
-                                onClick={() => setShowApiKey(!showApiKey)}
-                                className="px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer"
-                                style={{ background: T.surface, borderColor: T.border, color: T.textSecondary }}
-                            >
-                                {showApiKey ? 'Hide' : 'Reveal'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleCopyApiKey}
-                                className="px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1 shadow-sm"
-                                style={{ background: T.primary }}
-                                onMouseEnter={e => e.currentTarget.style.background = T.primaryHover}
-                                onMouseLeave={e => e.currentTarget.style.background = T.primary}
-                            >
-                                <AppIcon name={copiedKey ? 'check' : 'content_copy'} className="text-[14px]" />
-                                {copiedKey ? 'Copied!' : 'Copy Key'}
-                            </button>
-                        </div>
+                        <p className="text-[11px] pt-2 border-t leading-relaxed" style={{ borderColor: T.borderSubtle, color: T.textMuted }}>
+                            <strong style={{ color: T.textPrimary }}>Windows Setup:</strong> Before extracting, right-click <code className="font-mono">BusyBridge.zip</code> → <strong>Properties</strong> → tick <strong>Unblock</strong> → <strong>OK</strong>. Then extract the folder and open <code className="font-mono">Launch-BUSY-Bridge.bat</code> (Java included, no Admin needed).
+                        </p>
                     </div>
                 )}
             </div>
