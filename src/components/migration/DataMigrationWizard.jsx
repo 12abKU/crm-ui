@@ -83,6 +83,7 @@ export default function DataMigrationWizard({ compact = false }) {
         modules: ['ACCOUNTS', 'LEADS', 'CONTACTS', 'DEALS'],
         maxRecordsPerModule: 500,
     })
+    const [showAccessToken, setShowAccessToken] = useState(false)
 
     const [analysis, setAnalysis] = useState(null)
     const [moduleConfigs, setModuleConfigs] = useState([])
@@ -529,14 +530,37 @@ export default function DataMigrationWizard({ compact = false }) {
                                     <label className="block text-xs font-bold mb-1" style={{ color: T.textSecondary }}>
                                         API / Access Token *
                                     </label>
-                                    <input
-                                        type="password"
-                                        value={connectorForm.accessToken}
-                                        onChange={e => setConnectorForm(prev => ({ ...prev, accessToken: e.target.value }))}
-                                        placeholder={sourceCrm === 'HUBSPOT' ? 'pat-na1-...' : 'Paste private app or OAuth token'}
-                                        className="w-full px-3 py-2 rounded-xl border text-xs"
-                                        style={{ background: T.surfaceHigh, borderColor: T.border, color: T.textPrimary }}
-                                    />
+                                    <div className="relative">
+                                        <input
+                                            type={showAccessToken ? 'text' : 'password'}
+                                            value={connectorForm.accessToken}
+                                            onChange={e => setConnectorForm(prev => ({ ...prev, accessToken: e.target.value }))}
+                                            placeholder={
+                                                sourceCrm === 'HUBSPOT'
+                                                    ? 'pat-na1-...'
+                                                    : sourceCrm === 'ZOHO'
+                                                        ? 'Zoho OAuth Access Token (1000....)'
+                                                        : 'Paste private app or OAuth access token'
+                                            }
+                                            className="w-full pl-3 pr-10 py-2 rounded-xl border text-xs"
+                                            style={{ background: T.surfaceHigh, borderColor: T.border, color: T.textPrimary }}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowAccessToken(prev => !prev)}
+                                            aria-label={showAccessToken ? 'Hide API / Access Token' : 'Show API / Access Token'}
+                                            title={showAccessToken ? 'Hide token' : 'Show token'}
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center cursor-pointer bg-transparent border-0 p-1"
+                                            style={{ color: showAccessToken ? T.primary : T.textMuted }}
+                                        >
+                                            <AppIcon name={showAccessToken ? 'visibility' : 'visibility_off'} className="text-[16px]" />
+                                        </button>
+                                    </div>
+                                    {sourceCrm === 'ZOHO' && (
+                                        <p className="mt-1 text-[11px]" style={{ color: T.textMuted }}>
+                                            Paste the exchanged Zoho OAuth <span className="font-semibold">access_token</span> (valid 1 hr), not the 10-min Self-Client grant code.
+                                        </p>
+                                    )}
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold mb-1" style={{ color: T.textSecondary }}>
