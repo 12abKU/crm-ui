@@ -80,7 +80,7 @@ export default function DataMigrationWizard({ compact = false }) {
     const [connectorForm, setConnectorForm] = useState({
         accessToken: '',
         instanceUrl: '',
-        modules: ['ACCOUNTS', 'CONTACTS', 'DEALS'],
+        modules: ['ACCOUNTS', 'LEADS', 'CONTACTS', 'DEALS'],
         maxRecordsPerModule: 500,
     })
 
@@ -546,7 +546,7 @@ export default function DataMigrationWizard({ compact = false }) {
                                         type="text"
                                         value={connectorForm.instanceUrl}
                                         onChange={e => setConnectorForm(prev => ({ ...prev, instanceUrl: e.target.value }))}
-                                        placeholder={sourceCrm === 'SALESFORCE' ? 'https://yourorg.my.salesforce.com' : 'Default cloud endpoint'}
+                                        placeholder={sourceCrm === 'SALESFORCE' ? 'https://yourorg.my.salesforce.com' : (sourceCrm === 'ZOHO' ? 'https://www.zohoapis.in (or .com / .eu)' : 'Default cloud endpoint')}
                                         className="w-full px-3 py-2 rounded-xl border text-xs"
                                         style={{ background: T.surfaceHigh, borderColor: T.border, color: T.textPrimary }}
                                     />
