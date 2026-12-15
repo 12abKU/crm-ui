@@ -565,38 +565,34 @@ export default function Leads() {
                     }}
                 />
 
-                {/* ── Pipeline summary strip ───────────────── */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
-                    {pipelineTotals.map(({ stage, label, count, style }) => (
-                        <div key={stage}
-                            onClick={() => {
-                                if (viewMode === 'list') {
-                                    setStatusFilter(prev => prev === stage ? '' : stage)
-                                }
-                            }}
-                            className={`rounded-2xl p-4 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01] ${viewMode === 'list' ? 'cursor-pointer' : ''}`}
-                            style={{
-                                background: T.surface,
-                                borderColor: statusFilter === stage && viewMode === 'list' ? style.accent : T.border,
-                                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-                            }}>
-                            <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
-                            <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] font-black uppercase tracking-wider truncate"
-                                    style={{ color: style.accent }}>{label}</span>
-                                <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full shrink-0"
-                                    style={{ background: style.badgeBg, color: style.badgeColor, border: `1px solid ${style.accent}25` }}>
-                                    {count}
-                                </span>
-                            </div>
-                            <p className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>
-                                {count} {count === 1 ? 'Lead' : 'Leads'}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-
                 {viewMode === 'list' ? (
+                    <>
+                    {/* ── Pipeline summary strip (single row in List view) ───── */}
+                    <div className="flex gap-3 mb-6 overflow-x-auto pb-1 kanban-scroll">
+                        {pipelineTotals.map(({ stage, label, count, style }) => (
+                            <div key={stage}
+                                onClick={() => setStatusFilter(prev => prev === stage ? '' : stage)}
+                                className="rounded-2xl p-4 min-w-[200px] flex-1 shrink-0 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01] cursor-pointer"
+                                style={{
+                                    background: T.surface,
+                                    borderColor: statusFilter === stage ? style.accent : T.border,
+                                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                                }}>
+                                <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
+                                <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[10px] font-black uppercase tracking-wider truncate"
+                                        style={{ color: style.accent }}>{label}</span>
+                                    <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full shrink-0"
+                                        style={{ background: style.badgeBg, color: style.badgeColor, border: `1px solid ${style.accent}25` }}>
+                                        {count}
+                                    </span>
+                                </div>
+                                <p className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>
+                                    {count} {count === 1 ? 'Lead' : 'Leads'}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
                     <div className="pb-16">
                         <TableShell
                             headers={listHeaders}
@@ -703,24 +699,52 @@ export default function Leads() {
                             busy={bulkBusy}
                         />
                     </div>
+                    </>
                 ) : (
-                    /* ── Kanban board — scrollable columns ───── */
-                    <div className="flex-1 flex gap-4 pb-4 overflow-x-auto min-h-0 kanban-scroll">
-                    {leadStages.map(stageObj => {
-                        const stage = stageObj.stageKey
-                        const stageLeads = leadsByStage[stage] || []
-                        const style = getStageStyle(stage)
-                        const stats = stageTotalsByStage[stage] || { count: 0 }
-                        const isOver = overStage === stage
-                        const colBg = getStageColBg(stage)
-                        const colBorder = isOver ? style.accent : getStageColBorder(stage)
-
-                        return (
-                            <div key={stage}
-                                className="flex flex-col shrink-0 flex-1"
+                    /* ── Synced single-line Pipeline summary strip + Kanban columns ───── */
+                    <div className="flex-1 min-h-0 overflow-x-auto pb-4 kanban-scroll">
+                        <div className="grid h-full min-h-0 gap-y-4 gap-x-4"
+                            style={{
+                                gridTemplateColumns: `repeat(${Math.max(leadStages.length, 1)}, minmax(300px, 1fr))`,
+                                gridTemplateRows: 'auto minmax(0, 1fr)',
+                                minWidth: `${Math.max(leadStages.length, 1) * 316}px`,
+                            }}>
+                        {pipelineTotals.map(({ stage, label, count, style }) => (
+                            <div key={`summary-${stage}`}
+                                className="rounded-2xl p-4 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden"
                                 style={{
-                                    minWidth: 300,
-                                    borderRadius: 16, overflow: 'hidden', height: '100%',
+                                    background: T.surface,
+                                    borderColor: T.border,
+                                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                                }}>
+                                <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
+                                <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[10px] font-black uppercase tracking-wider truncate"
+                                        style={{ color: style.accent }}>{label}</span>
+                                    <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full shrink-0"
+                                        style={{ background: style.badgeBg, color: style.badgeColor, border: `1px solid ${style.accent}25` }}>
+                                        {count}
+                                    </span>
+                                </div>
+                                <p className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>
+                                    {count} {count === 1 ? 'Lead' : 'Leads'}
+                                </p>
+                            </div>
+                        ))}
+                        {leadStages.map(stageObj => {
+                            const stage = stageObj.stageKey
+                            const stageLeads = leadsByStage[stage] || []
+                            const style = getStageStyle(stage)
+                            const stats = stageTotalsByStage[stage] || { count: 0 }
+                            const isOver = overStage === stage
+                            const colBg = getStageColBg(stage)
+                            const colBorder = isOver ? style.accent : getStageColBorder(stage)
+
+                            return (
+                                <div key={stage}
+                                    className="flex flex-col min-h-0"
+                                    style={{
+                                        borderRadius: 16, overflow: 'hidden', height: '100%',
                                     background: colBg,
                                     border: `1.5px solid ${colBorder}`,
                                     boxShadow: isOver
@@ -964,6 +988,7 @@ export default function Leads() {
                             </div>
                         )
                     })}
+                        </div>
                     </div>
                 )}
             </main>

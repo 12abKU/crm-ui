@@ -7,7 +7,8 @@ import api from '../api'
 import Skeleton from 'react-loading-skeleton'
 import InlineEdit from '../components/InlineEdit'
 import AddDealSlideForm from '../components/deals/AddDealSlideForm'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchActiveErp, fetchTallyConnectionStatus, fetchBusyConnectionStatus } from '../store/dealsSlice'
 import { usePermissions } from '../hooks/usePermission'
 import EntityAuditHistory from '../components/audit/EntityAuditHistory'
 import DocumentList from './DocumentList'
@@ -71,10 +72,24 @@ export default function AccountProfile() {
     const [loading, setLoading] = useState(true)
     const [dealFormOpen, setDealFormOpen] = useState(false)
 
+    const dispatch = useDispatch()
     const role = useSelector(state => state.auth.role)
+    const activeErp = useSelector(state => state.deals?.activeErp || 'NONE')
+    const tallyConnected = useSelector(state => Boolean(state.deals?.tallyConnection?.isConnected))
+    const busyConnected = useSelector(state => Boolean(state.deals?.busyConnection?.isConnected))
+    const showErpCard = (activeErp === 'TALLY_PRIME' && tallyConnected) || (activeErp === 'BUSY_ERP' && busyConnected)
     const can = usePermissions(['DEALS_CREATE', 'ACCOUNTS_EDIT'])
     const canCreateDeal = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN' || can.DEALS_CREATE
     const canEditAccount = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN' || can.ACCOUNTS_EDIT
+
+    useEffect(() => {
+        dispatch(fetchActiveErp())
+    }, [dispatch])
+
+    useEffect(() => {
+        if (activeErp === 'TALLY_PRIME') dispatch(fetchTallyConnectionStatus(false))
+        else if (activeErp === 'BUSY_ERP') dispatch(fetchBusyConnectionStatus(false))
+    }, [activeErp, dispatch])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -317,10 +332,15 @@ export default function AccountProfile() {
                             </div>
                         </SectionCard>
 
-                        {/* TallyPrime 360 Financials & Credit Overview */}
-                        <SectionCard title="TallyPrime 360 Financials" icon="account_balance">
-                            <AccountFinancialsTab accountId={profile.id} account={profile} />
-                        </SectionCard>
+                        {/* ERP 360 Financials — shown ONLY when selected ERP (Tally or BUSY) is connected */}
+                        {showErpCard && (
+                            <SectionCard
+                                title={activeErp === 'BUSY_ERP' ? 'BUSY ERP 360 Financials' : 'TallyPrime 360 Financials'}
+                                icon="account_balance"
+                            >
+                                <AccountFinancialsTab accountId={profile.id} account={profile} provider={activeErp} />
+                            </SectionCard>
+                        )}
 
                         {/* Custom Fields */}
                         <CustomFieldsDisplay

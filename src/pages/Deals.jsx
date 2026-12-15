@@ -1012,34 +1012,34 @@ export default function Deals() {
                     </div>
                 )}
 
-                {/* ── Pipeline summary strip ───────────────── */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5 shrink-0">
-                    {pipelineTotals.map(({ stage, label, count, value, style }) => (
-                        <div key={stage}
-                            onClick={() => setFilters(f => ({ ...f, stage: f.stage === stage ? '' : stage }))}
-                            className="rounded-2xl p-4 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01] cursor-pointer"
-                            style={{
-                                background: T.surface,
-                                borderColor: filters.stage === stage ? style.accent : T.border,
-                                boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-                            }}>
-                            <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
-                            <div className="flex items-center justify-between gap-1">
-                                <span className="text-[10px] font-black uppercase tracking-wider truncate"
-                                    style={{ color: style.accent }}>{label}</span>
-                                <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full shrink-0"
-                                    style={{ background: style.badgeBg, color: style.badgeColor, border: `1px solid ${style.accent}25` }}>
-                                    {count}
-                                </span>
-                            </div>
-                            <p className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>
-                                {value > 0 ? `₹${Number(value).toLocaleString('en-IN')}` : '₹0'}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-
                 {viewMode === 'list' ? (
+                    <>
+                        {/* ── Pipeline summary strip (single row in List view) ───── */}
+                        <div className="flex gap-3 mb-5 overflow-x-auto pb-1 shrink-0 kanban-scroll">
+                            {pipelineTotals.map(({ stage, label, count, value, style }) => (
+                                <div key={stage}
+                                    onClick={() => setFilters(f => ({ ...f, stage: f.stage === stage ? '' : stage }))}
+                                    className="rounded-2xl p-4 min-w-[200px] flex-1 shrink-0 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01] cursor-pointer"
+                                    style={{
+                                        background: T.surface,
+                                        borderColor: filters.stage === stage ? style.accent : T.border,
+                                        boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                                    }}>
+                                    <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
+                                    <div className="flex items-center justify-between gap-1">
+                                        <span className="text-[10px] font-black uppercase tracking-wider truncate"
+                                            style={{ color: style.accent }}>{label}</span>
+                                        <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full shrink-0"
+                                            style={{ background: style.badgeBg, color: style.badgeColor, border: `1px solid ${style.accent}25` }}>
+                                            {count}
+                                        </span>
+                                    </div>
+                                    <p className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>
+                                        {value > 0 ? `₹${Number(value).toLocaleString('en-IN')}` : '₹0'}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
                     <div className="flex-1 min-h-0 flex flex-col overflow-y-auto rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>
                         <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b shrink-0" style={{ borderColor: T.borderSubtle }}>
                             <span className="text-xs font-bold" style={{ color: T.textSecondary }}>
@@ -1140,12 +1140,45 @@ export default function Deals() {
                             onPage={(nextPage) => loadListDeals(nextPage, false)}
                         />
                     </div>
+                    </>
                 ) : (
-                    /* ── Kanban board — scrollable columns with auto scroll-fetch ───── */
-                    <div className="flex-1 flex gap-4 pb-4 overflow-x-auto min-h-0 kanban-scroll">
-                        {activeStages
-                            .filter(stageObj => !filters.stage || stageObj.stageKey === filters.stage)
-                            .map(stageObj => {
+                    /* ── Synced single-line Pipeline summary strip + Kanban columns ───── */
+                    (() => {
+                        const visibleTotals = pipelineTotals.filter(p => !filters.stage || p.stage === filters.stage)
+                        const visibleStages = activeStages.filter(s => !filters.stage || s.stageKey === filters.stage)
+                        const colTrack = `repeat(${Math.max(visibleStages.length, 1)}, minmax(310px, 1fr))`
+                        return (
+                    <div className="flex-1 min-h-0 overflow-x-auto pb-4 kanban-scroll">
+                        <div className="grid h-full min-h-0 gap-y-4 gap-x-4"
+                            style={{
+                                gridTemplateColumns: colTrack,
+                                gridTemplateRows: 'auto minmax(0, 1fr)',
+                                minWidth: `${Math.max(visibleStages.length, 1) * 326}px`,
+                            }}>
+                        {visibleTotals.map(({ stage, label, count, value, style }) => (
+                            <div key={`summary-${stage}`}
+                                onClick={() => setFilters(f => ({ ...f, stage: f.stage === stage ? '' : stage }))}
+                                className="rounded-2xl p-4 flex flex-col justify-between gap-2 transition-all duration-200 border relative overflow-hidden group hover:scale-[1.01] cursor-pointer"
+                                style={{
+                                    background: T.surface,
+                                    borderColor: filters.stage === stage ? style.accent : T.border,
+                                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                                }}>
+                                <div className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: style.accent }} />
+                                <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[10px] font-black uppercase tracking-wider truncate"
+                                        style={{ color: style.accent }}>{label}</span>
+                                    <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full shrink-0"
+                                        style={{ background: style.badgeBg, color: style.badgeColor, border: `1px solid ${style.accent}25` }}>
+                                        {count}
+                                    </span>
+                                </div>
+                                <p className="text-base sm:text-lg font-black tracking-tight" style={{ color: T.textPrimary }}>
+                                    {value > 0 ? `₹${Number(value).toLocaleString('en-IN')}` : '₹0'}
+                                </p>
+                            </div>
+                        ))}
+                        {visibleStages.map(stageObj => {
                             const stage = stageObj.stageKey
                             const stageDeals = dealsByStage[stage] || []
                             const style = getStageStyle(stage)
@@ -1157,9 +1190,8 @@ export default function Deals() {
 
                             return (
                                 <div key={stage}
-                                    className="flex flex-col shrink-0 flex-1 transition-all duration-200"
+                                    className="flex flex-col min-h-0 transition-all duration-200"
                                     style={{
-                                        minWidth: 310,
                                         borderRadius: 20, overflow: 'hidden', height: '100%',
                                         background: colBg,
                                         border: isOver ? `2px dashed ${style.accent}` : `1.5px solid ${colBorder}`,
@@ -1303,7 +1335,10 @@ export default function Deals() {
                                 </div>
                             )
                         })}
+                        </div>
                     </div>
+                        )
+                    })()
                 )}
             </main>
 

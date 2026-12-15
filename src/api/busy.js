@@ -26,6 +26,7 @@ export const busyAPI = {
 
     // ── Financials ─────────────────────────────────────────────────────
     getAccountFinancials: (accountId) => api.get(`/api/busy/accounts/${accountId}/financials`),
+    linkAccountLedger: (accountId, data = {}) => api.post(`/api/busy/accounts/${accountId}/link-ledger`, data),
 
     // ── Deal Fulfillment & Order-to-Cash ───────────────────────────────
     getSyncStatus: (dealId) => api.get(`/api/busy/deals/${dealId}/sync-status`),
@@ -69,6 +70,7 @@ export const getMasters = busyAPI.getMasters
 export const getDiscoveredMasters = busyAPI.getDiscoveredMasters
 export const getLedgers = busyAPI.getLedgers
 export const getAccountFinancials = busyAPI.getAccountFinancials
+export const linkAccountLedger = busyAPI.linkAccountLedger
 export const getSyncStatus = busyAPI.getSyncStatus
 export const getDealSyncStatus = busyAPI.getDealSyncStatus
 export const createSalesOrder = busyAPI.createSalesOrder

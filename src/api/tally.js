@@ -7,6 +7,8 @@ export const tallyAPI = {
     getGodowns: () => api.get('/api/tally/godowns'),
     getLedgers: () => api.get('/api/tally/ledgers'),
     getAccountFinancials: (accountId) => api.get(`/api/tally/accounts/${accountId}/financials`),
+    createAccountLedger: (accountId, data = {}) => api.post(`/api/tally/accounts/${accountId}/create-ledger`, data),
+    linkAccountLedger: (accountId, data = {}) => api.post(`/api/tally/accounts/${accountId}/link-ledger`, data),
     getDealSyncStatus: (dealId) => api.get(`/api/tally/deals/${dealId}/sync-status`),
     createSalesOrder: (dealId) => api.post(`/api/tally/deals/${dealId}/sales-order`),
     dispatchDeal: (dealId, data = {}) => api.post(`/api/tally/deals/${dealId}/dispatch`, data),
@@ -36,6 +38,8 @@ export const getInventory = tallyAPI.getInventory
 export const getGodowns = tallyAPI.getGodowns
 export const getLedgers = tallyAPI.getLedgers
 export const getAccountFinancials = tallyAPI.getAccountFinancials
+export const createAccountLedger = tallyAPI.createAccountLedger
+export const linkAccountLedger = tallyAPI.linkAccountLedger
 export const getDealSyncStatus = tallyAPI.getDealSyncStatus
 export const dispatchDeal = tallyAPI.dispatchDeal
 export const invoiceDeal = tallyAPI.invoiceDeal

@@ -10,6 +10,7 @@ import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
+import ErpAccountLedgerBanner from './ErpAccountLedgerBanner'
 
 /**
  * TallyFulfillmentStepper
@@ -25,6 +26,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     const [actionLoading, setActionLoading] = useState(false)
     const [actionError, setActionError] = useState(null)
     const [actionSuccess, setActionSuccess] = useState(null)
+    const [ledgerReady, setLedgerReady] = useState(true)
     const [lineItems, setLineItems] = useState([])
     const [quoteMeta, setQuoteMeta] = useState({
         quoteVersion: deal?.quoteVersion || 1,
@@ -241,6 +243,10 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
             setActionError('Tally is not configured for your company. Please enter your Tally details in Settings first.')
             return
         }
+        if (isConnected && (!deal?.account?.id || !ledgerReady)) {
+            setActionError('No Tally ledger found for this Account. Create or link the party ledger above before creating a Sales Order.')
+            return
+        }
         if (!hasLineItems) {
             setActionError('Please build a quotation with line items first before creating a Sales Order.')
             if (onOpenQuoteTab) onOpenQuoteTab()
@@ -310,6 +316,10 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
             setActionError('Tally is not configured for your company. Please enter your Tally details in Settings first.')
             return
         }
+        if (isConnected && (!deal?.account?.id || !ledgerReady)) {
+            setActionError('No Tally ledger found for this Account. Create or link the party ledger above before creating a Delivery Challan.')
+            return
+        }
         if (!dealWon) {
             setConfirmModal({
                 isOpen: true,
@@ -352,6 +362,10 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     const handleInvoice = () => {
         if (!isConfigured) {
             setActionError('Tally is not configured for your company. Please enter your Tally details in Settings first.')
+            return
+        }
+        if (isConnected && (!deal?.account?.id || !ledgerReady)) {
+            setActionError('No Tally ledger found for this Account. Create or link the party ledger above before generating a Sales Tax Invoice.')
             return
         }
         if (!dealWon) {
@@ -739,6 +753,17 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     <AppIcon name="check_circle" className="text-[16px]" />
                     <span>{actionSuccess}</span>
                 </div>
+            )}
+
+            {/* Tally Party Ledger Check / Create Ledger directly */}
+            {isConfigured && isConnected && (
+                <ErpAccountLedgerBanner
+                    accountId={deal?.account?.id}
+                    account={deal?.account}
+                    provider="TALLY_PRIME"
+                    compact
+                    onLedgerStatusChange={(data) => setLedgerReady(Boolean(data?.ledgerExists))}
+                />
             )}
 
             {/* Stage-by-Stage Manual Actions Bar */}

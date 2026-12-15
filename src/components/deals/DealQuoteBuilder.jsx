@@ -16,6 +16,7 @@ import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
 import SearchableSelect from '../SearchableSelect'
+import ErpAccountLedgerBanner from './ErpAccountLedgerBanner'
 
 const resolveLocationName = (loc) => {
     if (!loc) return ''
@@ -796,6 +797,16 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                         ✕
                     </button>
                 </div>
+            )}
+
+            {/* ERP Party Ledger Readiness Check (Create / Link Ledger directly from Quote Builder) */}
+            {erpUnlocked && !isNone && (isConnected || !deal?.account?.id) && (
+                <ErpAccountLedgerBanner
+                    accountId={deal?.account?.id}
+                    account={deal?.account}
+                    provider={activeErp}
+                    compact
+                />
             )}
 
             {/* Offline Mode Banner & Choices */}

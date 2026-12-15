@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import tallyAPI from '../../api/tally'
+import busyAPI from '../../api/busy'
 import {
     calculateCreditMetrics,
     evaluateAgingRisk,
@@ -8,6 +9,7 @@ import {
 import { T } from '../../constants/theme'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
+import ErpAccountLedgerBanner from '../deals/ErpAccountLedgerBanner'
 
 /**
  * AccountFinancialsTab
@@ -20,7 +22,9 @@ import AppIcon from '../ui/AppIcon'
  * 
  * Styled with CRM Central Theme (T) to adapt seamlessly to both Light and Dark modes.
  */
-export default function AccountFinancialsTab({ accountId, account }) {
+export default function AccountFinancialsTab({ accountId, account, provider = 'TALLY_PRIME' }) {
+    const isBusy = String(provider || '').toUpperCase() === 'BUSY_ERP'
+    const erpName = isBusy ? 'BUSY ERP' : 'TallyPrime'
     const role = useSelector(state => state.auth?.role)
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
@@ -28,44 +32,34 @@ export default function AccountFinancialsTab({ accountId, account }) {
     const [loading, setLoading] = useState(true)
     const [errorMsg, setErrorMsg] = useState(null)
 
-    useEffect(() => {
+    const fetchFinancials = useCallback(async () => {
         if (!accountId || !erpUnlocked) {
             setLoading(false)
             return
         }
-        let isMounted = true
-
-        const fetchFinancials = async () => {
-            if (!accountId) return
-            setLoading(true)
-            setErrorMsg(null)
-
-            try {
-                const res = await tallyAPI.getAccountFinancials(accountId)
-                if (!isMounted) return
-                const data = res?.data || res || {}
-                setFinancials(data)
-            } catch (err) {
-                console.error('Failed to load account financials:', err)
-                if (!isMounted) return
-                if (err?.response?.status === 404) {
-                    setErrorMsg('No TallyPrime ledger linked to this account yet.')
-                } else if (err?.response?.status === 403) {
-                    setErrorMsg('Access denied: You do not have permission to view financials for this company.')
-                } else {
-                    setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to fetch financial data.')
-                }
-            } finally {
-                if (isMounted) setLoading(false)
+        setLoading(true)
+        setErrorMsg(null)
+        try {
+            const res = await (isBusy ? busyAPI : tallyAPI).getAccountFinancials(accountId)
+            const data = res?.data || res || {}
+            setFinancials(data)
+        } catch (err) {
+            console.error('Failed to load account financials:', err)
+            if (err?.response?.status === 404) {
+                setErrorMsg(`No ${erpName} ledger linked to this account yet.`)
+            } else if (err?.response?.status === 403) {
+                setErrorMsg('Access denied: You do not have permission to view financials for this company.')
+            } else {
+                setErrorMsg(err?.response?.data?.message || err?.message || 'Failed to fetch financial data.')
             }
+        } finally {
+            setLoading(false)
         }
+    }, [accountId, erpUnlocked, isBusy, erpName])
 
+    useEffect(() => {
         fetchFinancials()
-
-        return () => {
-            isMounted = false
-        }
-    }, [accountId, erpUnlocked])
+    }, [fetchFinancials])
 
     // Derive metrics using our pure calculation utility
     const creditLimit = Number(financials?.creditLimit ?? account?.creditLimit ?? 0)
@@ -134,13 +128,44 @@ export default function AccountFinancialsTab({ accountId, account }) {
         return (
             <div className="p-8 text-center text-xs" style={{ color: T.textMuted }}>
                 <AppIcon name="sync" className="text-[24px] animate-spin block mb-2" style={{ color: T.primary }} />
-                Loading TallyPrime credit and aging financials...
+                Loading {erpName} credit and aging financials...
             </div>
         )
     }
 
+    // Do NOT show fake ₹0 financials when no ledger exists in Tally / BUSY
+    if (financials && financials.ledgerExists === false) {
+        return (
+            <ErpAccountLedgerBanner
+                accountId={accountId}
+                account={account}
+                provider={provider}
+                initialFinancials={financials}
+                onLedgerReady={setFinancials}
+            />
+        )
+    }
+
+    const syncedLedgerName = isBusy
+        ? (financials?.busyAccountName || account?.busyAccountName || account?.name)
+        : (financials?.tallyLedgerName || account?.tallyLedgerName || account?.name)
+    const syncedAt = isBusy ? financials?.lastBusySyncAt : financials?.lastTallySyncAt
+
     return (
         <div className="flex flex-col gap-5">
+            {/* Ledger Verified Banner */}
+            <div className="px-4 py-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 flex-wrap"
+                style={{ background: 'rgba(16,185,129,0.08)', borderColor: 'rgba(16,185,129,0.28)', color: '#059669' }}>
+                <div className="flex items-center gap-2">
+                    <AppIcon name="verified" className="text-[16px]" />
+                    <span className="font-bold">{erpName} Ledger Connected: {syncedLedgerName}</span>
+                </div>
+                {syncedAt && (
+                    <span className="text-[10px] font-semibold opacity-80">
+                        Last Synced: {new Date(syncedAt).toLocaleString()}
+                    </span>
+                )}
+            </div>
             {/* Limit Exceeded Alert */}
             {metrics.isExceeded && (
                 <div
@@ -310,8 +335,8 @@ export default function AccountFinancialsTab({ accountId, account }) {
             {/* Tally Master Metadata Footer */}
             <div className="p-4 rounded-xl border text-xs grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" style={{ background: T.surfaceHigh, borderColor: T.borderSubtle }}>
                 <div>
-                    <span className="text-[10px] font-bold uppercase block" style={{ color: T.textMuted }}>Tally Ledger Name</span>
-                    <span className="font-semibold" style={{ color: T.textPrimary }}>{financials?.tallyLedgerName || account?.name || 'Linked Ledger'}</span>
+                    <span className="text-[10px] font-bold uppercase block" style={{ color: T.textMuted }}>{isBusy ? 'BUSY Account Name' : 'Tally Ledger Name'}</span>
+                    <span className="font-semibold" style={{ color: T.textPrimary }}>{syncedLedgerName || 'Linked Ledger'}</span>
                 </div>
                 <div>
                     <span className="text-[10px] font-bold uppercase block" style={{ color: T.textMuted }}>GSTIN</span>
@@ -323,7 +348,7 @@ export default function AccountFinancialsTab({ accountId, account }) {
                 </div>
                 <div>
                     <span className="text-[10px] font-bold uppercase block" style={{ color: T.textMuted }}>Last Synced</span>
-                    <span className="font-semibold" style={{ color: T.textPrimary }}>{financials?.lastTallySyncAt ? new Date(financials.lastTallySyncAt).toLocaleString() : 'Automated Sync Active'}</span>
+                    <span className="font-semibold" style={{ color: T.textPrimary }}>{syncedAt ? new Date(syncedAt).toLocaleString() : 'Automated Sync Active'}</span>
                 </div>
             </div>
         </div>

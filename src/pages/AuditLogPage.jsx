@@ -22,6 +22,7 @@ const ACTION_META = {
 const ENTITY_META = {
     ACCOUNT:  { label: 'Account',  icon: 'business',      color: '#3B82F6' },
     CONTACT:  { label: 'Contact',  icon: 'person',        color: '#10B981' },
+    LEAD:     { label: 'Lead',     icon: 'person_search', color: '#EC4899' },
     DEAL:     { label: 'Deal',     icon: 'handshake',     color: '#F59E0B' },
     ACTIVITY: { label: 'Activity', icon: 'event_note',    color: '#8B5CF6' },
 }
@@ -29,6 +30,7 @@ const ENTITY_META = {
 const ENTITY_ROUTE = {
     ACCOUNT:  id => `/accounts/${id}`,
     CONTACT:  id => `/contacts/${id}`,
+    LEAD:     id => `/leads?leadId=${id}`,
     DEAL:     id => `/deals?highlight=${id}`,
     ACTIVITY: id => `/activities/${id}`,
 }
@@ -222,8 +224,8 @@ export default function AuditLogPage() {
         }
     }
 
-    const filterChips = ['', 'ACCOUNT', 'CONTACT', 'DEAL', 'ACTIVITY']
-    const chipLabels = { '': 'All', ACCOUNT: 'Accounts', CONTACT: 'Contacts', DEAL: 'Deals', ACTIVITY: 'Activities' }
+    const filterChips = ['', 'ACCOUNT', 'CONTACT', 'LEAD', 'DEAL', 'ACTIVITY']
+    const chipLabels = { '': 'All', ACCOUNT: 'Accounts', CONTACT: 'Contacts', LEAD: 'Leads', DEAL: 'Deals', ACTIVITY: 'Activities' }
 
     return (
         <div className="max-w-[100vw] overflow-x-hidden">
