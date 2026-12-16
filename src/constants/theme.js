@@ -909,6 +909,7 @@ export const NAV_GROUPS = [
         items: [
             { to: '/leads', icon: 'person_search', label: 'Leads' },
             { to: '/deals', icon: 'handshake', label: 'Deals' },
+            { to: '/forecasting', icon: 'trending_up', label: 'Forecasting & Reports' },
             { to: '/accounts', icon: 'business', label: 'Accounts' },
             { to: '/contacts', icon: 'groups', label: 'Contacts' },
         ],
@@ -954,6 +955,7 @@ export const NAV_LINKS = [
     { to: '/contacts', icon: 'groups', label: 'Contacts' },
     { to: '/leads', icon: 'person_search', label: 'Leads' },
     { to: '/deals', icon: 'handshake', label: 'Deals' },
+    { to: '/forecasting', icon: 'trending_up', label: 'Forecasting & Reports' },
     { to: '/activities', icon: 'event_note', label: 'Activities' },
     { to: '/calendar', icon: 'calendar_month', label: 'Calendar' },
     { to: '/calls', icon: 'call', label: 'Calls' },

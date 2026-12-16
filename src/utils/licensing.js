@@ -1,6 +1,7 @@
 export const ROUTE_FEATURE_MAP = {
   '/leads': { key: 'leads', label: 'Leads Management' },
   '/deals': { key: 'deals', label: 'Deals & Pipelines' },
+  '/forecasting': { key: 'forecasting', label: 'Forecasting & Reports' },
   '/accounts': { key: 'accounts', label: 'Accounts & Companies' },
   '/contacts': { key: 'contacts', label: 'Contacts Directory' },
   '/activities': { key: 'activities', label: 'Activities & Tasks' },

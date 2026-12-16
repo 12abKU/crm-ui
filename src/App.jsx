@@ -38,6 +38,7 @@ const DocumentList = lazy(() => import('./pages/DocumentList'))
 const TeammatesChat = lazy(() => import('./pages/TeammatesChat'))
 const PrivacyCompliance = lazy(() => import('./pages/PrivacyCompliance'))
 const Org = lazy(() => import('./pages/Org'))
+const Forecasting = lazy(() => import('./pages/Forecasting'))
 import { useWebSocket } from './hooks/useWebSocket'
 import WebSocketToast from './components/ui/WebSocketToast'
 import ImportProgressToast from './components/ui/ImportProgressToast'
@@ -381,6 +382,7 @@ export default function App() {
         <Route path="/contacts" element={<CrmLayout><Contacts /></CrmLayout>} />
         <Route path="/contacts/:id" element={<CrmLayout><ContactProfile /></CrmLayout>} />
         <Route path="/deals" element={<CrmLayout><Deals /></CrmLayout>} />
+        <Route path="/forecasting" element={<CrmLayout><Forecasting /></CrmLayout>} />
         <Route path="/leads" element={<CrmLayout><Leads /></CrmLayout>} />
         <Route path="/leads/:id" element={<CrmLayout><LeadProfile /></CrmLayout>} />
         <Route path="/activities" element={<CrmLayout><Activities /></CrmLayout>} />
