@@ -420,42 +420,47 @@ export default function Forecasting() {
                         <div className="w-36">
                             <CustomSelect
                                 value={String(fiscalYear || meta.fiscalYear || '')}
-                                onChange={(v) => {
-                                    setFiscalYear(Number(v))
+                                onChange={(e) => {
+                                    setFiscalYear(Number(e.target.value))
                                     setSelectedPeriodIndex(null)
                                 }}
-                                options={(meta.availableYears || []).map((y) => ({
-                                    value: String(y.year),
-                                    label: y.label,
-                                }))}
-                            />
+                                placeholder="Select Year"
+                            >
+                                {(meta.availableYears || []).map((y) => (
+                                    <option key={y.year} value={String(y.year)}>
+                                        {y.label}
+                                    </option>
+                                ))}
+                            </CustomSelect>
                         </div>
                         <div className="w-44">
                             <CustomSelect
                                 value={pipelineId}
-                                onChange={(v) => setPipelineId(v)}
-                                options={[
-                                    { value: '', label: 'All Pipelines' },
-                                    ...(meta.pipelines || []).map((p) => ({
-                                        value: String(p.id),
-                                        label: p.name,
-                                    })),
-                                ]}
-                            />
+                                onChange={(e) => setPipelineId(e.target.value)}
+                                placeholder="All Pipelines"
+                            >
+                                <option value="">All Pipelines</option>
+                                {(meta.pipelines || []).map((p) => (
+                                    <option key={p.id} value={String(p.id)}>
+                                        {p.name}
+                                    </option>
+                                ))}
+                            </CustomSelect>
                         </div>
                         {meta.scope !== 'OWNED_ONLY' && (
                             <div className="w-44">
                                 <CustomSelect
                                     value={ownerId}
-                                    onChange={(v) => setOwnerId(v)}
-                                    options={[
-                                        { value: '', label: 'All Team Members' },
-                                        ...(meta.reps || []).map((r) => ({
-                                            value: String(r.id),
-                                            label: r.name,
-                                        })),
-                                    ]}
-                                />
+                                    onChange={(e) => setOwnerId(e.target.value)}
+                                    placeholder="All Team Members"
+                                >
+                                    <option value="">All Team Members</option>
+                                    {(meta.reps || []).map((r) => (
+                                        <option key={r.id} value={String(r.id)}>
+                                            {r.name}
+                                        </option>
+                                    ))}
+                                </CustomSelect>
                             </div>
                         )}
                     </div>

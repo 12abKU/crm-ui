@@ -62,7 +62,8 @@ function TargetManagerModalBody({
         [calendarType],
     )
 
-    const handleOwnerChange = (nextVal) => {
+    const handleOwnerChange = (e) => {
+        const nextVal = e?.target ? e.target.value : e
         setTargetUserId(nextVal)
         const nextInitial = deriveInitialForUser(targets, nextVal ? Number(nextVal) : null)
         setMonthlyValues(nextInitial.months)
@@ -221,8 +222,14 @@ function TargetManagerModalBody({
                         <CustomSelect
                             value={targetUserId}
                             onChange={handleOwnerChange}
-                            options={userOptions}
-                        />
+                            placeholder="Company-Wide Target"
+                        >
+                            {userOptions.map((o) => (
+                                <option key={o.value} value={o.value}>
+                                    {o.label}
+                                </option>
+                            ))}
+                        </CustomSelect>
                     </div>
                     <div>
                         <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: T.textMuted }}>
@@ -343,17 +350,16 @@ function TargetManagerModalBody({
                                 </label>
                                 <CustomSelect
                                     value={singlePeriodType}
-                                    onChange={(val) => {
-                                        setSinglePeriodType(val)
+                                    onChange={(e) => {
+                                        setSinglePeriodType(e.target.value)
                                         setSinglePeriodIndex('1')
                                     }}
-                                    options={[
-                                        { value: 'MONTHLY', label: 'Monthly' },
-                                        { value: 'QUARTERLY', label: 'Quarterly (Q1–Q4)' },
-                                        { value: 'HALF_YEARLY', label: 'Half-Yearly (H1–H2)' },
-                                        { value: 'YEARLY', label: 'Full Year' },
-                                    ]}
-                                />
+                                >
+                                    <option value="MONTHLY">Monthly</option>
+                                    <option value="QUARTERLY">Quarterly (Q1–Q4)</option>
+                                    <option value="HALF_YEARLY">Half-Yearly (H1–H2)</option>
+                                    <option value="YEARLY">Full Year</option>
+                                </CustomSelect>
                             </div>
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: T.textMuted }}>
@@ -361,9 +367,14 @@ function TargetManagerModalBody({
                                 </label>
                                 <CustomSelect
                                     value={singlePeriodIndex}
-                                    onChange={(val) => setSinglePeriodIndex(val)}
-                                    options={singlePeriodOptions}
-                                />
+                                    onChange={(e) => setSinglePeriodIndex(e.target.value)}
+                                >
+                                    {singlePeriodOptions.map((o) => (
+                                        <option key={o.value} value={o.value}>
+                                            {o.label}
+                                        </option>
+                                    ))}
+                                </CustomSelect>
                             </div>
                             <div>
                                 <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: T.textMuted }}>
