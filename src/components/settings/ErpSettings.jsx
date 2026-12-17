@@ -5,6 +5,7 @@ import { T } from '../../constants/theme'
 import TallySettings from './TallySettings'
 import BusySettings from './BusySettings'
 import AppIcon from '../ui/AppIcon'
+import CustomSelect from '../ui/CustomSelect'
 
 /**
  * ErpSettings
@@ -142,7 +143,7 @@ export default function ErpSettings() {
                     }}
                 />
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b" style={{ borderColor: T.borderSubtle }}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
                         <div
                             className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
@@ -171,148 +172,39 @@ export default function ErpSettings() {
                                 </span>
                             </div>
                             <p className="text-xs sm:text-sm mt-0.5" style={{ color: T.textMuted }}>
-                                Select your company's active accounting and factory inventory provider.
+                                Select your active ERP provider from the dropdown to view and configure its bridge.
                             </p>
                         </div>
                     </div>
 
-                    {switching && (
-                        <div
-                            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 animate-pulse"
-                            style={{
-                                background: T.primaryDim,
-                                border: `1px solid ${T.primary}40`,
-                                color: T.primary,
-                            }}
-                        >
-                            <AppIcon name="sync" className="text-[16px] animate-spin" />
-                            <span>Updating Provider...</span>
-                        </div>
-                    )}
-                </div>
-
-                {/* 3-Way Interactive Provider Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
-                    {PROVIDERS.map((prov) => {
-                        const isSelected = activeErp === prov.id
-                        return (
-                            <button
-                                key={prov.id}
-                                type="button"
-                                data-testid={prov.testId}
-                                onClick={() => handleSwitchErp(prov.id)}
-                                disabled={switching}
-                                className={`group p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 relative overflow-hidden ${
-                                    isSelected
-                                        ? 'scale-[1.01] shadow-lg'
-                                        : 'hover:scale-[1.005] hover:opacity-95'
-                                }`}
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                        {switching && (
+                            <div
+                                className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 animate-pulse"
                                 style={{
-                                    background: isSelected
-                                        ? (T.isDark ? 'linear-gradient(145deg, rgba(99, 102, 241, 0.08) 0%, rgba(30, 41, 59, 0.6) 100%)' : 'linear-gradient(145deg, rgba(99, 102, 241, 0.04) 0%, #FFFFFF 100%)')
-                                        : T.surfaceRaised,
-                                    borderColor: isSelected ? T.primary : T.borderSubtle,
-                                    boxShadow: isSelected
-                                        ? `0 12px 24px -6px ${T.primary}25, 0 0 0 1.5px ${T.primary}`
-                                        : '0 2px 8px rgba(0, 0, 0, 0.03)',
+                                    background: T.primaryDim,
+                                    border: `1px solid ${T.primary}40`,
+                                    color: T.primary,
                                 }}
                             >
-                                {/* Top bar highlight on active */}
-                                {isSelected && (
-                                    <div
-                                        className="absolute inset-x-0 top-0 h-[3px]"
-                                        style={{ background: T.primary }}
-                                    />
-                                )}
-
-                                <div>
-                                    {/* Provider Header: Icon, Badge, Radio */}
-                                    <div className="flex items-start justify-between gap-2 mb-3">
-                                        <div className="flex items-center gap-2.5 min-w-0">
-                                            <div
-                                                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
-                                                style={{
-                                                    background: isSelected ? `${prov.iconColor}22` : T.surfaceHigh,
-                                                    border: `1px solid ${isSelected ? prov.iconColor + '40' : T.borderSubtle}`,
-                                                }}
-                                            >
-                                                <AppIcon name={prov.icon} className="text-[20px]"
-                                                    style={{ color: isSelected ? prov.iconColor : T.textSecondary }} />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <div className="flex items-center gap-1.5">
-                                                    <span
-                                                        className="text-xs sm:text-sm font-black truncate"
-                                                        style={{ color: isSelected ? T.textPrimary : T.textSecondary }}
-                                                    >
-                                                        {prov.name}
-                                                    </span>
-                                                </div>
-                                                <span
-                                                    className="text-[10px] font-bold px-1.5 py-0.5 rounded-md inline-block mt-0.5"
-                                                    style={{
-                                                        background: isSelected ? `${prov.iconColor}15` : T.surfaceHigh,
-                                                        color: isSelected ? prov.iconColor : T.textMuted,
-                                                        border: `1px solid ${isSelected ? prov.iconColor + '30' : 'transparent'}`,
-                                                    }}
-                                                >
-                                                    {prov.badge}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        {/* Styled Radio Pill */}
-                                        <div
-                                            className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200"
-                                            style={{
-                                                borderColor: isSelected ? T.primary : T.border,
-                                                background: isSelected ? T.primaryDim : 'transparent',
-                                            }}
-                                        >
-                                            {isSelected && (
-                                                <div
-                                                    className="w-2 h-2 rounded-full transition-transform duration-150 scale-100"
-                                                    style={{ background: T.primary }}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Description */}
-                                    <p
-                                        className="text-[11.5px] leading-relaxed line-clamp-2 mt-1"
-                                        style={{ color: isSelected ? T.textSecondary : T.textMuted }}
-                                    >
-                                        {prov.desc}
-                                    </p>
-                                </div>
-
-                                {/* Capability Tags */}
-                                <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
-                                    {prov.tags.map((tag, i) => (
-                                        <span
-                                            key={i}
-                                            className="text-[9.5px] font-bold px-2 py-0.5 rounded-md"
-                                            style={{
-                                                background: isSelected ? `${T.primary}12` : T.surfaceHigh,
-                                                color: isSelected ? T.primary : T.textMuted,
-                                            }}
-                                        >
-                                            {tag}
-                                        </span>
-                                    ))}
-                                    {isSelected && (
-                                        <span
-                                            className="ml-auto flex items-center gap-1 text-[10px] font-black text-emerald-500 uppercase tracking-wider"
-                                        >
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                            Active
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                        )
-                    })}
+                                <AppIcon name="sync" className="text-[16px] animate-spin" />
+                                <span>Switching...</span>
+                            </div>
+                        )}
+                        <div className="w-full sm:w-64">
+                            <CustomSelect
+                                value={activeErp}
+                                disabled={switching}
+                                onChange={(e) => handleSwitchErp(e.target.value)}
+                            >
+                                {PROVIDERS.map((prov) => (
+                                    <option key={prov.id} value={prov.id}>
+                                        {prov.name} ({prov.badge})
+                                    </option>
+                                ))}
+                            </CustomSelect>
+                        </div>
+                    </div>
                 </div>
             </div>
 

@@ -1,21 +1,8 @@
 import { T } from '../../constants/theme'
-import { IconMail, IconMessageCircle, IconPhone, IconClock, IconShieldCheck } from '@tabler/icons-react'
-import { PRIORITY_STYLES } from './supportConstants'
+import { IconMessageCircle, IconPhone } from '@tabler/icons-react'
 import AppIcon from '../ui/AppIcon'
 
 const CHANNELS = [
-    {
-        Icon: IconMail,
-        title: 'Email Support',
-        value: 'support@inventivecrm.com',
-        sub: 'We respond within 24 hours',
-        action: 'mailto:support@inventivecrm.com',
-        actionLabel: 'Send Email',
-        gradient: `linear-gradient(135deg, ${T.primaryDim}, ${T.primaryFaint})`,
-        iconBg: '',
-        iconColor: T.chartBlue,
-        available: true,
-    },
     {
         Icon: IconMessageCircle,
         title: 'Live Chat',
@@ -23,8 +10,7 @@ const CHANNELS = [
         sub: 'Mon–Fri, 9am–6pm IST',
         action: null,
         actionLabel: 'Coming Soon',
-        gradient: 'linear-gradient(135deg, rgba(22,163,74,0.10), rgba(22,163,74,0.03))',
-        iconBg: 'rgba(22,163,74,0.15)',
+        iconBg: 'rgba(22,163,74,0.14)',
         iconColor: '#16A34A',
         available: false,
     },
@@ -35,144 +21,66 @@ const CHANNELS = [
         sub: 'Available for Enterprise plans',
         action: 'tel:+919876543210',
         actionLabel: 'Call Now',
-        gradient: 'linear-gradient(135deg, rgba(217,119,6,0.10), rgba(217,119,6,0.03))',
-        iconBg: 'rgba(217,119,6,0.15)',
+        iconBg: 'rgba(217,119,6,0.14)',
         iconColor: '#D97706',
         available: true,
     },
 ]
 
-const SLA = [
-    { priority: 'Low', time: 'Best Effort', style: PRIORITY_STYLES.LOW },
-    { priority: 'Medium', time: 'Standard', style: PRIORITY_STYLES.MEDIUM },
-    { priority: 'High', time: 'Priority', style: PRIORITY_STYLES.HIGH },
-    { priority: 'Urgent', time: 'Immediate', style: PRIORITY_STYLES.URGENT },
-]
-
 export default function ContactTab() {
     return (
-        <div className="max-w-4xl flex flex-col gap-6">
-
-            {/* Contact channel cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {CHANNELS.map(({ Icon, title, value, sub, action, actionLabel, gradient, iconBg, iconColor, available }) => (
-                    <div key={title}
-                        className="rounded-2xl p-6 flex flex-col gap-5 transition-all duration-200"
+        <div className="max-w-3xl flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {CHANNELS.map(({ Icon, title, value, sub, action, actionLabel, iconBg, iconColor, available }) => (
+                    <div
+                        key={title}
+                        className="rounded-2xl p-5 flex flex-col gap-3.5 transition-all duration-150"
                         style={{
                             background: T.surface,
                             border: `1px solid ${T.border}`,
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
                         }}
-                        onMouseEnter={e => {
-                            e.currentTarget.style.boxShadow = '0 6px 24px rgba(0,0,0,0.09)'
-                            e.currentTarget.style.transform = 'translateY(-2px)'
-                        }}
-                        onMouseLeave={e => {
-                            e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)'
-                            e.currentTarget.style.transform = 'translateY(0)'
-                        }}>
-
-                        {/* Icon */}
-                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                            style={{ background: iconBg }}>
-                            <Icon size={22} style={{ color: iconColor }} />
+                    >
+                        <div className="flex items-center gap-3">
+                            <div
+                                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                style={{ background: iconBg }}
+                            >
+                                <Icon size={20} style={{ color: iconColor }} />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-black" style={{ color: T.textPrimary }}>{title}</p>
+                                <p className="text-xs font-semibold" style={{ color: iconColor }}>{value}</p>
+                                <p className="text-[11px]" style={{ color: T.textMuted }}>{sub}</p>
+                            </div>
                         </div>
 
-                        {/* Text */}
-                        <div className="flex-1">
-                            <p className="text-sm font-black" style={{ color: T.textPrimary }}>{title}</p>
-                            <p className="text-sm font-semibold mt-1" style={{ color: iconColor }}>{value}</p>
-                            <p className="text-xs mt-1" style={{ color: T.textMuted }}>{sub}</p>
-                        </div>
-
-                        {/* Action */}
                         {available && action ? (
-                            <a href={action}
-                                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-all duration-150"
+                            <a
+                                href={action}
+                                className="flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold"
                                 style={{
                                     background: iconBg,
                                     color: iconColor,
                                     border: `1px solid ${iconColor}25`,
                                     textDecoration: 'none',
                                 }}
-                                onMouseEnter={e => e.currentTarget.style.opacity = '0.8'}
-                                onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
+                            >
                                 <Icon size={14} />
                                 {actionLabel}
                             </a>
                         ) : (
-                            <div className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold"
+                            <div
+                                className="flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold"
                                 style={{
                                     background: T.surfaceHigh,
                                     color: T.textMuted,
                                     border: `1px solid ${T.border}`,
-                                }}>
+                                }}
+                            >
                                 <AppIcon name="schedule" className="text-[14px]" />
                                 {actionLabel}
                             </div>
                         )}
-                    </div>
-                ))}
-            </div>
-
-            {/* SLA section */}
-            <div className="rounded-2xl overflow-hidden"
-                style={{
-                    background: T.surface,
-                    border: `1px solid ${T.border}`,
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-                }}>
-                <div className="px-6 py-4 flex items-center gap-3"
-                    style={{ borderBottom: `1px solid ${T.border}`, background: T.primaryFaint }}>
-                    <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-                        style={{ background: T.primaryDim }}>
-                        <IconClock size={16} style={{ color: T.primary }} />
-                    </div>
-                    <div>
-                        <h4 className="text-sm font-black" style={{ color: T.textPrimary }}>
-                            Response Time SLA
-                        </h4>
-                        <p className="text-xs" style={{ color: T.textMuted }}>
-                            Guaranteed response times by priority level
-                        </p>
-                    </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-6 gap-x-2 py-6 px-4 sm:px-6">
-                    {SLA.map(({ priority, time, style }) => (
-                        <div key={priority}
-                            className="flex flex-col gap-2 px-4 border-l-2"
-                            style={{
-                                borderLeftColor: style.color,
-                            }}>
-                            <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-black uppercase tracking-widest"
-                                    style={{ color: style.color }}>{priority}</span>
-                            </div>
-                            <span className="text-base font-black" style={{ color: T.textPrimary }}>{time}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Trust badges row */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                    { icon: 'verified_user', label: 'Enterprise-grade Security', sub: 'SOC 2 Type II Compliant' },
-                    { icon: 'support_agent', label: 'Dedicated Support', sub: 'Expert team available' },
-                    { icon: 'public', label: 'Global Infrastructure', sub: 'Hosted in India & EU' },
-                ].map(({ icon, label, sub }) => (
-                    <div key={label}
-                        className="flex items-center gap-3 px-5 py-4 rounded-2xl"
-                        style={{
-                            background: T.surface,
-                            border: `1px solid ${T.border}`,
-                        }}>
-                        <AppIcon name={icon} className="filled text-[22px]"
-                            style={{ color: T.primary }} />
-                        <div>
-                            <p className="text-sm font-bold" style={{ color: T.textPrimary }}>{label}</p>
-                            <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>{sub}</p>
-                        </div>
                     </div>
                 ))}
             </div>

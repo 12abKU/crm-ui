@@ -27,6 +27,7 @@ import ConfirmModal from '../ui/ConfirmModal'
 import WebFormBuilderSection from './WebFormBuilderSection'
 import OutboundWebhooksSection from './OutboundWebhooksSection'
 import OutlookMetaIntegrationsSection from './OutlookMetaIntegrationsSection'
+import CompanyChannelsAndMasterSection from './CompanyChannelsAndMasterSection'
 
 // Safe copy-to-clipboard helper with fallback
 async function copyToClipboard(text) {
@@ -769,6 +770,13 @@ curl_close($ch);
             {/* Microsoft 365 Outlook & Facebook/Meta Lead Ads */}
             <OutlookMetaIntegrationsSection
                 key={`${integrations?.outlookClientId || ''}-${integrations?.metaPageId || ''}`}
+                integrations={integrations}
+                onUpdated={setIntegrations}
+            />
+
+            {/* Per-Company Email/WhatsApp Keys, Lead Alerts, Master Source & Queue Buffer */}
+            <CompanyChannelsAndMasterSection
+                key={`ch-${integrations?.googleClientId || ''}-${integrations?.whatsappPhoneNumberId || ''}-${integrations?.leadNotifyEmailEnabled}-${integrations?.leadNotifyWhatsappEnabled}`}
                 integrations={integrations}
                 onUpdated={setIntegrations}
             />

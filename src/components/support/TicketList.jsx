@@ -1,8 +1,9 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState, useMemo } from 'react'
 import { T } from '../../constants/theme'
-import { IconPlus, IconTicket } from '@tabler/icons-react'
+import { IconPlus, IconTicket, IconSearch } from '@tabler/icons-react'
 import TicketCard from './TicketCard'
-import { STATUS_STYLES } from './supportConstants'
+import { STATUS_STYLES, PRIORITY_STYLES, CATEGORY_ICONS } from './supportConstants'
+import CustomSelect from '../ui/CustomSelect'
 
 function TicketStats({ tickets }) {
     const counts = tickets.reduce((acc, t) => {
@@ -39,6 +40,27 @@ export default function TicketList({
     onStatusChange, statusUpdating, onSubmit, highlightTicketId
 }) {
     const highlightRef = useRef(null)
+    const [search, setSearch] = useState('')
+    const [statusFilter, setStatusFilter] = useState('ALL')
+    const [priorityFilter, setPriorityFilter] = useState('ALL')
+    const [categoryFilter, setCategoryFilter] = useState('ALL')
+
+    const filteredTickets = useMemo(() => {
+        return (tickets || []).filter((t) => {
+            if (statusFilter !== 'ALL' && t.status !== statusFilter) return false
+            if (priorityFilter !== 'ALL' && t.priority !== priorityFilter) return false
+            if (categoryFilter !== 'ALL' && t.category !== categoryFilter) return false
+            if (search.trim()) {
+                const q = search.toLowerCase()
+                const hit =
+                    (t.subject || '').toLowerCase().includes(q) ||
+                    (t.description || '').toLowerCase().includes(q) ||
+                    String(t.id).includes(q)
+                if (!hit) return false
+            }
+            return true
+        })
+    }, [tickets, statusFilter, priorityFilter, categoryFilter, search])
 
     useEffect(() => {
         if (highlightTicketId && highlightRef.current) {
@@ -50,19 +72,51 @@ export default function TicketList({
 
     return (
         <div>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-5 gap-4 flex-wrap">
-                <div>
-                    <h3 className="text-base font-black" style={{ color: T.textPrimary }}>{title}</h3>
-                    {!loading && tickets.length > 0 && (
-                        <div className="mt-2">
-                            <TicketStats tickets={tickets} />
-                        </div>
-                    )}
+            {/* Compact Header + Filters */}
+            <div className="flex flex-col gap-3 mb-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-3 flex-wrap">
+                        <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>{title}</h3>
+                        {!loading && tickets.length > 0 && <TicketStats tickets={tickets} />}
+                    </div>
+                    <button onClick={onSubmit} className="crm-btn-primary flex items-center gap-1.5 text-xs px-3.5 py-2 shrink-0">
+                        <IconPlus size={14} /> New Ticket
+                    </button>
                 </div>
-                <button onClick={onSubmit} className="crm-btn-primary flex items-center gap-2 text-sm shrink-0">
-                    <IconPlus size={15} /> New Ticket
-                </button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 p-2.5 rounded-xl border"
+                    style={{ background: T.surface, borderColor: T.border }}>
+                    <div className="relative">
+                        <IconSearch size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: T.textMuted }} />
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search ticket subject or #id..."
+                            className="w-full pl-8 pr-3 py-2 rounded-lg border text-xs outline-none"
+                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                        />
+                    </div>
+                    <CustomSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                        <option value="ALL">All Statuses</option>
+                        <option value="OPEN">Open</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                    </CustomSelect>
+                    <CustomSelect value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
+                        <option value="ALL">All Priorities</option>
+                        {Object.entries(PRIORITY_STYLES).map(([id, meta]) => (
+                            <option key={id} value={id}>{meta.label}</option>
+                        ))}
+                    </CustomSelect>
+                    <CustomSelect value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+                        <option value="ALL">All Categories</option>
+                        {Object.keys(CATEGORY_ICONS).map((c) => (
+                            <option key={c} value={c}>{c.replace('_', ' ')}</option>
+                        ))}
+                    </CustomSelect>
+                </div>
             </div>
 
             {loading ? (
@@ -86,24 +140,30 @@ export default function TicketList({
                         </div>
                     ))}
                 </div>
-            ) : tickets.length === 0 ? (
-                <div className="rounded-2xl p-16 flex flex-col items-center gap-5 text-center"
+            ) : filteredTickets.length === 0 ? (
+                <div className="rounded-2xl p-10 flex flex-col items-center gap-3 text-center"
                     style={{ background: T.surface, border: `1.5px dashed ${T.border}` }}>
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center"
                         style={{ background: T.surfaceHigh }}>
-                        <IconTicket size={26} style={{ color: T.textMuted }} />
+                        <IconTicket size={22} style={{ color: T.textMuted }} />
                     </div>
                     <div>
-                        <p className="text-sm font-bold" style={{ color: T.textPrimary }}>No tickets yet</p>
-                        <p className="text-xs mt-1 max-w-xs" style={{ color: T.textMuted }}>{emptyMsg}</p>
+                        <p className="text-sm font-bold" style={{ color: T.textPrimary }}>
+                            {tickets.length === 0 ? 'No tickets yet' : 'No matching tickets'}
+                        </p>
+                        <p className="text-xs mt-1 max-w-xs" style={{ color: T.textMuted }}>
+                            {tickets.length === 0 ? emptyMsg : 'Try adjusting your search or filter selections.'}
+                        </p>
                     </div>
-                    <button onClick={onSubmit} className="crm-btn-primary flex items-center gap-2 text-sm">
-                        <IconPlus size={14} /> Submit a Ticket
-                    </button>
+                    {tickets.length === 0 && (
+                        <button onClick={onSubmit} className="crm-btn-primary flex items-center gap-2 text-xs px-4 py-2">
+                            <IconPlus size={14} /> New Ticket
+                        </button>
+                    )}
                 </div>
             ) : (
-                <div className="flex flex-col gap-3">
-                    {tickets.map(ticket => {
+                <div className="flex flex-col gap-2.5">
+                    {filteredTickets.map(ticket => {
                         const isHighlighted = ticket.id === highlightTicketId
                         return (
                             <div

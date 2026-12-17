@@ -1,6 +1,6 @@
 // src/components/platform/IntegrationsPanel.jsx
 import { useEffect, useState } from 'react'
-import { IconDeviceFloppy, IconTrash, IconCheck, IconAlertTriangle, IconBrandGoogle, IconPhone, IconEye, IconEyeOff, IconBrandWhatsapp, IconBuildingStore, IconBriefcase } from '@tabler/icons-react'
+import { IconDeviceFloppy, IconTrash, IconCheck, IconAlertTriangle, IconPhone, IconEye, IconEyeOff, IconBuildingStore, IconBriefcase } from '@tabler/icons-react'
 import { T } from '../../constants/theme'
 import api from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
@@ -110,22 +110,6 @@ export default function IntegrationsPanel({ companyId }) {
     const [twilioError, setTwilioError] = useState('')
     const [twilioSuccess, setTwilioSuccess] = useState('')
 
-    // Google
-    const [google, setGoogle] = useState({ clientId: '', clientSecret: '', redirectUri: '' })
-    const [googleConfigured, setGoogleConfigured] = useState(false)
-    const [googleSaving, setGoogleSaving] = useState(false)
-    const [googleError, setGoogleError] = useState('')
-    const [googleSuccess, setGoogleSuccess] = useState('')
-
-    // WhatsApp
-    const [whatsapp, setWhatsapp] = useState({
-        phoneNumberId: '', businessAccountId: '', accessToken: '', verifyToken: ''
-    })
-    const [whatsappConfigured, setWhatsappConfigured] = useState(false)
-    const [whatsappSaving, setWhatsappSaving] = useState(false)
-    const [whatsappError, setWhatsappError] = useState('')
-    const [whatsappSuccess, setWhatsappSuccess] = useState('')
-
     // IndiaMart
     const [indiamart, setIndiamart] = useState({ crmKey: '' })
     const [indiamartConfigured, setIndiamartConfigured] = useState(false)
@@ -146,8 +130,6 @@ export default function IntegrationsPanel({ companyId }) {
         api.get(`/api/platform/companies/${companyId}/integrations`)
             .then(r => {
                 const tw = r.data.twilio || {}
-                const go = r.data.google || {}
-                const wa = r.data.whatsapp || {}
                 const im = r.data.indiamart || {}
                 const su = r.data.sulekha || {}
 
@@ -161,19 +143,6 @@ export default function IntegrationsPanel({ companyId }) {
                     twimlAppSid: tw.twimlAppSid || '',
                 })
                 setTwilioConfigured(tw.configured || false)
-                setGoogle({
-                    clientId: go.clientId || '',
-                    clientSecret: go.clientSecret || '',
-                    redirectUri: go.redirectUri || '',
-                })
-                setGoogleConfigured(go.configured || false)
-                setWhatsapp({
-                    phoneNumberId: wa.phoneNumberId || '',
-                    businessAccountId: wa.businessAccountId || '',
-                    accessToken: wa.accessToken || '',
-                    verifyToken: wa.verifyToken || '',
-                })
-                setWhatsappConfigured(wa.configured || false)
                 setIndiamart({ crmKey: im.crmKey || '' })
                 setIndiamartConfigured(im.configured || false)
                 setSulekha({ webhookSecret: su.webhookSecret || '' })
@@ -184,8 +153,6 @@ export default function IntegrationsPanel({ companyId }) {
     }, [companyId])
 
     const setT = (key) => (e) => setTwilio(p => ({ ...p, [key]: e.target.value }))
-    const setG = (key) => (e) => setGoogle(p => ({ ...p, [key]: e.target.value }))
-    const setW = (key) => (e) => setWhatsapp(p => ({ ...p, [key]: e.target.value }))
     const setI = (key) => (e) => setIndiamart(p => ({ ...p, [key]: e.target.value }))
     const setS = (key) => (e) => setSulekha(p => ({ ...p, [key]: e.target.value }))
 
@@ -215,61 +182,6 @@ export default function IntegrationsPanel({ companyId }) {
         } catch (e) {
             setTwilioError('Failed to clear')
         } finally { setTwilioSaving(false) }
-    }
-
-    const saveGoogle = async () => {
-        setGoogleSaving(true); setGoogleError(''); setGoogleSuccess('')
-        try {
-            await api.patch(`/api/platform/companies/${companyId}/integrations/google`, google)
-            setGoogleConfigured(true)
-            setGoogleSuccess('Google settings saved.')
-            setTimeout(() => setGoogleSuccess(''), 3000)
-        } catch (e) {
-            setGoogleError(e?.response?.data?.message || 'Save failed')
-        } finally { setGoogleSaving(false) }
-    }
-
-
-    const clearGoogle = () => setConfirmClear('google')
-
-    const executeClearGoogle = async () => {
-        setGoogleSaving(true); setGoogleError('')
-        try {
-            await api.delete(`/api/platform/companies/${companyId}/integrations/google`)
-            setGoogle({ clientId: '', clientSecret: '', redirectUri: '' })
-            setGoogleConfigured(false)
-            setGoogleSuccess('Google config cleared.')
-            setTimeout(() => setGoogleSuccess(''), 3000)
-        } catch (e) {
-            setGoogleError('Failed to clear')
-        } finally { setGoogleSaving(false) }
-    }
-
-    const saveWhatsapp = async () => {
-        setWhatsappSaving(true); setWhatsappError(''); setWhatsappSuccess('')
-        try {
-            await api.patch(`/api/platform/companies/${companyId}/integrations/whatsapp`, whatsapp)
-            setWhatsappConfigured(true)
-            setWhatsappSuccess('WhatsApp settings saved.')
-            setTimeout(() => setWhatsappSuccess(''), 3000)
-        } catch (e) {
-            setWhatsappError(e?.response?.data?.message || 'Save failed')
-        } finally { setWhatsappSaving(false) }
-    }
-
-    const clearWhatsapp = () => setConfirmClear('whatsapp')
-
-    const executeClearWhatsapp = async () => {
-        setWhatsappSaving(true); setWhatsappError('')
-        try {
-            await api.delete(`/api/platform/companies/${companyId}/integrations/whatsapp`)
-            setWhatsapp({ phoneNumberId: '', businessAccountId: '', accessToken: '', verifyToken: '' })
-            setWhatsappConfigured(false)
-            setWhatsappSuccess('WhatsApp config cleared.')
-            setTimeout(() => setWhatsappSuccess(''), 3000)
-        } catch (e) {
-            setWhatsappError('Failed to clear')
-        } finally { setWhatsappSaving(false) }
     }
 
     const saveIndiamart = async () => {
@@ -363,48 +275,6 @@ export default function IntegrationsPanel({ companyId }) {
                 </div>
             </Section>
 
-            {/* Google */}
-            <Section
-                icon={IconBrandGoogle} title="Google OAuth (Gmail)"
-                color="#4285F4" configured={googleConfigured}
-                onSave={saveGoogle} onClear={clearGoogle}
-                saving={googleSaving} error={googleError} success={googleSuccess}
-            >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Client ID" value={google.clientId} onChange={setG('clientId')}
-                        placeholder="xxxxxxx.apps.googleusercontent.com" monospace />
-                    <Field label="Client Secret" type="password" value={google.clientSecret} onChange={setG('clientSecret')}
-                        placeholder="GOCSPX-••••••••" monospace />
-                    <div className="col-span-1 sm:col-span-2">
-                        <Field label="Redirect URI" value={google.redirectUri} onChange={setG('redirectUri')}
-                            placeholder="https://yourdomain.com/api/gmail/callback" monospace />
-                    </div>
-                </div>
-            </Section>
-
-            {/* WhatsApp */}
-            <Section
-                icon={IconBrandWhatsapp} title="WhatsApp Business API (Meta)"
-                color="#25D366" configured={whatsappConfigured}
-                onSave={saveWhatsapp} onClear={clearWhatsapp}
-                saving={whatsappSaving} error={whatsappError} success={whatsappSuccess}
-            >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Phone Number ID" value={whatsapp.phoneNumberId} onChange={setW('phoneNumberId')}
-                        placeholder="1065xxxxxxxxxxx" monospace />
-                    <Field label="WhatsApp Business Account ID" value={whatsapp.businessAccountId} onChange={setW('businessAccountId')}
-                        placeholder="1009xxxxxxxxxxx" monospace />
-                    <div className="col-span-1 sm:col-span-2">
-                        <Field label="System User Access Token" type="password" value={whatsapp.accessToken} onChange={setW('accessToken')}
-                            placeholder="EAAGxxxxxxxxxxxxxxx" monospace />
-                    </div>
-                    <div className="col-span-1 sm:col-span-2">
-                        <Field label="Webhook Verify Token" value={whatsapp.verifyToken} onChange={setW('verifyToken')}
-                            placeholder="any_secret_string" monospace />
-                    </div>
-                </div>
-            </Section>
-
             {/* IndiaMart */}
             <Section
                 icon={IconBuildingStore} title="IndiaMart (Push API)"
@@ -443,8 +313,6 @@ export default function IntegrationsPanel({ companyId }) {
                     confirmText="Clear Configuration"
                     onConfirm={() => {
                         if (confirmClear === 'twilio') executeClearTwilio()
-                        else if (confirmClear === 'google') executeClearGoogle()
-                        else if (confirmClear === 'whatsapp') executeClearWhatsapp()
                         else if (confirmClear === 'indiamart') executeClearIndiamart()
                         else if (confirmClear === 'sulekha') executeClearSulekha()
                         setConfirmClear(null)

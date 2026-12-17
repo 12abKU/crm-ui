@@ -35,6 +35,7 @@ export default function Support() {
     const [submitSuccess, setSubmitSuccess] = useState(false)
     const [submitError, setSubmitError] = useState('')
     const [statusUpdating, setStatusUpdating] = useState(null)
+    const [submitModalOpen, setSubmitModalOpen] = useState(false)
 
     useEffect(() => {
         api.get('/api/support/faq').then(r => setFaq(r.data)).catch(() => { })
@@ -82,6 +83,9 @@ export default function Support() {
             })
             setSubmitSuccess(true)
             setForm(EMPTY_FORM)
+            setSubmitModalOpen(false)
+            setTab('tickets')
+            loadTickets()
             api.get('/api/support/badge').then(r => setBadge(r.data)).catch(() => { })
         } catch (err) {
             setSubmitError(err?.userMessage || 'Failed to submit ticket. Please try again.')
@@ -99,8 +103,10 @@ export default function Support() {
     }
 
     const goToSubmit = (subject = '') => {
-        setTab('submit')
+        setSubmitError('')
+        setSubmitSuccess(false)
         if (subject) setForm(f => ({ ...f, subject }))
+        setSubmitModalOpen(true)
     }
 
     return (
@@ -165,17 +171,6 @@ export default function Support() {
                     </>
                 )}
 
-                {tab === 'submit' && (
-                    <SubmitTicketTab
-                        form={form} setForm={setForm}
-                        submitting={submitting} submitSuccess={submitSuccess} submitError={submitError}
-                        onSubmit={submitTicket}
-                        onViewTickets={() => setTab('tickets')}
-                        onSubmitAnother={() => setSubmitSuccess(false)}
-                        name={name} email={email} companyName={companyName}
-                    />
-                )}
-
                 {tab === 'tickets' && (
                     <TicketList
                         tickets={myTickets} loading={ticketsLoading}
@@ -201,6 +196,36 @@ export default function Support() {
 
                 {tab === 'contact' && <ContactTab />}
             </main>
+
+            {submitModalOpen && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                    style={{ background: 'rgba(2, 6, 23, 0.65)', backdropFilter: 'blur(4px)' }}
+                    onClick={() => setSubmitModalOpen(false)}
+                >
+                    <div
+                        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl relative shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setSubmitModalOpen(false)}
+                            className="absolute right-4 top-4 z-10 w-8 h-8 rounded-lg flex items-center justify-center border cursor-pointer"
+                            style={{ background: 'var(--crm-surface, #fff)', borderColor: 'rgba(148,163,184,0.3)', color: '#64748B' }}
+                        >
+                            <AppIcon name="close" className="text-[16px]" />
+                        </button>
+                        <SubmitTicketTab
+                            form={form} setForm={setForm}
+                            submitting={submitting} submitSuccess={submitSuccess} submitError={submitError}
+                            onSubmit={submitTicket}
+                            onViewTickets={() => { setSubmitModalOpen(false); setTab('tickets') }}
+                            onSubmitAnother={() => setSubmitSuccess(false)}
+                            name={name} email={email} companyName={companyName}
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

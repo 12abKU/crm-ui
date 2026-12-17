@@ -18,6 +18,15 @@ export const companyIntegrationsAPI = {
     disconnectOutlook: () => api.delete('/api/integrations/outlook/disconnect'),
     updateMeta: (data) => api.put('/api/company/integrations/meta', data),
 
+    // Per-company Email (Google) & WhatsApp Keys + Lead Notifications + Master Mapper + Queue
+    updateGoogle: (data) => api.put('/api/company/integrations/google', data),
+    clearGoogle: () => api.delete('/api/company/integrations/google'),
+    updateWhatsapp: (data) => api.put('/api/company/integrations/whatsapp', data),
+    clearWhatsapp: () => api.delete('/api/company/integrations/whatsapp'),
+    updateLeadNotifications: (data) => api.put('/api/company/integrations/lead-notifications', data),
+    updateLeadMapper: (mapping) => api.put('/api/company/integrations/lead-mapper', mapping),
+    getQueueStatus: () => api.get('/api/company/integrations/queue-status'),
+
     // Outbound Webhooks
     listOutboundWebhooks: () => api.get('/api/webhooks/outbound'),
     createOutboundWebhook: (data) => api.post('/api/webhooks/outbound', data),

@@ -1,36 +1,34 @@
 import { T } from '../../constants/theme'
 import {
-    IconHelpCircle, IconTicket, IconPlus,
+    IconHelpCircle, IconTicket,
     IconHeadset, IconUsers
 } from '@tabler/icons-react'
 
 const TAB_META = {
-    faq: { icon: IconHelpCircle, desc: 'Browse answers' },
-    tickets: { icon: IconTicket, desc: 'Track your issues' },
-    submit: { icon: IconPlus, desc: 'Report a problem' },
-    contact: { icon: IconHeadset, desc: 'Talk to us' },
-    team_tickets: { icon: IconUsers, desc: 'Manage team' },
+    faq: { icon: IconHelpCircle },
+    tickets: { icon: IconTicket },
+    contact: { icon: IconHeadset },
+    team_tickets: { icon: IconUsers },
 }
 
 export default function SupportTabs({ tab, setTab, badge, isAdmin }) {
     const TABS = [
         { id: 'faq', label: 'FAQ' },
         { id: 'tickets', label: 'My Tickets', badge: badge.myOpenTickets > 0 ? badge.myOpenTickets : null },
-        { id: 'submit', label: 'Submit Ticket' },
         { id: 'contact', label: 'Contact Us' },
         ...(isAdmin ? [{ id: 'team_tickets', label: 'Team Tickets', badge: badge.companyOpenTickets > 0 ? badge.companyOpenTickets : null }] : []),
     ]
 
     return (
-        <div className="flex items-center gap-2 mb-8 overflow-x-auto whitespace-nowrap scrollbar-none pb-1">
+        <div className="flex items-center gap-2 mb-5 overflow-x-auto whitespace-nowrap scrollbar-none pb-1">
             {TABS.map(t => {
-                const { icon: Icon, desc } = TAB_META[t.id] || {}
+                const { icon: Icon } = TAB_META[t.id] || {}
                 const active = tab === t.id
                 return (
                     <button
                         key={t.id}
                         onClick={() => setTab(t.id)}
-                        className="relative flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-bold transition-all duration-200 shrink-0"
+                        className="relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-150 shrink-0 cursor-pointer"
                         style={{
                             background: active
                                 ? `linear-gradient(135deg, ${T.primary} 0%, ${T.primaryHover} 100%)`

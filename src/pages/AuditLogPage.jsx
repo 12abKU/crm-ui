@@ -17,6 +17,8 @@ const ACTION_META = {
     ASSIGNED:      { label: 'Assigned',      color: '#8B5CF6', bg: '#8B5CF620', icon: 'person_add' },
     COMPLETED:     { label: 'Completed',     color: '#06B6D4', bg: '#06B6D420', icon: 'task_alt' },
     IMPORTED:      { label: 'Imported',      color: '#6366F1', bg: '#6366F120', icon: 'upload' },
+    LOGIN:         { label: 'Signed In',     color: '#10B981', bg: '#10B98120', icon: 'login' },
+    LOGOUT:        { label: 'Signed Out',    color: '#64748B', bg: '#64748B20', icon: 'logout' },
 }
 
 const ENTITY_META = {
@@ -25,6 +27,7 @@ const ENTITY_META = {
     LEAD:     { label: 'Lead',     icon: 'person_search', color: '#EC4899' },
     DEAL:     { label: 'Deal',     icon: 'handshake',     color: '#F59E0B' },
     ACTIVITY: { label: 'Activity', icon: 'event_note',    color: '#8B5CF6' },
+    AUTH:     { label: 'Session',  icon: 'shield',        color: '#0EA5E9' },
 }
 
 const ENTITY_ROUTE = {
@@ -224,8 +227,8 @@ export default function AuditLogPage() {
         }
     }
 
-    const filterChips = ['', 'ACCOUNT', 'CONTACT', 'LEAD', 'DEAL', 'ACTIVITY']
-    const chipLabels = { '': 'All', ACCOUNT: 'Accounts', CONTACT: 'Contacts', LEAD: 'Leads', DEAL: 'Deals', ACTIVITY: 'Activities' }
+    const filterChips = ['', 'ACCOUNT', 'CONTACT', 'LEAD', 'DEAL', 'ACTIVITY', 'AUTH']
+    const chipLabels = { '': 'All', ACCOUNT: 'Accounts', CONTACT: 'Contacts', LEAD: 'Leads', DEAL: 'Deals', ACTIVITY: 'Activities', AUTH: 'Login / Logout' }
 
     return (
         <div className="max-w-[100vw] overflow-x-hidden">

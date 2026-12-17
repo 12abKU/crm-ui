@@ -306,6 +306,7 @@ export default function Conversations() {
 
     // WhatsApp channel state
     const [channel, setChannel] = useState(() => (gmailUnlocked ? 'email' : (whatsappUnlocked ? 'whatsapp' : 'email'))) // 'email' | 'whatsapp'
+    const [summaryOpen, setSummaryOpen] = useState(false)
     const [whatsappMessages, setWhatsappMessages] = useState([])
     const [whatsappPage, setWhatsappPage] = useState(0)
     const [whatsappHasOlder, setWhatsappHasOlder] = useState(false)
@@ -773,6 +774,20 @@ export default function Conversations() {
                                             {whatsappMessages.length} messages
                                         </span>
                                     )}
+                                    <button
+                                        type="button"
+                                        onClick={() => setSummaryOpen(true)}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-[12px] border transition-all shrink-0 cursor-pointer"
+                                        style={{
+                                            background: T.primaryDim,
+                                            borderColor: `${T.primary}40`,
+                                            color: T.primaryText,
+                                        }}
+                                        title="Conversation Summary"
+                                    >
+                                        <AppIcon name="auto_awesome" className="text-[14px]" />
+                                        Summarize
+                                    </button>
                                     <button onClick={() => channel === 'email' ? fetchEmails(selectedContact) : fetchWhatsappMessages(selectedContact)}
                                         className="p-2 rounded-xl transition-all shrink-0"
                                         style={{ color: T.textMuted }}
@@ -1065,6 +1080,70 @@ export default function Conversations() {
                                     onSent={handleSent}
                                     onClose={() => setCompose(null)}
                                 />
+                            )}
+
+                            {/* Thread Summary Popup (UI Placeholder for upcoming AI/Rules Summarizer) */}
+                            {summaryOpen && (
+                                <div
+                                    className="fixed inset-0 z-50 flex items-center justify-center p-4"
+                                    style={{ background: 'rgba(2, 6, 23, 0.65)', backdropFilter: 'blur(4px)' }}
+                                    onClick={() => setSummaryOpen(false)}
+                                >
+                                    <div
+                                        className="w-full max-w-lg rounded-2xl border p-5 shadow-2xl space-y-4"
+                                        style={{ background: T.surface, borderColor: T.border }}
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <div
+                                                    className="w-8 h-8 rounded-xl flex items-center justify-center"
+                                                    style={{ background: T.primaryDim, color: T.primaryText }}
+                                                >
+                                                    <AppIcon name="auto_awesome" className="text-[18px]" />
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
+                                                        Conversation Summary
+                                                    </h3>
+                                                    <p className="text-[11px]" style={{ color: T.textMuted }}>
+                                                        {selectedContact?.firstName} {selectedContact?.lastName} · {channel === 'whatsapp' ? 'WhatsApp' : 'Email'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSummaryOpen(false)}
+                                                className="w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer"
+                                                style={{ borderColor: T.border, color: T.textMuted }}
+                                            >
+                                                <AppIcon name="close" className="text-[16px]" />
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            className="rounded-xl border p-4 space-y-2 text-xs"
+                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textSecondary }}
+                                        >
+                                            <div className="font-bold" style={{ color: T.textPrimary }}>
+                                                Summary Box (Preview UI)
+                                            </div>
+                                            <p style={{ color: T.textMuted }}>
+                                                Thread summarization will appear here in a future update — showing key discussion points, extracted pricing/dates, and pending follow-ups.
+                                            </p>
+                                        </div>
+
+                                        <div className="flex justify-end">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSummaryOpen(false)}
+                                                className="crm-btn-primary text-xs px-4 py-1.5"
+                                            >
+                                                Close
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             )}
                         </div>
                     )}
