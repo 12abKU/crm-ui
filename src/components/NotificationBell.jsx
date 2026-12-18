@@ -167,7 +167,7 @@ export default function NotificationBell({ isSuperAdmin }) {
             {/* Dropdown */}
             {open && (
                 <div
-                    className="fixed left-3 right-3 top-[4.25rem] sm:left-auto sm:top-[calc(100%+10px)] sm:right-0 sm:w-[360px] z-50 flex flex-col overflow-hidden"
+                    className="fixed sm:absolute left-3 right-3 top-[4.25rem] sm:left-auto sm:top-[calc(100%+10px)] sm:right-0 sm:w-[360px] z-50 flex flex-col overflow-hidden"
                     style={{
                         maxHeight: 480,
                         background: T.surface,
