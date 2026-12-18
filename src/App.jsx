@@ -21,6 +21,8 @@ const AccountProfile = lazy(() => import('./pages/AccountProfile'))
 const ContactProfile = lazy(() => import('./pages/ContactProfile'))
 const Profile = lazy(() => import('./pages/Profile'))
 const Settings = lazy(() => import('./pages/Settings'))
+const IntegrationsPage = lazy(() => import('./pages/IntegrationsPage'))
+const DataExportPage = lazy(() => import('./pages/DataExportPage'))
 const ErpPage = lazy(() => import('./pages/ErpPage'))
 const Calendar = lazy(() => import('./pages/Calendar'))
 const Conversations = lazy(() => import('./pages/Conversations'))
@@ -390,6 +392,8 @@ export default function App() {
         <Route path="/calendar" element={<CrmLayout><Calendar /></CrmLayout>} />
         <Route path="/profile" element={<CrmLayout><Profile /></CrmLayout>} />
         <Route path="/settings" element={<CrmLayout><Settings /></CrmLayout>} />
+        <Route path="/integrations" element={<CrmLayout><IntegrationsPage /></CrmLayout>} />
+        <Route path="/export" element={<CrmLayout><DataExportPage /></CrmLayout>} />
         <Route path="/erp" element={<CrmLayout><ErpPage /></CrmLayout>} />
         <Route path="/conversations" element={<CrmLayout><Conversations /></CrmLayout>} />
         <Route path="/chat" element={<CrmLayout><TeammatesChat /></CrmLayout>} />

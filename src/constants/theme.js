@@ -934,6 +934,7 @@ export const NAV_GROUPS = [
             { to: '/documents', icon: 'description', label: 'Documents', adminOnly: true },
             { to: '/de-duplication', icon: 'cleaning_services', label: 'De-Duplication', adminOnly: true },
             { to: '/migration', icon: 'move_up', label: 'Data Migration', adminOnly: true },
+            { to: '/export', icon: 'cloud_download', label: 'Data Export', adminOnly: true },
         ],
     },
     {
@@ -941,6 +942,7 @@ export const NAV_GROUPS = [
         label: 'System & Support',
         items: [
             { to: '/settings', icon: 'settings', label: 'Settings' },
+            { to: '/integrations', icon: 'hub', label: 'Integrations', adminOnly: true },
             { to: '/erp', icon: 'account_balance', label: 'Accounting & ERP', adminOnly: true },
             { to: '/support', icon: 'contact_support', label: 'Support' },
             { to: '/audit-log', icon: 'history', label: 'Audit Log', adminOnly: true },
@@ -965,6 +967,8 @@ export const NAV_LINKS = [
     { to: '/documents', icon: 'description', label: 'Documents' },
     { to: '/de-duplication', icon: 'cleaning_services', label: 'De-Duplication' },
     { to: '/migration', icon: 'move_up', label: 'Data Migration', adminOnly: true },
+    { to: '/export', icon: 'cloud_download', label: 'Data Export', adminOnly: true },
+    { to: '/integrations', icon: 'hub', label: 'Integrations', adminOnly: true },
     { to: '/erp', icon: 'account_balance', label: 'Accounting & ERP', adminOnly: true },
     { to: '/settings', icon: 'settings', label: 'Settings' },
 ]

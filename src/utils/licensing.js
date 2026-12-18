@@ -13,6 +13,8 @@ export const ROUTE_FEATURE_MAP = {
   '/documents': { key: 'documents', label: 'Document Vault' },
   '/de-duplication': { key: 'deduplication', label: 'De-Duplication Engine' },
   '/migration': { key: 'dataMigration', label: 'CRM Data Migration' },
+  '/export': { key: 'pdfReports', label: 'Full Data Export & Reports' },
+  '/integrations': { key: 'webhooks', label: 'Webhooks & Integrations' },
   '/erp': { key: 'erpSync', label: 'Accounting & ERP Bridge' },
   '/audit-log': { key: 'auditLogs', label: 'Audit Log Trail' },
   '/privacy': { key: 'privacyCompliance', label: 'DPDP Privacy & Compliance' },

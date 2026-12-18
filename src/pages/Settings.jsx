@@ -1,21 +1,17 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import TopBar from '../components/TopBar'
 import AgentSettings from '../components/settings/AgentSettings'
 import AdminSettings from '../components/settings/AdminSettings'
 import SuperAdminSettings from '../components/settings/SuperAdminSettings'
-import AppIntegrationsSettings from '../components/settings/AppIntegrationsSettings'
 import EmailTemplatesSettings from '../components/settings/EmailTemplatesSettings'
 import AutomatedSequencesSettings from '../components/settings/AutomatedSequencesSettings'
 import PipelineSettings from '../components/settings/PipelineSettings'
 import AgentManagementSettings from '../components/settings/AgentManagementSettings'
 import CustomFieldsSettings from '../components/settings/CustomFieldsSettings'
-import CompanyIntegrationsSettings from '../components/settings/CompanyIntegrationsSettings'
 import ThemeAppearanceSettings from '../components/settings/ThemeAppearanceSettings'
 import BillingSettings from '../components/settings/BillingSettings'
-import DataExportCenter from '../components/export/DataExportCenter'
-import DataMigrationWizard from '../components/migration/DataMigrationWizard'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import { T } from '../constants/theme'
 import { SETTINGS_TAB_FEATURE_MAP, isFeatureEnabled, resolveFeatureMeta, triggerUpgradePrompt } from '../utils/licensing'
@@ -64,6 +60,14 @@ const ROLE_BADGE = {
     AGENT:       { bg: T.successDim,             color: T.success,  label: 'Agent' },
 }
 
+const TAB_REDIRECTS = {
+    erp: '/erp',
+    tally: '/erp',
+    integrations: '/integrations',
+    data_export: '/export',
+    data_migration: '/migration',
+}
+
 export default function Settings() {
     const role = useSelector(state => state.auth.role)
     const entitlements = useSelector(state => state.auth.entitlements)
@@ -73,64 +77,12 @@ export default function Settings() {
     const [searchParams, setSearchParams] = useSearchParams()
     const tabParam = searchParams.get('tab')
     const [activeTab, setActiveTab] = useState(
-        (tabParam === 'erp' || tabParam === 'tally') ? 'general' : (tabParam || 'general')
+        TAB_REDIRECTS[tabParam] ? 'general' : (tabParam || 'general')
     )
-    const tabsScrollRef = useRef(null)
-    const tabButtonRefs = useRef({})
-    const [canScrollLeft, setCanScrollLeft] = useState(false)
-    const [canScrollRight, setCanScrollRight] = useState(false)
-    const isOverflowing = canScrollLeft || canScrollRight
-
-    const updateTabScrollState = useCallback(() => {
-        const el = tabsScrollRef.current
-        if (!el) return
-        const maxScroll = el.scrollWidth - el.clientWidth
-        setCanScrollLeft(el.scrollLeft > 2)
-        setCanScrollRight(maxScroll - el.scrollLeft > 2)
-    }, [])
 
     useEffect(() => {
-        updateTabScrollState()
-        const el = tabsScrollRef.current
-        if (!el) return
-        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateTabScrollState) : null
-        ro?.observe(el)
-        window.addEventListener('resize', updateTabScrollState)
-
-        const handleWheel = (e) => {
-            if (el.scrollWidth <= el.clientWidth) return
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                e.preventDefault()
-                el.scrollLeft += e.deltaY
-            }
-        }
-        el.addEventListener('wheel', handleWheel, { passive: false })
-
-        return () => {
-            ro?.disconnect()
-            window.removeEventListener('resize', updateTabScrollState)
-            el.removeEventListener('wheel', handleWheel)
-        }
-    }, [updateTabScrollState, role])
-
-    useEffect(() => {
-        const activeBtn = tabButtonRefs.current[activeTab]
-        if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
-        }
-        const raf = requestAnimationFrame(updateTabScrollState)
-        return () => cancelAnimationFrame(raf)
-    }, [activeTab, updateTabScrollState])
-
-    const scrollTabsBy = (delta) => {
-        const el = tabsScrollRef.current
-        if (!el) return
-        el.scrollBy({ left: delta, behavior: 'smooth' })
-    }
-
-    useEffect(() => {
-        if (tabParam === 'erp' || tabParam === 'tally') {
-            navigate('/erp', { replace: true })
+        if (tabParam && TAB_REDIRECTS[tabParam]) {
+            navigate(TAB_REDIRECTS[tabParam], { replace: true })
             return
         }
         if (tabParam) {
@@ -149,6 +101,32 @@ export default function Settings() {
         setSearchParams({ tab: tabId }, { replace: true })
     }
 
+    const isAdminOrAbove = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN'
+    const isCompanyAdmin = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN'
+
+    const tabGroups = [
+        {
+            heading: 'Workspace',
+            items: [
+                { id: 'general', label: 'General', icon: 'settings' },
+                { id: 'appearance', label: 'Appearance', icon: 'palette' },
+                ...(isCompanyAdmin ? [{ id: 'billing', label: 'Billing & License', icon: 'credit_card' }] : []),
+            ],
+        },
+        {
+            heading: 'Sales & Automation',
+            items: [
+                ...(isAdminOrAbove ? [
+                    { id: 'agents', label: 'Team Members', icon: 'manage_accounts' },
+                    { id: 'pipeline', label: 'Pipelines & Stages', icon: 'linear_scale' },
+                    { id: 'custom_fields', label: 'Custom Fields', icon: 'extension' },
+                ] : []),
+                { id: 'templates', label: 'Email Templates', icon: 'mail' },
+                { id: 'sequences', label: 'Automations', icon: 'bolt' },
+            ],
+        },
+    ].filter(g => g.items.length > 0)
+
     const renderPanel = () => {
         const mappedTab = role !== 'SUPER_ADMIN' ? SETTINGS_TAB_FEATURE_MAP[activeTab] : null
         if (mappedTab && !isFeatureEnabled(entitlements, mappedTab.key)) {
@@ -159,7 +137,7 @@ export default function Settings() {
                     <p className="text-xs" style={{ color: T.textSecondary }}>
                         You have to upgrade your subscription plan to use {meta.label}.
                     </p>
-                    {(role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') && (
+                    {isCompanyAdmin && (
                         <button type="button" onClick={() => handleTabClick('billing')} className="px-4 py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer" style={{ background: T.primary }}>
                             Upgrade Plan in Billing
                         </button>
@@ -167,26 +145,14 @@ export default function Settings() {
                 </div>
             )
         }
-        if (activeTab === 'appearance') {
-            return <ThemeAppearanceSettings />
-        }
-        if (activeTab === 'templates') {
-            return <EmailTemplatesSettings />
-        }
-        if (activeTab === 'sequences') {
-            return <AutomatedSequencesSettings />
-        }
-        if (activeTab === 'pipeline') {
-            return <PipelineSettings />
-        }
-        if (activeTab === 'custom_fields') {
-            return <CustomFieldsSettings />
-        }
-        if (activeTab === 'agents') {
-            return <AgentManagementSettings />
-        }
+        if (activeTab === 'appearance') return <ThemeAppearanceSettings />
+        if (activeTab === 'templates') return <EmailTemplatesSettings />
+        if (activeTab === 'sequences') return <AutomatedSequencesSettings />
+        if (activeTab === 'pipeline') return <PipelineSettings />
+        if (activeTab === 'custom_fields') return <CustomFieldsSettings />
+        if (activeTab === 'agents') return <AgentManagementSettings />
         if (activeTab === 'billing') {
-            if (role !== 'ADMIN' && role !== 'COMPANY_SUPER_ADMIN') {
+            if (!isCompanyAdmin) {
                 return (
                     <div className="p-8 text-center rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>
                         <p className="text-sm font-bold" style={{ color: T.error }}>
@@ -197,26 +163,8 @@ export default function Settings() {
             }
             return <BillingSettings />
         }
-        if (activeTab === 'integrations') {
-            if (role === 'AGENT') {
-                return (
-                    <div className="p-8 text-center rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>
-                        <p className="text-sm font-bold" style={{ color: T.error }}>
-                            Access Denied: Webhook and integration settings are restricted to Company Administrators.
-                        </p>
-                    </div>
-                )
-            }
-            return <CompanyIntegrationsSettings />
-        }
-        if (activeTab === 'data_export') {
-            return <DataExportCenter />
-        }
-        if (activeTab === 'data_migration') {
-            return <DataMigrationWizard compact />
-        }
         if (role === 'SUPER_ADMIN') return <SuperAdminSettings />
-        if (role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') return <AdminSettings />
+        if (isCompanyAdmin) return <AdminSettings />
         return <AgentSettings />
     }
 
@@ -225,7 +173,7 @@ export default function Settings() {
             <TopBar />
             <main className="p-4 sm:p-8 min-w-0">
 
-                {/* ── Ultra-Premium Hero Banner ──────────────────── */}
+                {/* ── Hero Banner ──────────────────── */}
                 <PageHeroBanner
                     icon={meta.icon}
                     title={meta.label}
@@ -234,90 +182,61 @@ export default function Settings() {
                     gradient={meta.gradient}
                 />
 
-                {/* ── Sleek Segmented Pill Navigation ──────────────── */}
-                <div
-                    className="flex items-center w-full mb-7 p-1.5 rounded-2xl border gap-1"
-                    style={{
-                        background: T.surface,
-                        borderColor: T.border,
-                        boxShadow: '0 4px 20px -4px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-                    }}
-                >
-                    {isOverflowing && (
-                        <button
-                            type="button"
-                            onClick={() => scrollTabsBy(-220)}
-                            disabled={!canScrollLeft}
-                            aria-label="Scroll settings tabs left"
-                            className="shrink-0 flex items-center justify-center w-8 h-9 rounded-xl border transition-opacity cursor-pointer disabled:opacity-30 disabled:cursor-default"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        >
-                            <AppIcon name="chevron_left" className="text-[18px]" />
-                        </button>
-                    )}
-
-                    <div
-                        ref={tabsScrollRef}
-                        onScroll={updateTabScrollState}
-                        className="settings-tabs-scroll flex flex-1 min-w-0 overflow-x-auto whitespace-nowrap gap-1 sm:gap-2 py-0.5"
+                {/* ── Two-Column Clean Settings Layout (Zero Horizontal Scroll) ──────────────── */}
+                <div className="flex flex-col lg:flex-row gap-6 items-start">
+                    <aside
+                        aria-label="Settings sections"
+                        className="w-full lg:w-60 shrink-0 rounded-2xl border p-3 space-y-4 lg:sticky lg:top-20"
+                        style={{
+                            background: T.surface,
+                            borderColor: T.border,
+                            boxShadow: '0 4px 20px -4px rgba(0, 0, 0, 0.04)',
+                        }}
                     >
-                        {[
-                            { id: 'general', label: 'General Settings', icon: 'settings' },
-                            { id: 'appearance', label: 'Theme & Appearance', icon: 'palette' },
-                            { id: 'templates', label: 'Email Templates', icon: 'mail' },
-                            { id: 'sequences', label: 'Automated Sequences', icon: 'bolt' },
-                            ...((role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN') ? [
-                                { id: 'billing', label: 'Billing & License', icon: 'credit_card' },
-                            ] : []),
-                            ...((role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'COMPANY_SUPER_ADMIN') ? [
-                                { id: 'custom_fields', label: 'Custom Fields', icon: 'extension' },
-                                { id: 'agents', label: 'Team Management', icon: 'manage_accounts' },
-                                { id: 'pipeline', label: 'Pipeline Stages', icon: 'linear_scale' },
-                                { id: 'integrations', label: 'Webhooks & Integrations', icon: 'hub' },
-                                { id: 'data_export', label: 'Data Export', icon: 'cloud_download' },
-                                { id: 'data_migration', label: 'Data Migration', icon: 'move_up' },
-                            ] : [])
-                        ].map(tab => {
-                            const active = activeTab === tab.id
-                            return (
-                                <button
-                                    key={tab.id}
-                                    ref={el => { tabButtonRefs.current[tab.id] = el }}
-                                    type="button"
-                                    onClick={() => handleTabClick(tab.id)}
-                                    className={`flex items-center justify-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all duration-200 cursor-pointer shrink-0 ${
-                                        active ? 'shadow-md' : 'hover:opacity-90'
-                                    }`}
-                                    style={{
-                                        background: active ? T.primary : 'transparent',
-                                        color: active ? '#FFFFFF' : T.textMuted,
-                                        border: active ? `1px solid ${T.primary}70` : '1px solid transparent',
-                                        boxShadow: active ? `0 8px 18px -4px ${T.primary}40` : 'none',
-                                    }}
+                        {tabGroups.map((group) => (
+                            <div key={group.heading}>
+                                <p
+                                    className="px-2.5 mb-1.5 text-[10px] font-black uppercase tracking-[0.12em]"
+                                    style={{ color: T.textMuted }}
                                 >
-                                    <AppIcon name={tab.icon} className="text-[17px]" />
-                                    <span>{tab.label}</span>
-                                </button>
-                            )
-                        })}
+                                    {group.heading}
+                                </p>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1">
+                                    {group.items.map((tab) => {
+                                        const active = activeTab === tab.id
+                                        return (
+                                            <button
+                                                key={tab.id}
+                                                type="button"
+                                                onClick={() => handleTabClick(tab.id)}
+                                                className={`flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl font-bold text-xs sm:text-[13px] text-left transition-all duration-150 cursor-pointer ${
+                                                    active ? 'shadow-sm' : 'hover:opacity-90'
+                                                }`}
+                                                style={{
+                                                    background: active ? T.primary : 'transparent',
+                                                    color: active ? '#FFFFFF' : T.textSecondary,
+                                                    border: active ? `1px solid ${T.primary}` : '1px solid transparent',
+                                                    boxShadow: active ? `0 6px 14px -4px ${T.primary}45` : 'none',
+                                                }}
+                                            >
+                                                <AppIcon
+                                                    name={tab.icon}
+                                                    className="text-[17px] shrink-0"
+                                                    style={{ color: active ? '#FFFFFF' : T.textMuted }}
+                                                />
+                                                <span className="truncate">{tab.label}</span>
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </aside>
+
+                    <div className="flex-1 min-w-0 w-full">
+                        {renderPanel()}
                     </div>
-
-                    {isOverflowing && (
-                        <button
-                            type="button"
-                            onClick={() => scrollTabsBy(220)}
-                            disabled={!canScrollRight}
-                            aria-label="Scroll settings tabs right"
-                            className="shrink-0 flex items-center justify-center w-8 h-9 rounded-xl border transition-opacity cursor-pointer disabled:opacity-30 disabled:cursor-default"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        >
-                            <AppIcon name="chevron_right" className="text-[18px]" />
-                        </button>
-                    )}
                 </div>
-
-                {/* Settings panel */}
-                {renderPanel()}
             </main>
         </div>
     )
