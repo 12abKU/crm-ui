@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
+import { useDialog } from '../../contexts/DialogContext'
 import {
   getPlatformOnPremStatus,
   listPlatformOnPremLicenses,
@@ -22,6 +23,7 @@ function downloadTextFile(filename, content) {
 }
 
 export default function OnPremLicenseIssuerPanel({ plans = [], featureCatalog = [] }) {
+  const { confirm } = useDialog()
   const [status, setStatus] = useState(null)
   const [licenses, setLicenses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -160,6 +162,14 @@ export default function OnPremLicenseIssuerPanel({ plans = [], featureCatalog = 
   }
 
   const handleRevokeToggle = async (lic) => {
+    if (!lic.revoked) {
+      const ok = await confirm({
+        title: 'Revoke Enterprise License?',
+        message: `Revoke license ${lic.licenseId} (${lic.customerName || 'customer'})? Connected on-prem instances will lock on their next sync.`,
+        confirmText: 'Revoke License',
+      })
+      if (!ok) return
+    }
     setSaving(true)
     setFeedback(null)
     try {

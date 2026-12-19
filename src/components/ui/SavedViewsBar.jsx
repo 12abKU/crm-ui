@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import api from '../../api'
 import { T } from '../../constants/theme'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
+import { useDialog } from '../../contexts/DialogContext'
 import AppIcon from './AppIcon'
 
 export default function SavedViewsBar({
@@ -12,6 +13,7 @@ export default function SavedViewsBar({
     onApplyView,
     onResetView,
 }) {
+    const { confirm } = useDialog()
     const [views, setViews] = useState([])
     const [activeViewId, setActiveViewId] = useState(null)
     const [savingOpen, setSavingOpen] = useState(false)
@@ -62,6 +64,13 @@ export default function SavedViewsBar({
 
     const handleDelete = async (e, id) => {
         e.stopPropagation()
+        const target = views.find(v => v.id === id)
+        const ok = await confirm({
+            title: 'Delete Saved View?',
+            message: `Delete the saved view "${target?.name || 'this view'}"? This action cannot be undone.`,
+            confirmText: 'Delete',
+        })
+        if (!ok) return
         await api.delete(`/api/saved-views/${id}`)
         setViews(prev => prev.filter(v => v.id !== id))
         if (activeViewId === id) {

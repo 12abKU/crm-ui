@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import api from '../../api'
 import { T } from '../../constants/theme'
 import { trackEvent } from '../../utils/telemetry'
+import { useDialog } from '../../contexts/DialogContext'
 import AppIcon from '../ui/AppIcon'
 
 export default function OnboardingWizardCard({ onSampleDataChanged }) {
+    const { confirm } = useDialog()
     const navigate = useNavigate()
     const [status, setStatus] = useState(null)
     const [busy, setBusy] = useState(false)
@@ -23,6 +25,14 @@ export default function OnboardingWizardCard({ onSampleDataChanged }) {
     const pct = status.totalSteps > 0 ? Math.round((status.completedSteps / status.totalSteps) * 100) : 0
 
     const handleToggleSample = async () => {
+        if (status.hasSampleData) {
+            const ok = await confirm({
+                title: 'Clear Sample Workspace Data?',
+                message: 'Remove all seeded sample leads, deals, contacts, and accounts? This cannot be undone.',
+                confirmText: 'Clear Sample Data',
+            })
+            if (!ok) return
+        }
         setBusy(true)
         try {
             const res = status.hasSampleData

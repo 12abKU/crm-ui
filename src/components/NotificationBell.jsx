@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../constants/theme'
 import api from '../api'
+import { useDialog } from '../contexts/DialogContext'
 import AppIcon from './ui/AppIcon'
 
 // ── Time helper ────────────────────────────────────────────────────────────
@@ -34,6 +35,7 @@ function getMeta(type) {
 }
 
 export default function NotificationBell({ isSuperAdmin }) {
+    const { confirm } = useDialog()
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const [notifications, setNotifications] = useState([])
@@ -85,6 +87,13 @@ export default function NotificationBell({ isSuperAdmin }) {
 
     const handleClearAllNotifications = async (e) => {
         e.stopPropagation()
+        if (notifications.length === 0) return
+        const ok = await confirm({
+            title: 'Clear All Notifications?',
+            message: 'Remove all notifications from your inbox? This action cannot be undone.',
+            confirmText: 'Clear All',
+        })
+        if (!ok) return
         try {
             await api.delete('/api/notifications')
             setNotifications([])

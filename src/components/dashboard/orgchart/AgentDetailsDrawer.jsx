@@ -7,6 +7,7 @@ import { fmtPipeline, getInitials } from './OrgNodeCard'
 import AssignDealModal from '../../deals/AssignDealModal'
 import AssignLeadModal from '../../leadPanel/AssignLeadModal'
 import { getArchetypeConfig } from '../../../constants/archetypes'
+import { useDialog } from '../../../contexts/DialogContext'
 import AppIcon from '../../ui/AppIcon'
 
 const ROLE_TAGS = {
@@ -83,6 +84,7 @@ export default function AgentDetailsDrawer({
     onSelectAgent,
     onNavigateProfile,
 }) {
+    const { confirm } = useDialog()
     const userRole = useSelector(state => state.auth?.role)
     const currentUserId = useSelector(state => state.auth?.userId || state.auth?.id)
     const isAdmin = userRole === 'ADMIN' || userRole === 'SUPER_ADMIN' || userRole === 'COMPANY_SUPER_ADMIN'
@@ -247,9 +249,15 @@ export default function AgentDetailsDrawer({
         }
     }, [agentId, isOpen])
 
-    // ── 1-Click Revoke Deal ────────────────────────────────────
+    // ── Revoke Deal (with confirmation) ─────────────────────────
     const handleRevokeDeal = async (deal) => {
         if (!canManageAgent) return
+        const ok = await confirm({
+            title: 'Revoke Deal Assignment?',
+            message: `Remove ${agent.name} from deal "${deal.title}"?`,
+            confirmText: 'Revoke',
+        })
+        if (!ok) return
         setRevokingDealIds(prev => new Set(prev).add(deal.id))
         try {
             const remainingUserIds = (deal.assignees || [])
@@ -282,9 +290,15 @@ export default function AgentDetailsDrawer({
         }
     }
 
-    // ── 1-Click Revoke Lead ────────────────────────────────────
+    // ── Revoke Lead (with confirmation) ─────────────────────────
     const handleRevokeLead = async (lead) => {
         if (!canManageAgent) return
+        const ok = await confirm({
+            title: 'Revoke Lead Assignment?',
+            message: `Remove ${agent.name} from lead "${lead.name}"?`,
+            confirmText: 'Revoke',
+        })
+        if (!ok) return
         setRevokingLeadIds(prev => new Set(prev).add(lead.id))
         try {
             const remainingUserIds = (lead.assignees || [])
@@ -774,7 +788,7 @@ export default function AgentDetailsDrawer({
                                     Active Deals ({deals.length})
                                 </span>
                                 <span className="text-[11px]" style={{ color: T.textMuted }}>
-                                    1-Click Revoke & Reassign
+                                    Revoke & Reassign
                                 </span>
                             </div>
 
@@ -971,7 +985,7 @@ export default function AgentDetailsDrawer({
                                     Active Leads ({leads.length})
                                 </span>
                                 <span className="text-[11px]" style={{ color: T.textMuted }}>
-                                    1-Click Revoke & Reassign
+                                    Revoke & Reassign
                                 </span>
                             </div>
 

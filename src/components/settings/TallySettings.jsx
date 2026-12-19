@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import tallyAPI from '../../api/tally'
 import { validateTallyConfig } from '../../utils/tallyGstUtils'
 import { T } from '../../constants/theme'
+import { useDialog } from '../../contexts/DialogContext'
 import TallyConnectionBadge from '../deals/TallyConnectionBadge'
 import AppIcon from '../ui/AppIcon'
 
@@ -17,6 +18,7 @@ import AppIcon from '../ui/AppIcon'
  * Styled with CRM Central Theme (T) to adapt seamlessly to both Light and Dark modes.
  */
 export default function TallySettings() {
+    const { confirm } = useDialog()
     const [config, setConfig] = useState({
         tallyCompanyName: '',
         syncMode: 'LOCAL_AGENT',
@@ -254,6 +256,12 @@ export default function TallySettings() {
     }
 
     const handleCancelQueueJob = async (jobId) => {
+        const ok = await confirm({
+            title: 'Cancel Queued Tally Job?',
+            message: `Cancel queued Tally sync job #${jobId}? It will not be sent to TallyPrime.`,
+            confirmText: 'Cancel Job',
+        })
+        if (!ok) return
         setCancellingId(jobId)
         try {
             await tallyAPI.cancelQueueJob(jobId, 'Cancelled by admin in Company Queue Monitor')

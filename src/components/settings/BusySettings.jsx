@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import busyAPI from '../../api/busy'
 import { validateBusyConfig } from '../../utils/busyGstUtils'
 import { T } from '../../constants/theme'
+import { useDialog } from '../../contexts/DialogContext'
 import BusyConnectionBadge from '../deals/BusyConnectionBadge'
 import AppIcon from '../ui/AppIcon'
 
@@ -18,6 +19,7 @@ import AppIcon from '../ui/AppIcon'
  * Styled with CRM Central Theme (T) to adapt seamlessly to both Light and Dark modes.
  */
 export default function BusySettings() {
+    const { confirm } = useDialog()
     const [config, setConfig] = useState({
         busyCompanyName: '',
         busyCompanyCode: 'COMP0001',
@@ -256,6 +258,12 @@ export default function BusySettings() {
 
     const handleClearDlq = async () => {
         if (dlqMessages.length === 0) return
+        const ok = await confirm({
+            title: 'Clear Failed BUSY Messages?',
+            message: `Discard all ${dlqMessages.length} failed message(s) in the BUSY Dead-Letter Queue? They cannot be retried once cleared.`,
+            confirmText: 'Clear DLQ',
+        })
+        if (!ok) return
         setClearingDlq(true)
         try {
             await busyAPI.clearDlqMessages()

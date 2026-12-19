@@ -3,6 +3,7 @@ import { T } from '../../constants/theme'
 import { useSelector } from 'react-redux'
 import api from '../../api'
 import { triggerUpgradePrompt } from '../../utils/licensing'
+import { useDialog } from '../../contexts/DialogContext'
 import AppIcon from '../ui/AppIcon'
 
 export const PERMISSION_GROUPS = [
@@ -98,6 +99,7 @@ export const PERMISSION_GROUPS = [
 ]
 
 export default function PermissionEditor({ user, onClose, onSaved }) {
+    const { confirm } = useDialog()
     const callerRole = useSelector(state => state.auth.role)
     const [active, setActive] = useState(new Set())
     const [blockedMap, setBlockedMap] = useState({})
@@ -175,6 +177,12 @@ export default function PermissionEditor({ user, onClose, onSaved }) {
     }
 
     const reset = async () => {
+        const ok = await confirm({
+            title: 'Reset Custom Permissions?',
+            message: `Reset ${user.name || 'this user'}'s custom permissions back to role defaults?`,
+            confirmText: 'Reset',
+        })
+        if (!ok) return
         setResetting(true)
         try {
             await api.delete(`/api/permissions/user/${user.id}`)

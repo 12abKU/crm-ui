@@ -4,10 +4,12 @@ import { IconSend, IconTrash, IconPlus, IconActivity } from '@tabler/icons-react
 import { T } from '../../constants/theme'
 import { companyIntegrationsAPI } from '../../api/integrations'
 import { extractApiErrorMessage } from '../../api'
+import { useDialog } from '../../contexts/DialogContext'
 
 const EVENT_OPTIONS = ['LEAD_CREATED', 'LEAD_UPDATED', 'CONTACT_CREATED', 'DEAL_CREATED', 'DEAL_WON']
 
 export default function OutboundWebhooksSection() {
+    const { confirm } = useDialog()
     const [hooks, setHooks] = useState([])
     const [name, setName] = useState('')
     const [targetUrl, setTargetUrl] = useState('')
@@ -213,6 +215,12 @@ export default function OutboundWebhooksSection() {
                                     <button
                                         type="button"
                                         onClick={async () => {
+                                            const ok = await confirm({
+                                                title: 'Delete Outbound Webhook?',
+                                                message: `Delete webhook "${hook.name || hook.targetUrl}"? Event deliveries to this endpoint will stop immediately.`,
+                                                confirmText: 'Delete',
+                                            })
+                                            if (!ok) return
                                             await companyIntegrationsAPI.deleteOutboundWebhook(hook.id)
                                             toast.success('Webhook deleted')
                                             await loadHooks()

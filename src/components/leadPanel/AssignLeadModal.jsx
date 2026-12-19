@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import api from '../../api'
+import { useDialog } from '../../contexts/DialogContext'
 import {
     IconX, IconUserCheck, IconSearch, IconCheck, IconUsers
 } from '@tabler/icons-react'
 
 export default function AssignLeadModal({ profile, onClose, onAssigned }) {
+    const { confirm } = useDialog()
     const [users, setUsers] = useState([])
     const [search, setSearch] = useState('')
     const [loading, setLoading] = useState(true)
@@ -45,6 +47,12 @@ export default function AssignLeadModal({ profile, onClose, onAssigned }) {
     }
 
     const clearAll = async () => {
+        const ok = await confirm({
+            title: 'Unassign All Users?',
+            message: `Remove all assigned users from lead "${profile.title || profile.senderName || 'this lead'}"?`,
+            confirmText: 'Clear All',
+        })
+        if (!ok) return
         setSaving(true)
         try {
             const updated = await api.post(`/api/leads/${profile.id}/assign`, { userIds: [] })

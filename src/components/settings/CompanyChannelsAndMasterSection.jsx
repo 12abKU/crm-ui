@@ -6,6 +6,7 @@ import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { T } from '../../constants/theme'
 import { companyIntegrationsAPI } from '../../api/integrations'
 import api, { extractApiErrorMessage } from '../../api'
+import { useDialog } from '../../contexts/DialogContext'
 import AppIcon from '../ui/AppIcon'
 
 const CRM_MAP_FIELDS = [
@@ -21,6 +22,7 @@ const CRM_MAP_FIELDS = [
 ]
 
 export default function CompanyChannelsAndMasterSection({ integrations, onUpdated, mode = 'all', inboundWebhookUrl }) {
+    const { confirm } = useDialog()
     const role = useSelector((s) => s.auth?.role)
     const isCompanyAdmin = role === 'COMPANY_SUPER_ADMIN' || role === 'ADMIN'
 
@@ -133,6 +135,12 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     }
 
     const clearGoogle = async () => {
+        const ok = await confirm({
+            title: 'Clear Google / Gmail OAuth Keys?',
+            message: 'Clearing these credentials will disable Gmail sending and disconnect centralized Gmail for your team until reconfigured.',
+            confirmText: 'Clear Keys',
+        })
+        if (!ok) return
         setSavingGoogle(true)
         try {
             const res = await companyIntegrationsAPI.clearGoogle()
@@ -180,6 +188,12 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     }
 
     const clearWhatsapp = async () => {
+        const ok = await confirm({
+            title: 'Clear WhatsApp Cloud API Keys?',
+            message: 'Clearing these credentials will stop WhatsApp messaging and webhook delivery for your company until reconfigured.',
+            confirmText: 'Clear Keys',
+        })
+        if (!ok) return
         setSavingWhatsapp(true)
         try {
             const res = await companyIntegrationsAPI.clearWhatsapp()
