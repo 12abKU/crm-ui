@@ -24,7 +24,7 @@ export default function IntegrationsPage() {
                 <PageHeroBanner
                     icon="hub"
                     title="Integrations & Webhooks"
-                    subtitle="Connect Gmail, WhatsApp, Meta, IndiaMART, Sulekha, Master Webhook Field Mapper, and SQS Load Queue."
+                    subtitle="Connect website forms, lead portals (IndiaMART, Sulekha, Meta), email/WhatsApp channels, lead alerts, and webhooks."
                     badge="Admin Channel Hub"
                 />
                 <CompanyIntegrationsSettings />

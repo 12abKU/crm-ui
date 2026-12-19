@@ -12,12 +12,14 @@ import {
     IconTrash,
     IconAlertTriangle,
     IconCode,
-    IconTerminal2,
-    IconBrandPhp,
     IconInfoCircle,
     IconCloudDownload,
     IconClock,
     IconExternalLink,
+    IconChevronDown,
+    IconChevronUp,
+    IconMail,
+    IconWebhook,
 } from '@tabler/icons-react'
 import { toast } from 'react-hot-toast'
 import { T } from '../../constants/theme'
@@ -26,10 +28,9 @@ import { extractApiErrorMessage } from '../../api'
 import ConfirmModal from '../ui/ConfirmModal'
 import WebFormBuilderSection from './WebFormBuilderSection'
 import OutboundWebhooksSection from './OutboundWebhooksSection'
-import OutlookMetaIntegrationsSection from './OutlookMetaIntegrationsSection'
+import MetaLeadAdsSection from './MetaLeadAdsSection'
 import CompanyChannelsAndMasterSection from './CompanyChannelsAndMasterSection'
 
-// Safe copy-to-clipboard helper with fallback
 async function copyToClipboard(text) {
     if (!text) return false
     try {
@@ -67,14 +68,21 @@ function formatLastSync(isoString) {
             day: 'numeric',
             hour: '2-digit',
             minute: '2-digit',
-            second: '2-digit',
         })
     } catch {
         return isoString
     }
 }
 
+const INTEGRATION_TABS = [
+    { id: 'sources', label: 'Lead Portals', icon: IconBuildingStore },
+    { id: 'webform', label: 'Web Form Builder', icon: IconCode },
+    { id: 'channels', label: 'Email, WhatsApp & Alerts', icon: IconMail },
+    { id: 'webhooks', label: 'Field Mapper & Webhooks', icon: IconWebhook },
+]
+
 export default function CompanyIntegrationsSettings() {
+    const [activeTab, setActiveTab] = useState('sources')
     const [loading, setLoading] = useState(true)
     const [integrations, setIntegrations] = useState({
         webhookApiKey: '',
@@ -86,31 +94,25 @@ export default function CompanyIntegrationsSettings() {
         sulekhaEnabled: false,
     })
 
-    // Local form states
     const [indiamartKeyInput, setIndiamartKeyInput] = useState('')
     const [sulekhaSecretInput, setSulekhaSecretInput] = useState('')
 
-    // Reveal/Hide toggles
     const [showApiKey, setShowApiKey] = useState(false)
     const [showIndiamartKey, setShowIndiamartKey] = useState(false)
     const [showSulekhaSecret, setShowSulekhaSecret] = useState(false)
+    const [showIndiamartGuide, setShowIndiamartGuide] = useState(false)
+    const [showSulekhaGuide, setShowSulekhaGuide] = useState(false)
 
-    // Code snippet tab ('curl' | 'php')
-    const [snippetTab, setSnippetTab] = useState('curl')
-
-    // Copy visual feedback states
     const [copiedUrl, setCopiedUrl] = useState(false)
     const [copiedKey, setCopiedKey] = useState(false)
-    const [copiedSnippet, setCopiedSnippet] = useState(false)
     const [copiedSulekhaUrl, setCopiedSulekhaUrl] = useState(false)
     const [copiedIndiamartWebhook, setCopiedIndiamartWebhook] = useState(false)
 
-    // Saving, syncing and confirmation modals
     const [regeneratingKey, setRegeneratingKey] = useState(false)
     const [savingIndiamart, setSavingIndiamart] = useState(false)
     const [syncingIndiamart, setSyncingIndiamart] = useState(false)
     const [savingSulekha, setSavingSulekha] = useState(false)
-    const [confirmModal, setConfirmModal] = useState(null) // { title, message, action, confirmText, confirmColor }
+    const [confirmModal, setConfirmModal] = useState(null)
     const [errorMsg, setErrorMsg] = useState('')
 
     const loadIntegrations = async () => {
@@ -130,10 +132,24 @@ export default function CompanyIntegrationsSettings() {
     }
 
     useEffect(() => {
-        loadIntegrations()
+        let cancelled = false
+        companyIntegrationsAPI.getIntegrations()
+            .then((res) => {
+                if (cancelled) return
+                const data = res.data || {}
+                setIntegrations(data)
+                setIndiamartKeyInput(data.indiamartCrmKey || '')
+                setSulekhaSecretInput(data.sulekhaWebhookSecret || '')
+            })
+            .catch((err) => {
+                if (!cancelled) setErrorMsg(extractApiErrorMessage(err, 'Failed to load company integrations'))
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false)
+            })
+        return () => { cancelled = true }
     }, [])
 
-    // ── Resolved Webhook URL (Ensures HTTPS when viewing over HTTPS) ────────
     const getResolvedWebhookUrl = () => {
         let url = integrations.webhookUrl || `${window.location.origin}/api/webhooks/inbound/${integrations.webhookApiKey}`
         if (typeof window !== 'undefined' && window.location.protocol === 'https:' && url.startsWith('http://')) {
@@ -142,13 +158,11 @@ export default function CompanyIntegrationsSettings() {
         return url
     }
 
-    // ── Copy Handlers ────────────────────────────────────────────────────────
     const handleCopyUrl = async () => {
-        const url = getResolvedWebhookUrl()
-        const ok = await copyToClipboard(url)
+        const ok = await copyToClipboard(getResolvedWebhookUrl())
         if (ok) {
             setCopiedUrl(true)
-            toast.success('Inbound Webhook URL copied to clipboard')
+            toast.success('Inbound Webhook URL copied')
             setTimeout(() => setCopiedUrl(false), 2000)
         }
     }
@@ -157,26 +171,16 @@ export default function CompanyIntegrationsSettings() {
         const ok = await copyToClipboard(integrations.webhookApiKey)
         if (ok) {
             setCopiedKey(true)
-            toast.success('Webhook API Key copied to clipboard')
+            toast.success('Webhook API Key copied')
             setTimeout(() => setCopiedKey(false), 2000)
         }
     }
 
-    const handleCopySnippet = async (code) => {
-        const ok = await copyToClipboard(code)
-        if (ok) {
-            setCopiedSnippet(true)
-            toast.success('Sample code copied to clipboard')
-            setTimeout(() => setCopiedSnippet(false), 2000)
-        }
-    }
-
-    // ── Regenerate Key ───────────────────────────────────────────────────────
     const triggerRegenerateConfirm = () => {
         setConfirmModal({
             title: 'Regenerate Inbound Webhook Key',
             message:
-                'Warning: Regenerating your webhook API key will immediately invalidate the current URL. Any website forms, WordPress plugins, or external integrations currently submitting leads using the old key will fail until updated. Do you want to proceed?',
+                'Regenerating your webhook API key will immediately invalidate the current URL. Update any website forms or external integrations after regenerating. Continue?',
             confirmText: 'Regenerate Key',
             confirmColor: '#DC2626',
             action: executeRegenerateKey,
@@ -188,7 +192,7 @@ export default function CompanyIntegrationsSettings() {
         try {
             const res = await companyIntegrationsAPI.regenerateWebhookKey()
             setIntegrations(res.data)
-            toast.success('New webhook key generated successfully')
+            toast.success('New webhook key generated')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to regenerate webhook key'))
         } finally {
@@ -197,10 +201,9 @@ export default function CompanyIntegrationsSettings() {
         }
     }
 
-    // ── IndiaMart Handlers ───────────────────────────────────────────────────
     const handleSaveIndiamart = async () => {
         if (!indiamartKeyInput.trim()) {
-            toast.error('Please enter an IndiaMart CRM Key')
+            toast.error('Please enter an IndiaMART CRM Key')
             return
         }
         setSavingIndiamart(true)
@@ -211,9 +214,9 @@ export default function CompanyIntegrationsSettings() {
             })
             setIntegrations(res.data)
             setIndiamartKeyInput(res.data.indiamartCrmKey || '')
-            toast.success('IndiaMart configuration saved')
+            toast.success('IndiaMART configuration saved')
         } catch (err) {
-            toast.error(extractApiErrorMessage(err, 'Failed to save IndiaMart configuration'))
+            toast.error(extractApiErrorMessage(err, 'Failed to save IndiaMART configuration'))
         } finally {
             setSavingIndiamart(false)
         }
@@ -221,24 +224,21 @@ export default function CompanyIntegrationsSettings() {
 
     const handleSyncIndiamartNow = async () => {
         if (!integrations.indiamartEnabled && !indiamartKeyInput.trim()) {
-            toast.error('Please configure and save your IndiaMart CRM Key first')
+            toast.error('Please save your IndiaMART CRM Key first')
             return
         }
         setSyncingIndiamart(true)
         try {
             const res = await companyIntegrationsAPI.syncIndiamartNow()
             const data = res.data || {}
-            toast.success(data.message || 'IndiaMart leads synced successfully!')
+            toast.success(data.message || 'IndiaMART leads synced!')
             if (data.lastIndiamartSyncAt) {
-                setIntegrations(prev => ({
-                    ...prev,
-                    lastIndiamartSyncAt: data.lastIndiamartSyncAt,
-                }))
+                setIntegrations(prev => ({ ...prev, lastIndiamartSyncAt: data.lastIndiamartSyncAt }))
             } else {
                 loadIntegrations()
             }
         } catch (err) {
-            toast.error(extractApiErrorMessage(err, 'Failed to sync IndiaMart leads'))
+            toast.error(extractApiErrorMessage(err, 'Failed to sync IndiaMART leads'))
         } finally {
             setSyncingIndiamart(false)
         }
@@ -246,8 +246,8 @@ export default function CompanyIntegrationsSettings() {
 
     const triggerClearIndiamart = () => {
         setConfirmModal({
-            title: 'Clear IndiaMart Integration',
-            message: 'Are you sure you want to remove the IndiaMart CRM Key? IndiaMart push leads will no longer be authenticated.',
+            title: 'Clear IndiaMART Integration',
+            message: 'Remove the saved IndiaMART CRM Key? New IndiaMART leads will stop syncing until reconfigured.',
             confirmText: 'Clear Key',
             confirmColor: '#DC2626',
             action: async () => {
@@ -256,9 +256,9 @@ export default function CompanyIntegrationsSettings() {
                     const res = await companyIntegrationsAPI.clearIndiamart()
                     setIntegrations(res.data)
                     setIndiamartKeyInput('')
-                    toast.success('IndiaMart integration cleared')
+                    toast.success('IndiaMART integration cleared')
                 } catch (err) {
-                    toast.error(extractApiErrorMessage(err, 'Failed to clear IndiaMart integration'))
+                    toast.error(extractApiErrorMessage(err, 'Failed to clear IndiaMART integration'))
                 } finally {
                     setSavingIndiamart(false)
                     setConfirmModal(null)
@@ -267,7 +267,6 @@ export default function CompanyIntegrationsSettings() {
         })
     }
 
-    // ── Sulekha Handlers ─────────────────────────────────────────────────────
     const handleSaveSulekha = async () => {
         if (!sulekhaSecretInput.trim()) {
             toast.error('Please enter a Sulekha Webhook Secret')
@@ -281,7 +280,7 @@ export default function CompanyIntegrationsSettings() {
             })
             setIntegrations(res.data)
             setSulekhaSecretInput(res.data.sulekhaWebhookSecret || '')
-            toast.success('Sulekha configuration saved')
+            toast.success('Sulekha secret saved')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to save Sulekha configuration'))
         } finally {
@@ -292,7 +291,7 @@ export default function CompanyIntegrationsSettings() {
     const triggerClearSulekha = () => {
         setConfirmModal({
             title: 'Clear Sulekha Integration',
-            message: 'Are you sure you want to remove the Sulekha Webhook Secret? Inbound Sulekha leads will no longer be validated.',
+            message: 'Remove the Sulekha Webhook Secret?',
             confirmText: 'Clear Secret',
             confirmColor: '#DC2626',
             action: async () => {
@@ -316,52 +315,12 @@ export default function CompanyIntegrationsSettings() {
         return (
             <div className="flex flex-col items-center justify-center p-16 gap-3">
                 <div className="animate-spin rounded-full h-9 w-9 border-b-2" style={{ borderColor: T.primary }}></div>
-                <p className="text-xs font-semibold" style={{ color: T.textSecondary }}>Loading integrations configuration...</p>
+                <p className="text-xs font-semibold" style={{ color: T.textSecondary }}>Loading integrations...</p>
             </div>
         )
     }
 
     const activeWebhookUrl = getResolvedWebhookUrl()
-
-    const curlSnippet = `curl -X POST "${activeWebhookUrl}" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "name": "Alex Johnson",
-    "email": "alex@enterprise.com",
-    "phone": "9876543210",
-    "company": "Enterprise Global",
-    "message": "Interested in CRM demo"
-  }'`
-
-    const phpSnippet = `<?php
-// Hostinger / WordPress PHP Inbound Lead Forwarder
-$webhookUrl = '${activeWebhookUrl}';
-
-$payload = json_encode([
-    'name'    => $_POST['name'] ?? '',
-    'email'   => $_POST['email'] ?? '',
-    'phone'   => $_POST['phone'] ?? '',
-    'company' => $_POST['company'] ?? '',
-    'message' => $_POST['message'] ?? 'Website Inquiry'
-]);
-
-$ch = curl_init($webhookUrl);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST           => true,
-    CURLOPT_POSTFIELDS     => $payload,
-    CURLOPT_HTTPHEADER     => [
-        'Content-Type: application/json',
-        'Content-Length: ' . strlen($payload)
-    ],
-    CURLOPT_TIMEOUT        => 3, // Non-blocking 3s timeout
-    CURLOPT_SSL_VERIFYPEER => true
-]);
-
-$response = curl_exec($ch);
-$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-?>`
 
     return (
         <div className="flex flex-col gap-6 max-w-5xl">
@@ -373,19 +332,34 @@ curl_close($ch);
                 </div>
             )}
 
-            {/* Header intro */}
-            <div className="rounded-2xl p-6 border flex flex-col md:flex-row md:items-center justify-between gap-4"
-                style={{ background: T.surface, borderColor: T.border }}>
-                <div>
-                    <h3 className="text-lg font-bold" style={{ color: T.textPrimary }}>Webhooks & External Integrations</h3>
-                    <p className="text-xs mt-1" style={{ color: T.textSecondary }}>
-                        Connect inbound website demo requests, IndiaMart Push API, and Sulekha leads directly into your CRM with automated deduplication.
-                    </p>
+            {/* Category Tabs + Refresh */}
+            <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl border" style={{ background: T.surface, borderColor: T.border }}>
+                <div className="flex items-center gap-1.5 overflow-x-auto max-w-full scrollbar-none">
+                    {INTEGRATION_TABS.map(tab => {
+                        const Icon = tab.icon
+                        const active = activeTab === tab.id
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveTab(tab.id)}
+                                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0"
+                                style={{
+                                    background: active ? T.primary : 'transparent',
+                                    color: active ? '#fff' : T.textSecondary,
+                                }}
+                            >
+                                <Icon size={15} />
+                                <span>{tab.label}</span>
+                            </button>
+                        )
+                    })}
                 </div>
                 <button
+                    type="button"
                     onClick={loadIntegrations}
                     disabled={loading}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all self-start md:self-auto cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer shrink-0"
                     style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textSecondary }}
                 >
                     <IconRefresh size={14} className={loading ? 'animate-spin' : ''} />
@@ -393,395 +367,396 @@ curl_close($ch);
                 </button>
             </div>
 
-            {/* CARD 1: Website Inbound Webhook */}
-            <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
-                <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b"
-                    style={{ borderColor: T.border, background: T.surfaceRaised }}>
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                            style={{ background: 'rgba(37,99,235,0.12)', color: '#2563EB' }}>
-                            <IconPlug size={20} />
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>Website & Form Webhook</h4>
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
-                                    style={{ background: 'rgba(22,163,74,0.12)', color: '#16A34A' }}>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" /> Active & Ready
-                                </span>
+            {activeTab === 'sources' && (
+                <div className="flex flex-col gap-6">
+                    {/* Website Inbound Webhook */}
+                    <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
+                        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b"
+                            style={{ borderColor: T.border, background: T.surfaceRaised }}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                    style={{ background: 'rgba(37,99,235,0.12)', color: '#2563EB' }}>
+                                    <IconPlug size={20} />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>Inbound Lead Webhook URL</h4>
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
+                                            style={{ background: 'rgba(22,163,74,0.12)', color: '#16A34A' }}>
+                                            Active
+                                        </span>
+                                    </div>
+                                    <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
+                                        Single endpoint for website forms, WordPress, custom integrations, and portal webhook pushes.
+                                    </p>
+                                </div>
                             </div>
-                            <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
-                                Ingest leads from HTML forms, WordPress, Webflow, and custom backend applications.
-                            </p>
+                        </div>
+
+                        <div className="p-6 flex flex-col gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
+                                    Webhook URL (POST JSON: name, email, phone, company, message)
+                                </label>
+                                <div className="flex items-center gap-2">
+                                    <div className="flex-1 px-3.5 py-2.5 rounded-xl border text-xs font-mono select-all overflow-x-auto whitespace-nowrap scrollbar-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}>
+                                        {activeWebhookUrl}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleCopyUrl}
+                                        className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer"
+                                        style={{ background: copiedUrl ? '#16A34A' : T.primary, color: '#fff' }}
+                                    >
+                                        {copiedUrl ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                                        <span>{copiedUrl ? 'Copied' : 'Copy URL'}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col gap-1.5 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
+                                <div className="flex items-center justify-between">
+                                    <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
+                                        Webhook API Key
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={triggerRegenerateConfirm}
+                                        disabled={regeneratingKey}
+                                        className="flex items-center gap-1 text-[11px] font-bold hover:underline cursor-pointer"
+                                        style={{ color: T.error }}
+                                    >
+                                        <IconRefresh size={12} className={regeneratingKey ? 'animate-spin' : ''} />
+                                        Regenerate Key
+                                    </button>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <div className="relative flex-1">
+                                        <input
+                                            type={showApiKey ? 'text' : 'password'}
+                                            readOnly
+                                            value={integrations.webhookApiKey || ''}
+                                            className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-xs font-mono outline-none select-all"
+                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowApiKey(p => !p)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                                            style={{ color: T.textMuted }}
+                                        >
+                                            {showApiKey ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                                        </button>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleCopyKey}
+                                        className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border shrink-0 cursor-pointer"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    >
+                                        {copiedKey ? <IconCheck size={14} className="text-green-500" /> : <IconCopy size={14} />}
+                                        <span>{copiedKey ? 'Copied' : 'Copy Key'}</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div className="p-6 flex flex-col gap-5">
-                    {/* Webhook Endpoint URL */}
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                            Target Webhook Endpoint URL
-                        </label>
-                        <div className="flex items-center gap-2">
-                            <div className="flex-1 px-3.5 py-2.5 rounded-xl border text-xs font-mono select-all overflow-x-auto whitespace-nowrap scrollbar-none"
-                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}>
-                                {activeWebhookUrl}
+                    {/* IndiaMART */}
+                    <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
+                        <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b"
+                            style={{ borderColor: T.border, background: T.surfaceRaised }}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                    style={{ background: 'rgba(14,91,142,0.12)', color: '#0E5B8E' }}>
+                                    <IconBuildingStore size={20} />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>IndiaMART Lead Sync</h4>
+                                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
+                                            style={{
+                                                background: integrations.indiamartEnabled ? 'rgba(22,163,74,0.12)' : 'rgba(100,116,139,0.12)',
+                                                color: integrations.indiamartEnabled ? '#16A34A' : T.textMuted,
+                                            }}>
+                                            {integrations.indiamartEnabled ? 'Active (Every 10m)' : 'Not Configured'}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
+                                        Auto-polls inquiries from your IndiaMART Seller account with duplicate protection.
+                                    </p>
+                                </div>
                             </div>
-                            <button
-                                onClick={handleCopyUrl}
-                                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 shadow-sm cursor-pointer"
-                                style={{
-                                    background: copiedUrl ? '#16A34A' : T.primary,
-                                    color: '#fff',
-                                }}
-                            >
-                                {copiedUrl ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                                <span>{copiedUrl ? 'Copied!' : 'Copy URL'}</span>
-                            </button>
-                        </div>
-                        <p className="text-[11px] mt-1 flex items-center gap-1" style={{ color: T.textSecondary }}>
-                            <IconInfoCircle size={13} />
-                            Send an HTTP POST request with JSON payload (<code className="px-1 rounded bg-black/5 dark:bg-white/5">name</code>, <code className="px-1 rounded bg-black/5 dark:bg-white/5">email</code>, <code className="px-1 rounded bg-black/5 dark:bg-white/5">phone</code>, <code className="px-1 rounded bg-black/5 dark:bg-white/5">company</code>, <code className="px-1 rounded bg-black/5 dark:bg-white/5">message</code>).
-                        </p>
-                    </div>
 
-                    {/* Webhook API Key */}
-                    <div className="flex flex-col gap-1.5 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
-                        <div className="flex items-center justify-between">
-                            <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                                Inbound Webhook API Key
-                            </label>
-                            <button
-                                onClick={triggerRegenerateConfirm}
-                                disabled={regeneratingKey}
-                                className="flex items-center gap-1 text-[11px] font-bold hover:underline transition-all cursor-pointer"
-                                style={{ color: T.error }}
-                            >
-                                <IconRefresh size={12} className={regeneratingKey ? 'animate-spin' : ''} />
-                                Regenerate Key
-                            </button>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <div className="relative flex-1">
-                                <input
-                                    type={showApiKey ? 'text' : 'password'}
-                                    readOnly
-                                    value={integrations.webhookApiKey || ''}
-                                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-xs font-mono outline-none select-all"
-                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                />
+                            <div className="flex items-center gap-2 flex-wrap">
+                                {integrations.indiamartEnabled && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={handleSyncIndiamartNow}
+                                            disabled={syncingIndiamart}
+                                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer disabled:opacity-60"
+                                            style={{ background: T.surface, borderColor: T.primary, color: T.primary }}
+                                        >
+                                            <IconCloudDownload size={14} className={syncingIndiamart ? 'animate-bounce' : ''} />
+                                            {syncingIndiamart ? 'Syncing...' : 'Sync Now'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={triggerClearIndiamart}
+                                            disabled={savingIndiamart || syncingIndiamart}
+                                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                                            style={{ background: T.errorDim, borderColor: `${T.error}30`, color: T.error }}
+                                        >
+                                            <IconTrash size={13} /> Clear
+                                        </button>
+                                    </>
+                                )}
                                 <button
                                     type="button"
-                                    onClick={() => setShowApiKey(p => !p)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
-                                    style={{ color: T.textMuted }}
-                                    title={showApiKey ? 'Hide Key' : 'Reveal Key'}
-                                >
-                                    {showApiKey ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-                                </button>
-                            </div>
-                            <button
-                                onClick={handleCopyKey}
-                                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer"
-                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                            >
-                                {copiedKey ? <IconCheck size={14} className="text-green-500" /> : <IconCopy size={14} />}
-                                <span>{copiedKey ? 'Copied' : 'Copy Key'}</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* CARD 2: IndiaMart Automated Pull & Sync */}
-            <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
-                <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b"
-                    style={{ borderColor: T.border, background: T.surfaceRaised }}>
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                            style={{ background: 'rgba(14,91,142,0.12)', color: '#0E5B8E' }}>
-                            <IconBuildingStore size={20} />
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>IndiaMART Lead Sync</h4>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
-                                    style={{
-                                        background: integrations.indiamartEnabled ? 'rgba(22,163,74,0.12)' : 'rgba(100,116,139,0.12)',
-                                        color: integrations.indiamartEnabled ? '#16A34A' : T.textMuted,
-                                    }}>
-                                    <span className={`w-1.5 h-1.5 rounded-full ${integrations.indiamartEnabled ? 'bg-[#16A34A] animate-pulse' : 'bg-slate-400'}`} />
-                                    {integrations.indiamartEnabled ? 'Auto-Sync Active (Every 10m)' : 'Not Configured'}
-                                </span>
-                            </div>
-                            <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
-                                Automated background polling directly via IndiaMART REST API — zero middleware or Zapier required.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 justify-end flex-wrap">
-                        {integrations.indiamartEnabled && (
-                            <>
-                                <button
-                                    onClick={handleSyncIndiamartNow}
-                                    disabled={syncingIndiamart}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-sm disabled:opacity-60"
-                                    style={{ background: T.surface, borderColor: T.primary, color: T.primary }}
-                                    title="Trigger immediate fetch from IndiaMART"
-                                >
-                                    <IconCloudDownload size={14} className={syncingIndiamart ? 'animate-bounce' : ''} />
-                                    {syncingIndiamart ? 'Syncing Leads...' : 'Sync Now'}
-                                </button>
-                                <button
-                                    onClick={triggerClearIndiamart}
+                                    onClick={handleSaveIndiamart}
                                     disabled={savingIndiamart || syncingIndiamart}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer"
-                                    style={{ background: T.errorDim, borderColor: `${T.error}30`, color: T.error }}
+                                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+                                    style={{ background: T.primary }}
                                 >
-                                    <IconTrash size={13} /> Clear
+                                    <IconDeviceFloppy size={13} />
+                                    {savingIndiamart ? 'Saving...' : 'Save Key'}
                                 </button>
-                            </>
-                        )}
-                        <button
-                            onClick={handleSaveIndiamart}
-                            disabled={savingIndiamart || syncingIndiamart}
-                            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                            style={{ background: T.primary }}
-                        >
-                            <IconDeviceFloppy size={13} />
-                            {savingIndiamart ? 'Saving...' : 'Save IndiaMart Key'}
-                        </button>
-                    </div>
-                </div>
+                            </div>
+                        </div>
 
-                <div className="p-6 flex flex-col gap-4">
-                    {/* CRM Key input */}
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                            IndiaMART CRM Key (GLUSR_CRM_KEY)
-                        </label>
-                        <div className="relative">
-                            <input
-                                type={showIndiamartKey ? 'text' : 'password'}
-                                value={indiamartKeyInput}
-                                onChange={(e) => setIndiamartKeyInput(e.target.value)}
-                                placeholder="Enter your IndiaMART GLUSR_CRM_KEY (e.g. mRxxxxxxx==)"
-                                className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-xs font-mono outline-none"
-                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowIndiamartKey(p => !p)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
-                                style={{ color: T.textMuted }}
-                            >
-                                {showIndiamartKey ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-                            </button>
+                        <div className="p-6 flex flex-col gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
+                                    IndiaMART CRM Key (GLUSR_CRM_KEY)
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        type={showIndiamartKey ? 'text' : 'password'}
+                                        value={indiamartKeyInput}
+                                        onChange={(e) => setIndiamartKeyInput(e.target.value)}
+                                        placeholder="Enter GLUSR_CRM_KEY from seller.indiamart.com"
+                                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowIndiamartKey(p => !p)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                                        style={{ color: T.textMuted }}
+                                    >
+                                        {showIndiamartKey ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {integrations.indiamartEnabled && (
+                                <div className="flex items-center gap-2 text-xs px-3.5 py-2.5 rounded-xl border" style={{ background: 'rgba(14,91,142,0.06)', borderColor: 'rgba(14,91,142,0.18)', color: T.textPrimary }}>
+                                    <IconClock size={15} className="text-[#0E5B8E]" />
+                                    <span>Last Polled: <strong>{formatLastSync(integrations.lastIndiamartSyncAt)}</strong></span>
+                                </div>
+                            )}
+
+                            <div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowIndiamartGuide(v => !v)}
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+                                    style={{ color: T.textSecondary }}
+                                >
+                                    <IconInfoCircle size={14} className="text-blue-500" />
+                                    <span>How to get your IndiaMART key</span>
+                                    {showIndiamartGuide ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
+                                </button>
+                                {showIndiamartGuide && (
+                                    <div className="mt-2.5 rounded-xl p-4 border space-y-2 text-xs" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textSecondary }}>
+                                        <ol className="list-decimal list-inside space-y-1">
+                                            <li>Log in to <a href="https://seller.indiamart.com" target="_blank" rel="noopener noreferrer" className="text-blue-500 underline inline-flex items-center gap-0.5">seller.indiamart.com <IconExternalLink size={11} /></a>.</li>
+                                            <li>Open <strong>Lead Manager → CRM Integration / Pull API</strong> and copy your <strong>GLUSR_CRM_KEY</strong>.</li>
+                                            <li>Paste the key above and click <strong>Save Key</strong>.</li>
+                                        </ol>
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                if (await copyToClipboard(activeWebhookUrl)) {
+                                                    setCopiedIndiamartWebhook(true)
+                                                    setTimeout(() => setCopiedIndiamartWebhook(false), 2000)
+                                                    toast.success('Push Webhook URL copied')
+                                                }
+                                            }}
+                                            className="inline-flex items-center gap-1 font-bold text-blue-500 hover:underline cursor-pointer"
+                                        >
+                                            {copiedIndiamartWebhook ? <IconCheck size={12} /> : <IconCopy size={12} />}
+                                            <span>Copy Push Webhook URL instead</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Sync Status Info Bar */}
-                    {integrations.indiamartEnabled && (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl border text-xs"
-                            style={{ background: 'rgba(14,91,142,0.06)', borderColor: 'rgba(14,91,142,0.18)', color: T.textPrimary }}>
+                    {/* Sulekha */}
+                    <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
+                        <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b"
+                            style={{ borderColor: T.border, background: T.surfaceRaised }}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                    style={{ background: 'rgba(231,76,60,0.12)', color: '#E74C3C' }}>
+                                    <IconBriefcase size={20} />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>Sulekha Leads (Webhook Push)</h4>
+                                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
+                                            style={{
+                                                background: integrations.sulekhaEnabled ? 'rgba(22,163,74,0.12)' : 'rgba(234,179,8,0.12)',
+                                                color: integrations.sulekhaEnabled ? '#16A34A' : '#CA8A04',
+                                            }}>
+                                            {integrations.sulekhaEnabled ? 'Secret Active' : 'Ready for Push'}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
+                                        Receive real-time service inquiries from the Sulekha Business Partner Portal.
+                                    </p>
+                                </div>
+                            </div>
+
                             <div className="flex items-center gap-2">
-                                <IconClock size={16} className="text-[#0E5B8E]" />
-                                <span>Last Polled: <strong>{formatLastSync(integrations.lastIndiamartSyncAt)}</strong></span>
-                            </div>
-                            <div className="text-[11px]" style={{ color: T.textSecondary }}>
-                                Next poll will run automatically in background within 10 minutes.
+                                {integrations.sulekhaEnabled && (
+                                    <button
+                                        type="button"
+                                        onClick={triggerClearSulekha}
+                                        disabled={savingSulekha}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                                        style={{ background: T.errorDim, borderColor: `${T.error}30`, color: T.error }}
+                                    >
+                                        <IconTrash size={13} /> Clear
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={handleSaveSulekha}
+                                    disabled={savingSulekha}
+                                    className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer disabled:opacity-50"
+                                    style={{ background: T.primary }}
+                                >
+                                    <IconDeviceFloppy size={13} />
+                                    {savingSulekha ? 'Saving...' : 'Save Secret'}
+                                </button>
                             </div>
                         </div>
-                    )}
 
-                    {/* Step-by-Step Instructions */}
-                    <div className="rounded-xl p-4 border flex flex-col gap-2"
-                        style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
-                        <div className="flex items-center gap-2 text-xs font-bold" style={{ color: T.textPrimary }}>
-                            <IconInfoCircle size={15} className="text-blue-500" />
-                            <span>How to get your IndiaMART GLUSR_CRM_KEY:</span>
-                        </div>
-                        <ol className="text-xs list-decimal list-inside space-y-1.5 pl-1" style={{ color: T.textSecondary }}>
-                            <li>Log in to your seller portal at <a href="https://seller.indiamart.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 underline font-semibold inline-flex items-center gap-0.5">seller.indiamart.com <IconExternalLink size={11} /></a>.</li>
-                            <li>Navigate to <strong>Lead Manager</strong> &rarr; click the menu &rarr; select <strong>CRM Integration</strong> / <strong>Pull API</strong>.</li>
-                            <li>Click <strong>Generate Key</strong> (or copy your existing <strong>GLUSR_CRM_KEY</strong>).</li>
-                            <li>Paste the key above and click <strong>Save IndiaMart Key</strong>. The CRM background poller will automatically ingest your enquiries with deduplication.</li>
-                        </ol>
-                        <div className="pt-2 mt-1 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2" style={{ borderColor: T.borderSubtle }}>
-                            <span className="text-[11px]" style={{ color: T.textMuted }}>
-                                Alternatively, if IndiaMART provides you with an instant Push Webhook URL option:
-                            </span>
-                            <button
-                                onClick={async () => {
-                                    const ok = await copyToClipboard(activeWebhookUrl)
-                                    if (ok) {
-                                        setCopiedIndiamartWebhook(true)
-                                        setTimeout(() => setCopiedIndiamartWebhook(false), 2000)
-                                        toast.success('Webhook URL copied')
-                                    }
-                                }}
-                                className="flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer self-start sm:self-auto"
-                            >
-                                {copiedIndiamartWebhook ? <IconCheck size={12} className="text-green-500" /> : <IconCopy size={12} />}
-                                <span>{copiedIndiamartWebhook ? 'Copied' : 'Copy Push Webhook URL'}</span>
-                            </button>
+                        <div className="p-6 flex flex-col gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
+                                    Sulekha Forwarding URL
+                                </label>
+                                <div className="flex items-center gap-2">
+                                    <div className="flex-1 px-3.5 py-2.5 rounded-xl border text-xs font-mono select-all overflow-x-auto whitespace-nowrap scrollbar-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}>
+                                        {activeWebhookUrl}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={async () => {
+                                            if (await copyToClipboard(activeWebhookUrl)) {
+                                                setCopiedSulekhaUrl(true)
+                                                setTimeout(() => setCopiedSulekhaUrl(false), 2000)
+                                                toast.success('Sulekha Webhook URL copied')
+                                            }
+                                        }}
+                                        className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer"
+                                        style={{ background: copiedSulekhaUrl ? '#16A34A' : '#E74C3C', color: '#fff' }}
+                                    >
+                                        {copiedSulekhaUrl ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                                        <span>{copiedSulekhaUrl ? 'Copied' : 'Copy URL'}</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
+                                    Verification Secret Token (Optional)
+                                </label>
+                                <div className="relative">
+                                    <input
+                                        type={showSulekhaSecret ? 'text' : 'password'}
+                                        value={sulekhaSecretInput}
+                                        onChange={(e) => setSulekhaSecretInput(e.target.value)}
+                                        placeholder="Enter Sulekha webhook secret if configured"
+                                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowSulekhaSecret(p => !p)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+                                        style={{ color: T.textMuted }}
+                                    >
+                                        {showSulekhaSecret ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSulekhaGuide(v => !v)}
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+                                    style={{ color: T.textSecondary }}
+                                >
+                                    <IconInfoCircle size={14} className="text-red-500" />
+                                    <span>How to connect Sulekha</span>
+                                    {showSulekhaGuide ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
+                                </button>
+                                {showSulekhaGuide && (
+                                    <ol className="mt-2.5 rounded-xl p-4 border text-xs list-decimal list-inside space-y-1" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle, color: T.textSecondary }}>
+                                        <li>Log in to <a href="https://business.sulekha.com" target="_blank" rel="noopener noreferrer" className="text-red-500 underline inline-flex items-center gap-0.5">business.sulekha.com <IconExternalLink size={11} /></a>.</li>
+                                        <li>Go to <strong>Settings → CRM & Lead Forwarding → Webhook Push</strong> and paste the URL above.</li>
+                                        <li>If Sulekha gives you a token/secret, paste it above and click <strong>Save Secret</strong>.</li>
+                                    </ol>
+                                )}
+                            </div>
                         </div>
                     </div>
+
+                    {/* Facebook / Meta Lead Ads */}
+                    <MetaLeadAdsSection
+                        key={integrations?.metaPageId || ''}
+                        integrations={integrations}
+                        onUpdated={setIntegrations}
+                    />
                 </div>
-            </div>
+            )}
 
-            {/* CARD 3: Sulekha Real-Time Webhook Push */}
-            <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
-                <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b"
-                    style={{ borderColor: T.border, background: T.surfaceRaised }}>
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                            style={{ background: 'rgba(231,76,60,0.12)', color: '#E74C3C' }}>
-                            <IconBriefcase size={20} />
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-bold" style={{ color: T.textPrimary }}>Sulekha Leads (Webhook Push)</h4>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
-                                    style={{
-                                        background: integrations.sulekhaEnabled ? 'rgba(22,163,74,0.12)' : 'rgba(234,179,8,0.12)',
-                                        color: integrations.sulekhaEnabled ? '#16A34A' : '#CA8A04',
-                                    }}>
-                                    <span className={`w-1.5 h-1.5 rounded-full ${integrations.sulekhaEnabled ? 'bg-[#16A34A]' : 'bg-[#CA8A04]'}`} />
-                                    {integrations.sulekhaEnabled ? 'Secret Verified & Active' : 'Ready for Inbound Push'}
-                                </span>
-                            </div>
-                            <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
-                                Receive verified local service customer inquiries in real time from Sulekha Business Partner Portal.
-                            </p>
-                        </div>
-                    </div>
+            {activeTab === 'webform' && (
+                <WebFormBuilderSection webhookUrl={activeWebhookUrl} />
+            )}
 
-                    <div className="flex items-center gap-2 justify-end">
-                        {integrations.sulekhaEnabled && (
-                            <button
-                                onClick={triggerClearSulekha}
-                                disabled={savingSulekha}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer"
-                                style={{ background: T.errorDim, borderColor: `${T.error}30`, color: T.error }}
-                            >
-                                <IconTrash size={13} /> Clear
-                            </button>
-                        )}
-                        <button
-                            onClick={handleSaveSulekha}
-                            disabled={savingSulekha}
-                            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                            style={{ background: T.primary }}
-                        >
-                            <IconDeviceFloppy size={13} />
-                            {savingSulekha ? 'Saving...' : 'Save Sulekha Secret'}
-                        </button>
-                    </div>
+            {activeTab === 'channels' && (
+                <CompanyChannelsAndMasterSection
+                    key={`ch-${integrations?.googleClientId || ''}-${integrations?.whatsappPhoneNumberId || ''}-${integrations?.leadNotifyEmailEnabled}-${integrations?.leadNotifyWhatsappEnabled}`}
+                    integrations={integrations}
+                    onUpdated={setIntegrations}
+                    mode="channels"
+                />
+            )}
+
+            {activeTab === 'webhooks' && (
+                <div className="flex flex-col gap-6">
+                    <CompanyChannelsAndMasterSection
+                        key={`map-${JSON.stringify(integrations?.leadFieldMapping || {})}`}
+                        integrations={integrations}
+                        onUpdated={setIntegrations}
+                        mode="mapper"
+                        inboundWebhookUrl={activeWebhookUrl}
+                    />
+                    <OutboundWebhooksSection />
                 </div>
+            )}
 
-                <div className="p-6 flex flex-col gap-5">
-                    {/* Sulekha Target Webhook URL with 1-click copy */}
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                            Sulekha Webhook Forwarding URL
-                        </label>
-                        <div className="flex items-center gap-2">
-                            <div className="flex-1 px-3.5 py-2.5 rounded-xl border text-xs font-mono select-all overflow-x-auto whitespace-nowrap scrollbar-none"
-                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}>
-                                {activeWebhookUrl}
-                            </div>
-                            <button
-                                onClick={async () => {
-                                    const ok = await copyToClipboard(activeWebhookUrl)
-                                    if (ok) {
-                                        setCopiedSulekhaUrl(true)
-                                        setTimeout(() => setCopiedSulekhaUrl(false), 2000)
-                                        toast.success('Sulekha Webhook URL copied!')
-                                    }
-                                }}
-                                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 shadow-sm cursor-pointer"
-                                style={{
-                                    background: copiedSulekhaUrl ? '#16A34A' : '#E74C3C',
-                                    color: '#fff',
-                                }}
-                            >
-                                {copiedSulekhaUrl ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                                <span>{copiedSulekhaUrl ? 'Copied!' : 'Copy Webhook URL'}</span>
-                            </button>
-                        </div>
-                        <p className="text-[11px] mt-1" style={{ color: T.textSecondary }}>
-                            Paste this URL directly into your Sulekha Business Partner dashboard under Webhook CRM Forwarding.
-                        </p>
-                    </div>
-
-                    {/* Optional Verification Secret Token */}
-                    <div className="flex flex-col gap-1.5 pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
-                        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                            Verification Secret Token (Optional)
-                        </label>
-                        <div className="relative">
-                            <input
-                                type={showSulekhaSecret ? 'text' : 'password'}
-                                value={sulekhaSecretInput}
-                                onChange={(e) => setSulekhaSecretInput(e.target.value)}
-                                placeholder="Enter Sulekha webhook secret if configured..."
-                                className="w-full px-3.5 py-2.5 pr-10 rounded-xl border text-xs font-mono outline-none"
-                                style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowSulekhaSecret(p => !p)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
-                                style={{ color: T.textMuted }}
-                            >
-                                {showSulekhaSecret ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Step-by-Step Instructions */}
-                    <div className="rounded-xl p-4 border flex flex-col gap-2"
-                        style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
-                        <div className="flex items-center gap-2 text-xs font-bold" style={{ color: T.textPrimary }}>
-                            <IconInfoCircle size={15} className="text-red-500" />
-                            <span>How to connect your Sulekha business account:</span>
-                        </div>
-                        <ol className="text-xs list-decimal list-inside space-y-1.5 pl-1" style={{ color: T.textSecondary }}>
-                            <li>Log in to <a href="https://business.sulekha.com" target="_blank" rel="noopener noreferrer" className="text-red-600 dark:text-red-400 underline font-semibold inline-flex items-center gap-0.5">business.sulekha.com <IconExternalLink size={11} /></a>.</li>
-                            <li>Go to <strong>Settings</strong> &rarr; <strong>CRM & Lead Forwarding</strong> &rarr; <strong>Webhook Push</strong>.</li>
-                            <li>Copy and paste your <strong>Sulekha Webhook Forwarding URL</strong> above into the Sulekha URL endpoint box.</li>
-                            <li>(Optional) If Sulekha provides a security token or secret, enter it in the Secret Token box above and click <strong>Save Sulekha Secret</strong>.</li>
-                            <li>Customer inquiries will automatically appear in your CRM with nested service details, location, and requirement notes.</li>
-                        </ol>
-                    </div>
-                </div>
-            </div>
-
-            {/* Embeddable HTML Web-Form Builder */}
-            <WebFormBuilderSection webhookUrl={getResolvedWebhookUrl()} />
-
-            {/* Outbound Webhooks with HMAC Signing & Logs */}
-            <OutboundWebhooksSection />
-
-            {/* Microsoft 365 Outlook & Facebook/Meta Lead Ads */}
-            <OutlookMetaIntegrationsSection
-                key={`${integrations?.outlookClientId || ''}-${integrations?.metaPageId || ''}`}
-                integrations={integrations}
-                onUpdated={setIntegrations}
-            />
-
-            {/* Per-Company Email/WhatsApp Keys, Lead Alerts, Master Source & Queue Buffer */}
-            <CompanyChannelsAndMasterSection
-                key={`ch-${integrations?.googleClientId || ''}-${integrations?.whatsappPhoneNumberId || ''}-${integrations?.leadNotifyEmailEnabled}-${integrations?.leadNotifyWhatsappEnabled}`}
-                integrations={integrations}
-                onUpdated={setIntegrations}
-            />
-
-            {/* Confirmation Modal */}
             {confirmModal && (
                 <ConfirmModal
                     isOpen={Boolean(confirmModal)}

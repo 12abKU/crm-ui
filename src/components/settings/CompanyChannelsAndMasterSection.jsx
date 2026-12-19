@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { toast } from 'react-hot-toast'
 import { T } from '../../constants/theme'
@@ -18,11 +18,10 @@ const CRM_MAP_FIELDS = [
     { key: 'externalId', label: 'External Dedupe ID', placeholder: 'e.g. lead_id or ref_id' },
 ]
 
-export default function CompanyChannelsAndMasterSection({ integrations, onUpdated }) {
+export default function CompanyChannelsAndMasterSection({ integrations, onUpdated, mode = 'all', inboundWebhookUrl }) {
     const role = useSelector((s) => s.auth?.role)
     const isCompanyAdmin = role === 'COMPANY_SUPER_ADMIN' || role === 'ADMIN'
 
-    // Google / Gmail
     const [google, setGoogle] = useState({
         clientId: integrations?.googleClientId || '',
         clientSecret: '',
@@ -30,7 +29,6 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     })
     const [savingGoogle, setSavingGoogle] = useState(false)
 
-    // WhatsApp
     const [whatsapp, setWhatsapp] = useState({
         phoneNumberId: integrations?.whatsappPhoneNumberId || '',
         businessAccountId: integrations?.whatsappBusinessAccountId || '',
@@ -39,7 +37,6 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     })
     const [savingWhatsapp, setSavingWhatsapp] = useState(false)
 
-    // Lead Arrival Alerts
     const [notify, setNotify] = useState({
         emailEnabled: Boolean(integrations?.leadNotifyEmailEnabled),
         whatsappEnabled: Boolean(integrations?.leadNotifyWhatsappEnabled),
@@ -49,39 +46,11 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     })
     const [savingNotify, setSavingNotify] = useState(false)
 
-    // Master Field Mapper
     const [mapping, setMapping] = useState(() => ({ ...(integrations?.leadFieldMapping || {}) }))
     const [savingMapper, setSavingMapper] = useState(false)
 
-    // Queue Load Status
-    const [queueStatus, setQueueStatus] = useState(null)
-    const [loadingQueue, setLoadingQueue] = useState(false)
-
-    const refreshQueueStatus = async () => {
-        setLoadingQueue(true)
-        try {
-            const res = await companyIntegrationsAPI.getQueueStatus()
-            setQueueStatus(res.data)
-        } catch {
-            setQueueStatus(null)
-        } finally {
-            setLoadingQueue(false)
-        }
-    }
-
-    useEffect(() => {
-        let cancelled = false
-        companyIntegrationsAPI.getQueueStatus()
-            .then((res) => {
-                if (!cancelled) setQueueStatus(res.data)
-            })
-            .catch(() => {
-                if (!cancelled) setQueueStatus(null)
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [])
+    const showChannels = mode === 'all' || mode === 'channels'
+    const showMapper = mode === 'all' || mode === 'mapper'
 
     const copyText = async (txt, label) => {
         if (!txt) return
@@ -167,7 +136,7 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
         try {
             const res = await companyIntegrationsAPI.updateLeadMapper(mapping)
             onUpdated?.(res.data)
-            toast.success('Master Lead field mapping saved')
+            toast.success('Custom lead field mapping saved')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to save field mapping'))
         } finally {
@@ -176,383 +145,346 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     }
 
     return (
-        <div className="space-y-6 mt-6">
-            {/* ── 1. Self-Service Company Email (Google) & WhatsApp Keys ── */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                {/* Google / Gmail */}
-                <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
-                    <div className="flex items-center justify-between gap-2">
+        <div className="space-y-6">
+            {showChannels && (
+                <>
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        {/* Google / Gmail */}
+                        <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
+                                <div>
+                                    <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
+                                        Company Email (Google / Gmail OAuth)
+                                    </h3>
+                                    <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
+                                        {integrations?.googleConfigured ? 'Configured for team Gmail sync' : 'Connect your Google Cloud OAuth app'}
+                                    </p>
+                                </div>
+                                <span
+                                    className="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"
+                                    style={{
+                                        background: integrations?.googleConfigured ? 'rgba(16,185,129,0.14)' : T.surfaceHigh,
+                                        color: integrations?.googleConfigured ? '#10B981' : T.textMuted,
+                                    }}
+                                >
+                                    {integrations?.googleConfigured ? 'Active' : 'Setup Required'}
+                                </span>
+                            </div>
+
+                            <div className="space-y-3">
+                                <div>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Google Client ID</label>
+                                    <input
+                                        type="text"
+                                        disabled={!isCompanyAdmin}
+                                        value={google.clientId}
+                                        onChange={(e) => setGoogle((p) => ({ ...p, clientId: e.target.value }))}
+                                        placeholder="Google OAuth Client ID"
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Client Secret</label>
+                                    <input
+                                        type="password"
+                                        disabled={!isCompanyAdmin}
+                                        value={google.clientSecret}
+                                        onChange={(e) => setGoogle((p) => ({ ...p, clientSecret: e.target.value }))}
+                                        placeholder={integrations?.googleConfigured ? '•••••••• (leave blank to keep existing)' : 'Google Client Secret'}
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>OAuth Redirect URI</label>
+                                    <input
+                                        type="text"
+                                        disabled={!isCompanyAdmin}
+                                        value={google.redirectUri}
+                                        onChange={(e) => setGoogle((p) => ({ ...p, redirectUri: e.target.value }))}
+                                        placeholder="https://crm.iinventive.com/api/gmail/callback"
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                            </div>
+
+                            {isCompanyAdmin && (
+                                <div className="flex items-center justify-end gap-2 pt-1">
+                                    {integrations?.googleConfigured && (
+                                        <button
+                                            type="button"
+                                            onClick={clearGoogle}
+                                            disabled={savingGoogle}
+                                            className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                                            style={{ borderColor: T.border, color: '#EF4444' }}
+                                        >
+                                            Clear
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={saveGoogle}
+                                        disabled={savingGoogle}
+                                        className="crm-btn-primary text-xs px-4 py-2"
+                                    >
+                                        {savingGoogle ? 'Saving...' : 'Save Gmail Keys'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* WhatsApp Business Cloud API */}
+                        <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
+                                <div>
+                                    <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
+                                        WhatsApp Business Cloud API
+                                    </h3>
+                                    <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
+                                        {integrations?.whatsappConfigured ? 'Configured for team WhatsApp messaging' : 'Connect Meta WhatsApp Cloud API credentials'}
+                                    </p>
+                                </div>
+                                <span
+                                    className="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"
+                                    style={{
+                                        background: integrations?.whatsappConfigured ? 'rgba(16,185,129,0.14)' : T.surfaceHigh,
+                                        color: integrations?.whatsappConfigured ? '#10B981' : T.textMuted,
+                                    }}
+                                >
+                                    {integrations?.whatsappConfigured ? 'Active' : 'Setup Required'}
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Phone Number ID</label>
+                                    <input
+                                        type="text"
+                                        disabled={!isCompanyAdmin}
+                                        value={whatsapp.phoneNumberId}
+                                        onChange={(e) => setWhatsapp((p) => ({ ...p, phoneNumberId: e.target.value }))}
+                                        placeholder="Phone Number ID"
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Business Account ID</label>
+                                    <input
+                                        type="text"
+                                        disabled={!isCompanyAdmin}
+                                        value={whatsapp.businessAccountId}
+                                        onChange={(e) => setWhatsapp((p) => ({ ...p, businessAccountId: e.target.value }))}
+                                        placeholder="Business Account ID"
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>System User Access Token</label>
+                                    <input
+                                        type="password"
+                                        disabled={!isCompanyAdmin}
+                                        value={whatsapp.accessToken}
+                                        onChange={(e) => setWhatsapp((p) => ({ ...p, accessToken: e.target.value }))}
+                                        placeholder={integrations?.whatsappConfigured ? '•••••••• (keep existing)' : 'System User Access Token'}
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Webhook Verify Token</label>
+                                    <input
+                                        type="text"
+                                        disabled={!isCompanyAdmin}
+                                        value={whatsapp.verifyToken}
+                                        onChange={(e) => setWhatsapp((p) => ({ ...p, verifyToken: e.target.value }))}
+                                        placeholder="Webhook Verify Token"
+                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                            </div>
+
+                            {isCompanyAdmin && (
+                                <div className="flex items-center justify-end gap-2 pt-1">
+                                    {integrations?.whatsappConfigured && (
+                                        <button
+                                            type="button"
+                                            onClick={clearWhatsapp}
+                                            disabled={savingWhatsapp}
+                                            className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                                            style={{ borderColor: T.border, color: '#EF4444' }}
+                                        >
+                                            Clear
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={saveWhatsapp}
+                                        disabled={savingWhatsapp}
+                                        className="crm-btn-primary text-xs px-4 py-2"
+                                    >
+                                        {savingWhatsapp ? 'Saving...' : 'Save WhatsApp Keys'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Lead Arrival Notifications */}
+                    <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
                         <div>
-                            <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
-                                Company Email (Google / Gmail OAuth)
+                            <h3 className="text-sm font-black flex items-center gap-2" style={{ color: T.textPrimary }}>
+                                <AppIcon name="notifications" className="text-[18px]" style={{ color: T.primary }} />
+                                Instant New-Lead Alerts (All Sources)
                             </h3>
                             <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
-                                {integrations?.googleConfigured ? 'Configured by Company Admin' : 'Not configured yet'}
+                                Notify your sales team via Email or WhatsApp whenever a new lead enters from Website, IndiaMART, Sulekha, or Meta.
                             </p>
                         </div>
-                        <span
-                            className="px-2.5 py-1 rounded-full text-[11px] font-bold"
-                            style={{
-                                background: integrations?.googleConfigured ? 'rgba(16,185,129,0.14)' : T.surfaceHigh,
-                                color: integrations?.googleConfigured ? '#10B981' : T.textMuted,
-                            }}
-                        >
-                            {integrations?.googleConfigured ? 'Active' : 'Setup Required'}
-                        </span>
-                    </div>
 
-                    <div className="space-y-3">
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin}
-                            value={google.clientId}
-                            onChange={(e) => setGoogle((p) => ({ ...p, clientId: e.target.value }))}
-                            placeholder="Google OAuth Client ID"
-                            className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="password"
-                            disabled={!isCompanyAdmin}
-                            value={google.clientSecret}
-                            onChange={(e) => setGoogle((p) => ({ ...p, clientSecret: e.target.value }))}
-                            placeholder={integrations?.googleConfigured ? '•••••••• (leave blank to keep existing)' : 'Google Client Secret'}
-                            className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin}
-                            value={google.redirectUri}
-                            onChange={(e) => setGoogle((p) => ({ ...p, redirectUri: e.target.value }))}
-                            placeholder="Redirect URI (e.g. https://crm.iinventive.com/api/gmail/callback)"
-                            className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                    </div>
-
-                    {isCompanyAdmin && (
-                        <div className="flex items-center justify-end gap-2">
-                            {integrations?.googleConfigured && (
-                                <button
-                                    type="button"
-                                    onClick={clearGoogle}
-                                    disabled={savingGoogle}
-                                    className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
-                                    style={{ borderColor: T.border, color: '#EF4444' }}
-                                >
-                                    Clear
-                                </button>
-                            )}
-                            <button
-                                type="button"
-                                onClick={saveGoogle}
-                                disabled={savingGoogle}
-                                className="crm-btn-primary text-xs px-4 py-1.5"
-                            >
-                                {savingGoogle ? 'Saving...' : 'Save Gmail Keys'}
-                            </button>
-                        </div>
-                    )}
-                </div>
-
-                {/* WhatsApp Business Cloud API */}
-                <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
-                    <div className="flex items-center justify-between gap-2">
-                        <div>
-                            <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
-                                Company WhatsApp Business Cloud API
-                            </h3>
-                            <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
-                                {integrations?.whatsappConfigured ? 'Configured by Company Admin' : 'Not configured yet'}
-                            </p>
-                        </div>
-                        <span
-                            className="px-2.5 py-1 rounded-full text-[11px] font-bold"
-                            style={{
-                                background: integrations?.whatsappConfigured ? 'rgba(16,185,129,0.14)' : T.surfaceHigh,
-                                color: integrations?.whatsappConfigured ? '#10B981' : T.textMuted,
-                            }}
-                        >
-                            {integrations?.whatsappConfigured ? 'Active' : 'Setup Required'}
-                        </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin}
-                            value={whatsapp.phoneNumberId}
-                            onChange={(e) => setWhatsapp((p) => ({ ...p, phoneNumberId: e.target.value }))}
-                            placeholder="Phone Number ID"
-                            className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin}
-                            value={whatsapp.businessAccountId}
-                            onChange={(e) => setWhatsapp((p) => ({ ...p, businessAccountId: e.target.value }))}
-                            placeholder="Business Account ID"
-                            className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="password"
-                            disabled={!isCompanyAdmin}
-                            value={whatsapp.accessToken}
-                            onChange={(e) => setWhatsapp((p) => ({ ...p, accessToken: e.target.value }))}
-                            placeholder={integrations?.whatsappConfigured ? '•••••••• (keep existing)' : 'System User Access Token'}
-                            className="sm:col-span-2 w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin}
-                            value={whatsapp.verifyToken}
-                            onChange={(e) => setWhatsapp((p) => ({ ...p, verifyToken: e.target.value }))}
-                            placeholder="Webhook Verify Token"
-                            className="sm:col-span-2 w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                        />
-                    </div>
-
-                    {isCompanyAdmin && (
-                        <div className="flex items-center justify-end gap-2">
-                            {integrations?.whatsappConfigured && (
-                                <button
-                                    type="button"
-                                    onClick={clearWhatsapp}
-                                    disabled={savingWhatsapp}
-                                    className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
-                                    style={{ borderColor: T.border, color: '#EF4444' }}
-                                >
-                                    Clear
-                                </button>
-                            )}
-                            <button
-                                type="button"
-                                onClick={saveWhatsapp}
-                                disabled={savingWhatsapp}
-                                className="crm-btn-primary text-xs px-4 py-1.5"
-                            >
-                                {savingWhatsapp ? 'Saving...' : 'Save WhatsApp Keys'}
-                            </button>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* ── 2. Instant Lead Arrival Notifications (Email / WhatsApp / Both) ── */}
-            <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h3 className="text-sm font-black flex items-center gap-2" style={{ color: T.textPrimary }}>
-                            <AppIcon name="notifications" className="text-[18px]" style={{ color: T.primary }} />
-                            Lead Arrival Notifications (All Sources)
-                        </h3>
-                        <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
-                            Automatically send new lead details over Email, WhatsApp, or both whenever a lead enters from Website, IndiaMART, Sulekha, Meta, or Master Webhook.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-3.5 rounded-xl border space-y-2.5" style={{ background: T.surfaceRaised, borderColor: T.border }}>
-                        <label className="flex items-center justify-between cursor-pointer">
-                            <span className="text-xs font-bold" style={{ color: T.textPrimary }}>Send Email Notification</span>
-                            <input
-                                type="checkbox"
-                                disabled={!isCompanyAdmin}
-                                checked={notify.emailEnabled}
-                                onChange={(e) => setNotify((p) => ({ ...p, emailEnabled: e.target.checked }))}
-                            />
-                        </label>
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin || !notify.emailEnabled}
-                            value={notify.notifyEmails}
-                            onChange={(e) => setNotify((p) => ({ ...p, notifyEmails: e.target.value }))}
-                            placeholder="Recipient emails (comma-separated, e.g. sales@company.com)"
-                            className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
-                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                        />
-                    </div>
-
-                    <div className="p-3.5 rounded-xl border space-y-2.5" style={{ background: T.surfaceRaised, borderColor: T.border }}>
-                        <label className="flex items-center justify-between cursor-pointer">
-                            <span className="text-xs font-bold" style={{ color: T.textPrimary }}>Send WhatsApp Notification</span>
-                            <input
-                                type="checkbox"
-                                disabled={!isCompanyAdmin}
-                                checked={notify.whatsappEnabled}
-                                onChange={(e) => setNotify((p) => ({ ...p, whatsappEnabled: e.target.checked }))}
-                            />
-                        </label>
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin || !notify.whatsappEnabled}
-                            value={notify.notifyWhatsappNumbers}
-                            onChange={(e) => setNotify((p) => ({ ...p, notifyWhatsappNumbers: e.target.value }))}
-                            placeholder="WhatsApp numbers (comma-separated, e.g. 9876543210)"
-                            className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
-                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="text"
-                            disabled={!isCompanyAdmin || !notify.whatsappEnabled}
-                            value={notify.whatsappTemplate}
-                            onChange={(e) => setNotify((p) => ({ ...p, whatsappTemplate: e.target.value }))}
-                            placeholder="Optional Meta template name (blank = direct text)"
-                            className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
-                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                        />
-                    </div>
-                </div>
-
-                {isCompanyAdmin && (
-                    <div className="flex justify-end">
-                        <button
-                            type="button"
-                            onClick={saveNotifications}
-                            disabled={savingNotify}
-                            className="crm-btn-primary text-xs px-4 py-2"
-                        >
-                            {savingNotify ? 'Saving...' : 'Save Notification Rules'}
-                        </button>
-                    </div>
-                )}
-            </div>
-
-            {/* ── 3. Universal Master Lead Source + Column Mapper + Queue Ingress & Load ── */}
-            <div className="rounded-2xl border p-5 space-y-5" style={{ background: T.surface, borderColor: T.border }}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h3 className="text-sm font-black flex items-center gap-2" style={{ color: T.textPrimary }}>
-                            <AppIcon name="hub" className="text-[18px]" style={{ color: T.primary }} />
-                            Universal Master Lead Source, Column Mapper & Queue Buffer
-                        </h3>
-                        <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
-                            Accepts leads from any external source (Zapier, Pabbly, TradeIndia, custom forms, or offline queue buffer). Map incoming JSON keys to CRM columns to prevent field conflicts.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={refreshQueueStatus}
-                        disabled={loadingQueue}
-                        className="px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-                        style={{ borderColor: T.border, color: T.textSecondary, background: T.surfaceRaised }}
-                    >
-                        {loadingQueue ? 'Refreshing...' : 'Refresh Queue Load'}
-                    </button>
-                </div>
-
-                {/* Master & Queue URLs */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                    <div className="p-3 rounded-xl border space-y-1.5" style={{ background: T.surfaceRaised, borderColor: T.border }}>
-                        <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                            Universal Master Webhook URL
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <code className="text-[11px] flex-1 truncate" style={{ color: T.textPrimary }}>
-                                {integrations?.masterWebhookUrl || 'Loading...'}
-                            </code>
-                            <button
-                                type="button"
-                                onClick={() => copyText(integrations?.masterWebhookUrl, 'Master Webhook URL')}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
-                                style={{ background: T.primaryDim, color: T.primaryText }}
-                            >
-                                Copy
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="p-3 rounded-xl border space-y-1.5" style={{ background: T.surfaceRaised, borderColor: T.border }}>
-                        <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
-                            Queue Buffer Ingress URL (Use in External Integrations)
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <code className="text-[11px] flex-1 truncate" style={{ color: T.textPrimary }}>
-                                {integrations?.queueIngressUrl || 'Loading...'}
-                            </code>
-                            <button
-                                type="button"
-                                onClick={() => copyText(integrations?.queueIngressUrl, 'Queue Ingress URL')}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
-                                style={{ background: T.primaryDim, color: T.primaryText }}
-                            >
-                                Copy
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Queue Load Monitor Strip */}
-                {queueStatus && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <div className="p-2.5 rounded-xl border text-xs" style={{ borderColor: T.border, background: T.bg }}>
-                            <div className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Queue Mode</div>
-                            <div className="font-black mt-0.5" style={{ color: T.textPrimary }}>
-                                {queueStatus.running ? 'AWS SQS Active' : 'Async Buffer'}
-                            </div>
-                        </div>
-                        <div className="p-2.5 rounded-xl border text-xs" style={{ borderColor: T.border, background: T.bg }}>
-                            <div className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Queued / In-Flight</div>
-                            <div className="font-black mt-0.5" style={{ color: T.primaryText }}>
-                                {queueStatus.approximateQueued ?? 0} / {queueStatus.approximateInFlight ?? 0}
-                            </div>
-                        </div>
-                        <div className="p-2.5 rounded-xl border text-xs" style={{ borderColor: T.border, background: T.bg }}>
-                            <div className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Concurrency / Permits</div>
-                            <div className="font-black mt-0.5" style={{ color: T.textPrimary }}>
-                                {queueStatus.consumerConcurrency ?? 1} workers ({queueStatus.availablePermits ?? '-'} free)
-                            </div>
-                        </div>
-                        <div className="p-2.5 rounded-xl border text-xs" style={{ borderColor: T.border, background: T.bg }}>
-                            <div className="text-[10px] font-bold uppercase" style={{ color: T.textMuted }}>Processed / Failed</div>
-                            <div className="font-black mt-0.5 text-emerald-500">
-                                {queueStatus.processedCount ?? 0} / <span className="text-rose-500">{queueStatus.failedCount ?? 0}</span>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Field Mapper Grid */}
-                <div>
-                    <div className="text-xs font-bold mb-2.5" style={{ color: T.textSecondary }}>
-                        Column Mapper (CRM Field ← External Payload JSON Path)
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                        {CRM_MAP_FIELDS.map((f) => (
-                            <div key={f.key} className="p-2.5 rounded-xl border" style={{ borderColor: T.border, background: T.bg }}>
-                                <div className="text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>{f.label}</div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-4 rounded-xl border space-y-2.5" style={{ background: T.surfaceRaised, borderColor: T.border }}>
+                                <label className="flex items-center justify-between cursor-pointer">
+                                    <span className="text-xs font-bold" style={{ color: T.textPrimary }}>Send Email Alert</span>
+                                    <input
+                                        type="checkbox"
+                                        disabled={!isCompanyAdmin}
+                                        checked={notify.emailEnabled}
+                                        onChange={(e) => setNotify((p) => ({ ...p, emailEnabled: e.target.checked }))}
+                                        className="w-4 h-4 accent-indigo-600"
+                                    />
+                                </label>
                                 <input
                                     type="text"
-                                    disabled={!isCompanyAdmin}
-                                    value={mapping[f.key] || ''}
-                                    onChange={(e) => setMapping((p) => ({ ...p, [f.key]: e.target.value }))}
-                                    placeholder={f.placeholder}
-                                    className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono outline-none"
+                                    disabled={!isCompanyAdmin || !notify.emailEnabled}
+                                    value={notify.notifyEmails}
+                                    onChange={(e) => setNotify((p) => ({ ...p, notifyEmails: e.target.value }))}
+                                    placeholder="Recipient emails (comma-separated, e.g. sales@company.com)"
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none disabled:opacity-50"
                                     style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
                                 />
                             </div>
-                        ))}
+
+                            <div className="p-4 rounded-xl border space-y-2.5" style={{ background: T.surfaceRaised, borderColor: T.border }}>
+                                <label className="flex items-center justify-between cursor-pointer">
+                                    <span className="text-xs font-bold" style={{ color: T.textPrimary }}>Send WhatsApp Alert</span>
+                                    <input
+                                        type="checkbox"
+                                        disabled={!isCompanyAdmin}
+                                        checked={notify.whatsappEnabled}
+                                        onChange={(e) => setNotify((p) => ({ ...p, whatsappEnabled: e.target.checked }))}
+                                        className="w-4 h-4 accent-indigo-600"
+                                    />
+                                </label>
+                                <input
+                                    type="text"
+                                    disabled={!isCompanyAdmin || !notify.whatsappEnabled}
+                                    value={notify.notifyWhatsappNumbers}
+                                    onChange={(e) => setNotify((p) => ({ ...p, notifyWhatsappNumbers: e.target.value }))}
+                                    placeholder="WhatsApp numbers (comma-separated, e.g. 9876543210)"
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none disabled:opacity-50"
+                                    style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                                />
+                                <input
+                                    type="text"
+                                    disabled={!isCompanyAdmin || !notify.whatsappEnabled}
+                                    value={notify.whatsappTemplate}
+                                    onChange={(e) => setNotify((p) => ({ ...p, whatsappTemplate: e.target.value }))}
+                                    placeholder="Optional Meta template name (blank = direct text)"
+                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none disabled:opacity-50"
+                                    style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                                />
+                            </div>
+                        </div>
+
+                        {isCompanyAdmin && (
+                            <div className="flex justify-end">
+                                <button
+                                    type="button"
+                                    onClick={saveNotifications}
+                                    disabled={savingNotify}
+                                    className="crm-btn-primary text-xs px-4 py-2"
+                                >
+                                    {savingNotify ? 'Saving...' : 'Save Alert Rules'}
+                                </button>
+                            </div>
+                        )}
                     </div>
-                    {isCompanyAdmin && (
-                        <div className="flex justify-end mt-3">
+                </>
+            )}
+
+            {showMapper && (
+                <div className="rounded-2xl border p-5 space-y-5" style={{ background: T.surface, borderColor: T.border }}>
+                    <div>
+                        <h3 className="text-sm font-black flex items-center gap-2" style={{ color: T.textPrimary }}>
+                            <AppIcon name="hub" className="text-[18px]" style={{ color: T.primary }} />
+                            Custom Payload Field Mapper (Zapier / Pabbly / TradeIndia / Custom Forms)
+                        </h3>
+                        <p className="text-xs mt-0.5" style={{ color: T.textMuted }}>
+                            If an external tool sends non-standard JSON key names, map them below to your CRM Lead columns.
+                        </p>
+                    </div>
+
+                    {inboundWebhookUrl && (
+                        <div className="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2" style={{ background: T.surfaceRaised, borderColor: T.border }}>
+                            <div className="min-w-0">
+                                <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>
+                                    Custom Source Endpoint (Same Inbound Webhook)
+                                </div>
+                                <code className="text-[11px] block truncate mt-0.5" style={{ color: T.textPrimary }}>
+                                    {inboundWebhookUrl}?source=MASTER
+                                </code>
+                            </div>
                             <button
                                 type="button"
-                                onClick={saveMapper}
-                                disabled={savingMapper}
-                                className="crm-btn-primary text-xs px-4 py-2"
+                                onClick={() => copyText(`${inboundWebhookUrl}?source=MASTER`, 'Mapped Webhook URL')}
+                                className="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer shrink-0 self-start sm:self-auto"
+                                style={{ background: T.primaryDim, color: T.primaryText }}
                             >
-                                {savingMapper ? 'Saving...' : 'Save Field Mapping'}
+                                Copy URL
                             </button>
                         </div>
                     )}
+
+                    <div>
+                        <div className="text-xs font-bold mb-2.5" style={{ color: T.textSecondary }}>
+                            Column Mapper (CRM Lead Field ← External JSON Key Path)
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            {CRM_MAP_FIELDS.map((f) => (
+                                <div key={f.key} className="p-2.5 rounded-xl border" style={{ borderColor: T.border, background: T.bg }}>
+                                    <div className="text-[11px] font-bold mb-1" style={{ color: T.textMuted }}>{f.label}</div>
+                                    <input
+                                        type="text"
+                                        disabled={!isCompanyAdmin}
+                                        value={mapping[f.key] || ''}
+                                        onChange={(e) => setMapping((p) => ({ ...p, [f.key]: e.target.value }))}
+                                        placeholder={f.placeholder}
+                                        className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono outline-none"
+                                        style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                        {isCompanyAdmin && (
+                            <div className="flex justify-end mt-4">
+                                <button
+                                    type="button"
+                                    onClick={saveMapper}
+                                    disabled={savingMapper}
+                                    className="crm-btn-primary text-xs px-4 py-2"
+                                >
+                                    {savingMapper ? 'Saving...' : 'Save Field Mapping'}
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     )
 }

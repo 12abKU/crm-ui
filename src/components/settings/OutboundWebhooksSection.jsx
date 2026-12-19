@@ -81,45 +81,54 @@ export default function OutboundWebhooksSection() {
 
     return (
         <div className="rounded-2xl border overflow-hidden" style={{ background: T.surface, borderColor: T.border }}>
-            <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: T.borderSubtle }}>
-                <div>
-                    <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Outbound Webhooks (HMAC-SHA256)</h3>
-                    <p className="text-xs" style={{ color: T.textSecondary }}>
-                        Push signed JSON events to Zapier, Make, n8n, or your internal backend when CRM records change.
-                    </p>
-                </div>
+            <div className="px-6 py-4 border-b" style={{ borderColor: T.borderSubtle, background: T.surfaceRaised }}>
+                <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>Outbound Webhooks (Zapier, Make, n8n)</h3>
+                <p className="text-xs mt-0.5" style={{ color: T.textSecondary }}>
+                    Automatically push signed JSON events to external tools whenever Leads, Contacts, or Deals change.
+                </p>
             </div>
 
             <div className="p-6 space-y-5">
-                <form onSubmit={handleCreate} className="p-4 rounded-xl border space-y-3" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
+                <form onSubmit={handleCreate} className="p-4 rounded-xl border space-y-4" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <input
-                            required
-                            value={name}
-                            onChange={e => setName(e.target.value)}
-                            placeholder="Endpoint Name (e.g. Zapier CRM)"
-                            className="px-3 py-2 rounded-xl border text-xs outline-none"
-                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            required
-                            value={targetUrl}
-                            onChange={e => setTargetUrl(e.target.value)}
-                            placeholder="https://example.com/webhook"
-                            className="px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                        />
-                        <input
-                            type="password"
-                            value={secret}
-                            onChange={e => setSecret(e.target.value)}
-                            placeholder="Signing Secret (optional)"
-                            className="px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                            style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
-                        />
+                        <div>
+                            <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Endpoint Name</label>
+                            <input
+                                required
+                                value={name}
+                                onChange={e => setName(e.target.value)}
+                                placeholder="e.g. Zapier CRM"
+                                className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
+                                style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                            />
+                        </div>
+                        <div>
+                            <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Destination URL</label>
+                            <input
+                                required
+                                value={targetUrl}
+                                onChange={e => setTargetUrl(e.target.value)}
+                                placeholder="https://hooks.zapier.com/..."
+                                className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                            />
+                        </div>
+                        <div>
+                            <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Signing Secret (Optional)</label>
+                            <input
+                                type="password"
+                                value={secret}
+                                onChange={e => setSecret(e.target.value)}
+                                placeholder="Optional HMAC secret"
+                                className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
+                                style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                            />
+                        </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                         <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-bold mr-1" style={{ color: T.textMuted }}>Trigger Events:</span>
                             {EVENT_OPTIONS.map(ev => {
                                 const on = selectedEvents.includes(ev)
                                 return (
