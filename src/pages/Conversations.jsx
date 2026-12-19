@@ -5,7 +5,7 @@ import Skeleton from 'react-loading-skeleton'
 import { T } from '../constants/theme'
 import TopBar from '../components/TopBar'
 import ContactRow from '../components/conversations/ContactRow'
-import EmailThreadCard from '../components/conversations/EmailBubble'
+import GmailThreadView, { GmailInboxRow } from '../components/conversations/EmailBubble'
 import WhatsAppBubble from '../components/conversations/WhatsAppBubble'
 import { groupEmailsIntoThreads } from '../components/conversations/conversationUtils'
 import CustomSelect from '../components/ui/CustomSelect'
@@ -313,6 +313,7 @@ export default function Conversations() {
     const [emailsLoading, setEmailsLoading] = useState(false)
     const [emailCounts, setEmailCounts] = useState({})
     const [compose, setCompose] = useState(null) // null | 'new' | { replyTo: email }
+    const [selectedThreadKey, setSelectedThreadKey] = useState(null)
     const [sentSuccess, setSentSuccess] = useState(false)
 
     // WhatsApp channel state
@@ -332,6 +333,15 @@ export default function Conversations() {
 
     const threadEndRef = useRef(null)
     const emailThreads = useMemo(() => groupEmailsIntoThreads(emails), [emails])
+    const activeThread = useMemo(() => {
+        if (selectedThreadKey) {
+            return emailThreads.find(t => t.key === selectedThreadKey) || null
+        }
+        if (emailThreads.length === 1) {
+            return emailThreads[0]
+        }
+        return null
+    }, [emailThreads, selectedThreadKey])
 
     const [pinnedIds, setPinnedIds] = useState(() => {
         try {
@@ -353,14 +363,13 @@ export default function Conversations() {
     }
 
     useEffect(() => {
-        // Immediate scroll to bottom
+        if (channel === 'email' && !activeThread) return
         threadEndRef.current?.scrollIntoView({ behavior: 'auto' })
-        // Delayed scroll to handle any layout shifts or image renders
         const t = setTimeout(() => {
             threadEndRef.current?.scrollIntoView({ behavior: 'auto' })
         }, 100)
         return () => clearTimeout(t)
-    }, [emails, whatsappMessages, channel])
+    }, [whatsappMessages, channel, activeThread, compose])
 
     useEffect(() => {
         let cancelled = false
@@ -503,6 +512,7 @@ export default function Conversations() {
     const selectContact = (contact) => {
         setSelectedContact(contact)
         setEmails([])
+        setSelectedThreadKey(null)
         setWhatsappMessages([])
         setGmailNextToken(null)
         setGmailHasMore(false)
@@ -1022,25 +1032,48 @@ export default function Conversations() {
                                         </div>
                                     ) : (
                                         <div className="max-w-4xl mx-auto">
-                                            {gmailHasMore && (
-                                                <button
-                                                    type="button"
-                                                    disabled={emailsLoadingMore}
-                                                    onClick={() => fetchEmails(selectedContact, true, gmailNextToken)}
-                                                    className="w-full mb-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
-                                                    style={{ background: T.surfaceHigh, color: T.textSecondary, border: `1px solid ${T.border}` }}
-                                                >
-                                                    {emailsLoadingMore ? 'Loading…' : 'Load earlier emails'}
-                                                </button>
-                                            )}
-                                            {emailThreads.map((thread, idx) => (
-                                                <EmailThreadCard
-                                                    key={thread.key}
-                                                    thread={thread}
-                                                    isLatestThread={idx === emailThreads.length - 1}
+                                            {activeThread ? (
+                                                <GmailThreadView
+                                                    key={activeThread.key}
+                                                    thread={activeThread}
+                                                    totalThreads={emailThreads.length}
+                                                    onBack={() => setSelectedThreadKey(null)}
                                                     onReply={gmailStatus?.connected ? (msg) => setCompose({ replyTo: msg }) : null}
                                                 />
-                                            ))}
+                                            ) : (
+                                                <div
+                                                    className="rounded-2xl border overflow-hidden shadow-xs"
+                                                    style={{ background: T.surface, borderColor: T.border }}
+                                                >
+                                                    <div
+                                                        className="px-4 py-2.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider"
+                                                        style={{ background: T.surfaceRaised, borderBottom: `1px solid ${T.borderSubtle}`, color: T.textMuted }}
+                                                    >
+                                                        <span>Email Threads ({emailThreads.length})</span>
+                                                        <span>Click a subject to view full conversation</span>
+                                                    </div>
+                                                    {emailThreads.map((thread) => (
+                                                        <GmailInboxRow
+                                                            key={thread.key}
+                                                            thread={thread}
+                                                            onOpen={(key) => setSelectedThreadKey(key)}
+                                                        />
+                                                    ))}
+                                                    {gmailHasMore && (
+                                                        <div className="p-3" style={{ borderTop: `1px solid ${T.borderSubtle}` }}>
+                                                            <button
+                                                                type="button"
+                                                                disabled={emailsLoadingMore}
+                                                                onClick={() => fetchEmails(selectedContact, true, gmailNextToken)}
+                                                                className="w-full py-2 rounded-xl text-xs font-bold cursor-pointer"
+                                                                style={{ background: T.surfaceHigh, color: T.textSecondary, border: `1px solid ${T.border}` }}
+                                                            >
+                                                                {emailsLoadingMore ? 'Loading…' : 'Load earlier emails'}
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                             <div ref={threadEndRef} />
                                         </div>
                                     )}

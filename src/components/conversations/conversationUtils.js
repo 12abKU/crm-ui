@@ -52,6 +52,26 @@ export const formatEmailDate = (str, timestamp) => {
     })
 }
 
+export const formatShortEmailDate = (str, timestamp) => {
+    const ms = typeof timestamp === 'number' && timestamp > 0 ? timestamp : Date.parse(str)
+    if (!ms || Number.isNaN(ms)) return str || ''
+    const d = new Date(ms)
+    const now = new Date()
+    const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+    if (sameDay) {
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    }
+    const sameYear = d.getFullYear() === now.getFullYear()
+    return d.toLocaleDateString([], {
+        month: 'short',
+        day: 'numeric',
+        ...(sameYear ? {} : { year: 'numeric' }),
+    })
+}
+
 export const formatFileSize = (bytes) => {
     if (!bytes || bytes <= 0) return ''
     if (bytes < 1024) return `${bytes} B`
@@ -105,16 +125,119 @@ export const groupEmailsIntoThreads = (emails = []) => {
     threads.forEach((thread) => {
         thread.messages.sort((a, b) => getEmailTimestamp(a) - getEmailTimestamp(b))
     })
-    threads.sort((a, b) => a.lastTimestamp - b.lastTimestamp)
+    // Gmail Inbox order: newest thread at top
+    threads.sort((a, b) => b.lastTimestamp - a.lastTimestamp)
     return threads
 }
 
+export const parseEmailSender = (email) => {
+    const rawFrom = (email?.from || '').trim()
+    const match = rawFrom.match(/^(.*?)\s*<([^>]+)>$/)
+    const parsedName = match ? match[1].replace(/^["']|["']$/g, '').trim() : ''
+    const parsedAddr = match ? match[2].trim() : rawFrom
+    if (!email?.received) {
+        return { name: 'You', address: parsedAddr }
+    }
+    return { name: parsedName || parsedAddr || 'Contact', address: parsedAddr }
+}
+
+const DRIVE_CHIP_SELECTOR = '.gmail_chip, .gmail_drive_chip'
+
 export const sanitizeEmailHtml = (html) => {
-    if (!html) return ''
-    return String(html)
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-        .replace(/javascript:/gi, '')
+    if (!html) return { mainHtml: '', quotedHtml: '' }
+    const raw = String(html)
+    if (typeof window === 'undefined' || typeof window.DOMParser === 'undefined') {
+        return {
+            mainHtml: raw.replace(/<script[\s\S]*?<\/script>/gi, ''),
+            quotedHtml: '',
+        }
+    }
+
+    const parser = new window.DOMParser()
+    const doc = parser.parseFromString(raw, 'text/html')
+
+    doc.querySelectorAll('script, style, iframe, object, embed, link').forEach((el) => el.remove())
+
+    // Remove event handlers and javascript: links
+    doc.querySelectorAll('*').forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+            const name = attr.name.toLowerCase()
+            if (name.startsWith('on')) {
+                el.removeAttribute(attr.name)
+            } else if ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(attr.value)) {
+                el.removeAttribute(attr.name)
+            }
+        })
+    })
+
+    // Normalize Gmail Drive / attachment chips and remove oversized white chip boxes
+    const chipNodes = new Set(Array.from(doc.querySelectorAll(DRIVE_CHIP_SELECTOR)))
+    doc.querySelectorAll('div').forEach((div) => {
+        const inlineBg = (div.getAttribute('style') || '').toLowerCase()
+        const hasDriveLink = Boolean(div.querySelector('a[href*="drive.google.com"]'))
+        const hasDocIcon = Boolean(div.querySelector('img[src*="doclist"], img[src*="docs.google.com"]'))
+        if (hasDriveLink && (hasDocIcon || inlineBg.includes('#fff') || inlineBg.includes('white') || inlineBg.includes('f5f5f5') || inlineBg.includes('width:'))) {
+            chipNodes.add(div)
+        }
+    })
+
+    chipNodes.forEach((chip) => {
+        const anchor = chip.querySelector('a[href]')
+        const label = (chip.textContent || '').replace(/\s+/g, ' ').trim()
+        if (anchor && label) {
+            const cleanLink = doc.createElement('a')
+            cleanLink.setAttribute('href', anchor.getAttribute('href'))
+            cleanLink.setAttribute('target', '_blank')
+            cleanLink.setAttribute('rel', 'noopener noreferrer')
+            cleanLink.setAttribute('class', 'crm-drive-chip')
+            cleanLink.textContent = label
+            chip.replaceWith(cleanLink)
+        } else {
+            chip.removeAttribute('style')
+            chip.setAttribute('class', 'crm-drive-chip')
+        }
+    })
+
+    // Hide broken cid: images & 1px tracking pixels; strip light white inline backgrounds on simple wrappers
+    doc.querySelectorAll('img').forEach((img) => {
+        const src = (img.getAttribute('src') || '').trim()
+        const w = Number(img.getAttribute('width') || 0)
+        const h = Number(img.getAttribute('height') || 0)
+        if (!src || /^cid:/i.test(src) || (w > 0 && w <= 2 && h > 0 && h <= 2)) {
+            img.remove()
+        } else {
+            img.style.maxWidth = '100%'
+            img.style.height = 'auto'
+        }
+    })
+
+    doc.querySelectorAll('[bgcolor], [style]').forEach((el) => {
+        if (el.tagName === 'TABLE' || el.tagName === 'TD') return
+        const styleAttr = el.getAttribute('style') || ''
+        if (/(background(-color)?\s*:\s*(#fff|#ffffff|#f5f5f5|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)))/i.test(styleAttr)) {
+            el.style.backgroundColor = 'transparent'
+            el.style.background = 'transparent'
+        }
+    })
+
+    // Extract Gmail quoted reply block so main message stays clean
+    let quotedHtml = ''
+    const quoteEl = doc.body.querySelector('.gmail_quote, blockquote[type="cite"]')
+    if (quoteEl) {
+        const quoteClone = quoteEl.cloneNode(true)
+        quoteEl.remove()
+        const remainingText = (doc.body.textContent || '').trim()
+        if (remainingText.length > 0) {
+            quotedHtml = quoteClone.outerHTML
+        } else {
+            doc.body.appendChild(quoteClone)
+        }
+    }
+
+    return {
+        mainHtml: doc.body.innerHTML.trim(),
+        quotedHtml,
+    }
 }
 
 export const splitPlainTextQuote = (text) => {

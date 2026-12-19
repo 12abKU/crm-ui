@@ -6,36 +6,109 @@ import {
     decodeHtml,
     formatEmailDate,
     formatFileSize,
+    formatShortEmailDate,
+    parseEmailSender,
     sanitizeEmailHtml,
     splitPlainTextQuote,
     stripHtml,
 } from './conversationUtils'
 import AppIcon from '../ui/AppIcon'
 
-function parseSender(email) {
-    const rawFrom = email?.from || ''
-    if (!email?.received) {
-        return { name: 'You', address: rawFrom }
-    }
-    const match = rawFrom.match(/^(.*?)\s*<([^>]+)>$/)
-    if (match) {
-        const cleanName = match[1].replace(/^["']|["']$/g, '').trim()
-        return { name: cleanName || match[2], address: match[2] }
-    }
-    return { name: rawFrom || 'Contact', address: rawFrom }
+export function GmailInboxRow({ thread, onOpen }) {
+    const messages = thread?.messages || []
+    const lastMsg = messages[messages.length - 1]
+    const hasAttachment = messages.some(
+        (m) => (Array.isArray(m.attachments) && m.attachments.length > 0) || /drive\.google\.com|gmail_chip/i.test(m.body || '')
+    )
+
+    const participantNames = []
+    messages.forEach((m) => {
+        const s = parseEmailSender(m)
+        const shortName = s.name.split(' ')[0] || s.name
+        if (shortName && !participantNames.includes(shortName)) {
+            participantNames.push(shortName)
+        }
+    })
+    const participantsLabel =
+        participantNames.length > 2
+            ? `${participantNames.slice(0, 2).join(', ')}...`
+            : participantNames.join(', ') || 'Email'
+
+    const rawPreview = stripHtml(lastMsg?.snippet || lastMsg?.body || '')
+    const preview = rawPreview || '(No text preview)'
+
+    return (
+        <button
+            type="button"
+            onClick={() => onOpen(thread.key)}
+            className="w-full px-4 py-3 flex items-center gap-3 text-left transition-colors cursor-pointer"
+            style={{
+                borderBottom: `1px solid ${T.borderSubtle}`,
+                background: 'transparent',
+            }}
+            onMouseEnter={(e) => {
+                e.currentTarget.style.background = T.surfaceRaised
+            }}
+            onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent'
+            }}
+        >
+            <div
+                className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0"
+                style={{
+                    background: lastMsg?.received ? T.secondaryDim : T.primaryDim,
+                    color: lastMsg?.received ? T.secondary : T.primary,
+                }}
+            >
+                {(participantNames[0] || 'M').charAt(0).toUpperCase()}
+            </div>
+
+            <div className="w-36 sm:w-44 shrink-0 flex items-center gap-1.5 min-w-0">
+                <span className="text-xs font-bold truncate" style={{ color: T.textPrimary }}>
+                    {participantsLabel}
+                </span>
+                {messages.length > 1 && (
+                    <span
+                        className="text-[10px] font-bold px-1.5 py-0.2 rounded-full shrink-0"
+                        style={{ background: T.surfaceHigh, color: T.textMuted }}
+                    >
+                        {messages.length}
+                    </span>
+                )}
+            </div>
+
+            <div className="flex-1 min-w-0 flex items-center gap-2">
+                <span className="text-xs font-bold truncate shrink-0 max-w-[45%]" style={{ color: T.textPrimary }}>
+                    {thread.subject || '(No subject)'}
+                </span>
+                <span className="text-xs truncate" style={{ color: T.textMuted }}>
+                    — {preview}
+                </span>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+                {hasAttachment && (
+                    <AppIcon name="attach_file" className="text-[15px]" style={{ color: T.textMuted }} />
+                )}
+                <span className="text-[11px] font-semibold whitespace-nowrap" style={{ color: T.textMuted }}>
+                    {formatShortEmailDate(lastMsg?.date, lastMsg?.timestamp)}
+                </span>
+            </div>
+        </button>
+    )
 }
 
-function EmailMessageRow({ email, defaultExpanded, onReply }) {
+function EmailMessageItem({ email, defaultExpanded, onReply }) {
     const [expanded, setExpanded] = useState(defaultExpanded)
     const [showQuoted, setShowQuoted] = useState(false)
     const [downloadingId, setDownloadingId] = useState(null)
 
     const isReceived = email.received
-    const sender = parseSender(email)
+    const sender = parseEmailSender(email)
     const initial = (sender.name || '?').charAt(0).toUpperCase()
     const rawBody = email.body || ''
     const isHtml = /<[a-z][\s\S]*>/i.test(rawBody)
-    const safeHtml = isHtml ? sanitizeEmailHtml(rawBody) : ''
+    const htmlParts = isHtml ? sanitizeEmailHtml(rawBody) : { mainHtml: '', quotedHtml: '' }
     const plainSource = isHtml ? stripHtml(rawBody) : decodeHtml(rawBody)
     const { main: plainMain, quoted: plainQuoted } = isHtml
         ? { main: '', quoted: '' }
@@ -77,13 +150,11 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
 
     return (
         <div
-            className="transition-colors"
             style={{
                 borderTop: `1px solid ${T.borderSubtle}`,
-                background: expanded ? T.surface : 'transparent',
+                background: expanded ? T.surface : T.surfaceRaised,
             }}
         >
-            {/* Message Header Row */}
             <div
                 role="button"
                 tabIndex={0}
@@ -94,10 +165,10 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                         setExpanded((v) => !v)
                     }
                 }}
-                className="w-full px-4 py-3 flex items-start gap-3 text-left cursor-pointer hover:opacity-95"
+                className="w-full px-5 py-3.5 flex items-start gap-3 text-left cursor-pointer"
             >
                 <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5"
+                    className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5"
                     style={{
                         background: isReceived ? T.secondaryDim : T.primaryDim,
                         color: isReceived ? T.secondary : T.primary,
@@ -112,33 +183,18 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                             <span className="text-xs font-bold truncate" style={{ color: T.textPrimary }}>
                                 {sender.name}
                             </span>
-                            {sender.address && sender.address !== sender.name && (
-                                <span className="text-[11px] truncate hidden sm:inline" style={{ color: T.textMuted }}>
+                            {sender.address && (
+                                <span className="text-[11px] truncate" style={{ color: T.textMuted }}>
                                     &lt;{sender.address}&gt;
                                 </span>
                             )}
-                            <span
-                                className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide"
-                                style={{
-                                    background: isReceived ? 'rgba(16,185,129,0.12)' : T.primaryDim,
-                                    color: isReceived ? '#10B981' : T.primary,
-                                }}
-                            >
-                                {isReceived ? 'Received' : 'Sent'}
-                            </span>
                             {attachments.length > 0 && (
-                                <span
-                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold"
-                                    style={{ background: T.surfaceHigh, color: T.textSecondary }}
-                                >
-                                    <AppIcon name="attach_file" className="text-[12px]" />
-                                    {attachments.length}
-                                </span>
+                                <AppIcon name="attach_file" className="text-[14px]" style={{ color: T.textMuted }} />
                             )}
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[11px] font-medium" style={{ color: T.textMuted }}>
+                            <span className="text-[11px]" style={{ color: T.textMuted }}>
                                 {formatEmailDate(email.date, email.timestamp)}
                             </span>
                             {onReply && (
@@ -148,7 +204,7 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                                         e.stopPropagation()
                                         onReply(email)
                                     }}
-                                    title="Reply to this email"
+                                    title="Reply to this message"
                                     className="p-1 rounded-lg transition-colors cursor-pointer"
                                     style={{ color: T.textMuted }}
                                     onMouseEnter={(e) => {
@@ -160,7 +216,7 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                                         e.currentTarget.style.color = T.textMuted
                                     }}
                                 >
-                                    <AppIcon name="reply" className="text-[15px]" />
+                                    <AppIcon name="reply" className="text-[16px]" />
                                 </button>
                             )}
                             <AppIcon
@@ -173,7 +229,7 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
 
                     {expanded ? (
                         <p className="text-[11px] mt-0.5 truncate" style={{ color: T.textMuted }}>
-                            to {email.to || (isReceived ? 'you' : 'recipient')}
+                            to {email.to || (isReceived ? 'me' : 'recipient')}
                         </p>
                     ) : (
                         <p className="text-xs mt-1 truncate" style={{ color: T.textSecondary }}>
@@ -183,15 +239,40 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                 </div>
             </div>
 
-            {/* Expanded Body */}
             {expanded && (
-                <div className="px-4 pb-4 pl-[58px] space-y-3">
-                    {isHtml && safeHtml ? (
-                        <div
-                            className="gmail-email-body text-[13px] leading-relaxed overflow-x-auto select-text"
-                            style={{ color: T.textPrimary, wordBreak: 'break-word' }}
-                            dangerouslySetInnerHTML={{ __html: safeHtml }}
-                        />
+                <div className="px-5 pb-5 pl-[68px] space-y-3">
+                    {isHtml && htmlParts.mainHtml ? (
+                        <div className="space-y-2">
+                            <div
+                                className="gmail-email-body text-[13px] leading-relaxed overflow-x-auto select-text"
+                                style={{ color: T.textPrimary, wordBreak: 'break-word' }}
+                                dangerouslySetInnerHTML={{ __html: htmlParts.mainHtml }}
+                            />
+                            {htmlParts.quotedHtml && (
+                                <div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowQuoted((v) => !v)}
+                                        title={showQuoted ? 'Hide quoted text' : 'Show trimmed content'}
+                                        className="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer"
+                                        style={{
+                                            background: T.surfaceRaised,
+                                            borderColor: T.border,
+                                            color: T.textMuted,
+                                        }}
+                                    >
+                                        {showQuoted ? 'Hide quoted' : '•••'}
+                                    </button>
+                                    {showQuoted && (
+                                        <div
+                                            className="gmail-email-body mt-2 pl-3 border-l-2 text-xs overflow-x-auto select-text"
+                                            style={{ borderColor: T.border, color: T.textMuted, wordBreak: 'break-word' }}
+                                            dangerouslySetInnerHTML={{ __html: htmlParts.quotedHtml }}
+                                        />
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     ) : plainMain ? (
                         <div className="space-y-2">
                             <div
@@ -205,7 +286,7 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                                     <button
                                         type="button"
                                         onClick={() => setShowQuoted((v) => !v)}
-                                        title={showQuoted ? 'Hide quoted text' : 'Show quoted text'}
+                                        title={showQuoted ? 'Hide quoted text' : 'Show trimmed content'}
                                         className="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold cursor-pointer"
                                         style={{
                                             background: T.surfaceRaised,
@@ -232,9 +313,8 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
                         </p>
                     )}
 
-                    {/* Real MIME Attachments */}
                     {attachments.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
+                        <div className="flex flex-wrap gap-2 pt-2">
                             {attachments.map((att) => (
                                 <button
                                     key={att.attachmentId}
@@ -270,14 +350,13 @@ function EmailMessageRow({ email, defaultExpanded, onReply }) {
     )
 }
 
-export default function EmailThreadCard({ thread, isLatestThread = false, onReply }) {
+export default function GmailThreadView({ thread, totalThreads = 1, onBack, onReply }) {
     const messages = thread?.messages || []
     const lastMessage = messages[messages.length - 1]
-    const [collapsed, setCollapsed] = useState(false)
 
     return (
         <div
-            className="rounded-2xl border overflow-hidden mb-4 shadow-xs"
+            className="rounded-2xl border overflow-hidden shadow-xs"
             style={{ background: T.surface, borderColor: T.border }}
         >
             <style>{`
@@ -285,22 +364,12 @@ export default function EmailThreadCard({ thread, isLatestThread = false, onRepl
                     color: ${T.primary};
                     text-decoration: underline;
                 }
-                .gmail-email-body img {
-                    max-width: 100%;
-                    height: auto;
-                }
-                .gmail-email-body img[src^="cid:"] {
-                    display: none !important;
-                }
-                .gmail-email-body .gmail_chip,
-                .gmail-email-body .gmail_drive_chip {
+                .gmail-email-body a.crm-drive-chip,
+                .gmail-email-body .crm-drive-chip {
                     display: inline-flex !important;
                     align-items: center !important;
                     gap: 8px !important;
-                    width: auto !important;
-                    max-width: 100% !important;
-                    height: auto !important;
-                    padding: 6px 12px !important;
+                    padding: 7px 12px !important;
                     margin-top: 8px !important;
                     border-radius: 10px !important;
                     background: ${T.surfaceRaised} !important;
@@ -310,17 +379,9 @@ export default function EmailThreadCard({ thread, isLatestThread = false, onRepl
                     font-weight: 600 !important;
                     text-decoration: none !important;
                 }
-                .gmail-email-body .gmail_chip *,
-                .gmail-email-body .gmail_drive_chip * {
-                    color: ${T.textPrimary} !important;
-                    background: transparent !important;
-                }
-                .gmail-email-body .gmail_chip img,
-                .gmail-email-body .gmail_drive_chip img {
-                    width: 16px !important;
-                    height: 16px !important;
-                    object-fit: contain !important;
-                    flex-shrink: 0 !important;
+                .gmail-email-body .crm-drive-chip::before {
+                    content: '📎';
+                    font-size: 13px;
                 }
                 .gmail-email-body blockquote,
                 .gmail-email-body .gmail_quote {
@@ -332,66 +393,66 @@ export default function EmailThreadCard({ thread, isLatestThread = false, onRepl
                 }
             `}</style>
 
-            {/* Subject Thread Header */}
-            <div
-                className="px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer"
-                style={{ background: T.surfaceRaised }}
-                onClick={() => setCollapsed((v) => !v)}
-            >
-                <div className="flex items-center gap-2.5 min-w-0">
-                    <AppIcon name="mail" className="text-[16px] shrink-0" style={{ color: T.primary }} />
-                    <h4 className="text-[13px] font-extrabold truncate" style={{ color: T.textPrimary }}>
-                        {thread.subject || '(No subject)'}
-                    </h4>
-                    <span
-                        className="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
-                        style={{ background: T.surfaceHigh, color: T.textSecondary }}
+            {/* Gmail Thread Toolbar + Large Subject Header */}
+            <div className="px-5 py-4 space-y-2.5" style={{ background: T.surface }}>
+                {totalThreads > 1 && onBack && (
+                    <button
+                        type="button"
+                        onClick={onBack}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer hover:underline"
+                        style={{ color: T.primary }}
                     >
-                        {messages.length} {messages.length === 1 ? 'email' : 'emails'}
-                    </span>
-                </div>
+                        <AppIcon name="arrow_back" className="text-[15px]" />
+                        Back to all {totalThreads} threads
+                    </button>
+                )}
 
-                <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[11px] font-medium hidden sm:inline" style={{ color: T.textMuted }}>
-                        {formatEmailDate(lastMessage?.date, lastMessage?.timestamp)}
-                    </span>
-                    {onReply && lastMessage && (
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                onReply(lastMessage)
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-colors"
-                            style={{ background: T.primaryDim, color: T.primary }}
+                <div className="flex items-start justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <h3 className="text-base font-extrabold break-words" style={{ color: T.textPrimary }}>
+                            {thread?.subject || '(No subject)'}
+                        </h3>
+                        <span
+                            className="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                            style={{ background: T.surfaceHigh, color: T.textSecondary }}
                         >
-                            <AppIcon name="reply" className="text-[13px]" />
-                            Reply
-                        </button>
-                    )}
-                    <AppIcon
-                        name={collapsed ? 'expand_more' : 'expand_less'}
-                        className="text-[16px]"
-                        style={{ color: T.textMuted }}
-                    />
+                            {messages.length} {messages.length === 1 ? 'email' : 'emails'}
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            {/* Messages in Thread */}
-            {!collapsed && (
-                <div>
-                    {messages.map((msg, idx) => (
-                        <EmailMessageRow
-                            key={msg.id || `${thread.key}-${idx}`}
-                            email={msg}
-                            defaultExpanded={
-                                isLatestThread
-                                    ? idx === messages.length - 1
-                                    : messages.length === 1
-                            }
-                            onReply={onReply}
-                        />
-                    ))}
+            {/* Stacked Messages Inside This Thread */}
+            <div>
+                {messages.map((msg, idx) => (
+                    <EmailMessageItem
+                        key={msg.id || `${thread?.key}-${idx}`}
+                        email={msg}
+                        defaultExpanded={idx === messages.length - 1}
+                        onReply={onReply}
+                    />
+                ))}
+            </div>
+
+            {/* Bottom Gmail-style Reply Bar */}
+            {onReply && lastMessage && (
+                <div
+                    className="px-5 py-3 flex items-center gap-2"
+                    style={{ borderTop: `1px solid ${T.borderSubtle}`, background: T.surfaceRaised }}
+                >
+                    <button
+                        type="button"
+                        onClick={() => onReply(lastMessage)}
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs font-bold cursor-pointer transition-colors"
+                        style={{
+                            background: T.surface,
+                            borderColor: T.border,
+                            color: T.textPrimary,
+                        }}
+                    >
+                        <AppIcon name="reply" className="text-[15px]" style={{ color: T.primary }} />
+                        Reply
+                    </button>
                 </div>
             )}
         </div>
