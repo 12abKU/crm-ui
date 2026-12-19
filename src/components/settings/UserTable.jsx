@@ -8,7 +8,13 @@ import EditUserModal from './EditUserModal'
 import { getArchetypeConfig } from '../../constants/archetypes'
 import AppIcon from '../ui/AppIcon'
 
-const HEADERS = ['User', 'Email', 'Role', 'Archetype & Scope', 'Designation', 'Reports To', 'Joined', 'Actions']
+const HEADERS = [
+    { label: 'Member', className: '' },
+    { label: 'Role & Scope', className: '' },
+    { label: 'Designation & Manager', className: '' },
+    { label: 'Joined', className: 'hidden xl:table-cell' },
+    { label: 'Actions', className: 'text-right' },
+]
 
 export default function UserTable({
     users = [],
@@ -121,17 +127,17 @@ export default function UserTable({
                 )}
             </div>
 
-            <div className="overflow-x-auto w-full">
-                <table className="w-full text-left min-w-[980px]">
-                    <thead>
+            <div className="overflow-x-auto overflow-y-auto max-h-[64vh] w-full">
+                <table className="w-full text-left border-collapse">
+                    <thead className="sticky top-0 z-10">
                         <tr style={{ background: T.surfaceRaised, borderBottom: `1px solid ${T.border}` }}>
                             {HEADERS.map(h => (
                                 <th
-                                    key={h}
-                                    className="px-6 py-3.5 text-[11px] font-bold uppercase tracking-widest"
-                                    style={{ color: T.textMuted }}
+                                    key={h.label}
+                                    className={`px-4 py-3 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${h.className}`}
+                                    style={{ color: T.textMuted, background: T.surfaceRaised }}
                                 >
-                                    {h}
+                                    {h.label}
                                 </th>
                             ))}
                         </tr>
@@ -166,142 +172,133 @@ export default function UserTable({
                                             e.currentTarget.style.background = i % 2 === 0 ? T.surface : T.surfaceRaised
                                         }}
                                     >
-                                        {/* User Name & Avatar */}
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
+                                        {/* Member (Name + Email) */}
+                                        <td className="px-4 py-3.5 max-w-[230px]">
+                                            <div className="flex items-center gap-2.5 min-w-0">
                                                 <div
-                                                    className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95"
+                                                    className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95"
                                                     onClick={() => navigate(`/team/${u.id}`)}
                                                     style={{ background: T.primaryDim, color: T.primary }}
                                                     title={`View ${u.name}'s Profile`}
                                                 >
                                                     {u.name?.charAt(0).toUpperCase()}
                                                 </div>
-                                                <div>
-                                                    <p
-                                                        className="text-sm font-semibold cursor-pointer hover:text-primary transition-colors"
-                                                        onClick={() => navigate(`/team/${u.id}`)}
-                                                        style={{ color: T.textPrimary }}
-                                                        title={`View ${u.name}'s Profile`}
-                                                    >
-                                                        {u.name}
-                                                    </p>
-                                                    {isSelf && (
-                                                        <p className="text-[10px] font-bold" style={{ color: T.primary }}>
-                                                            You
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <p
+                                                            className="text-sm font-semibold cursor-pointer hover:text-primary transition-colors truncate"
+                                                            onClick={() => navigate(`/team/${u.id}`)}
+                                                            style={{ color: T.textPrimary }}
+                                                            title={`View ${u.name}'s Profile`}
+                                                        >
+                                                            {u.name}
                                                         </p>
-                                                    )}
+                                                        {isSelf && (
+                                                            <span className="text-[10px] font-bold shrink-0" style={{ color: T.primary }}>
+                                                                (You)
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs truncate" style={{ color: T.textSecondary }} title={u.email}>
+                                                        {u.email}
+                                                    </p>
                                                 </div>
                                             </div>
                                         </td>
 
-                                        {/* Email */}
-                                        <td className="px-6 py-4 text-sm" style={{ color: T.textSecondary }}>
-                                            {u.email}
+                                        {/* Role & Scope */}
+                                        <td className="px-4 py-3.5">
+                                            <div className="flex flex-col items-start gap-1.5">
+                                                <RoleBadge role={u.role} />
+                                                {(() => {
+                                                    const hasReports = managerIdSet.has(u.id)
+                                                    const arch = getArchetypeConfig(u.archetype, u.role, hasReports)
+                                                    return (
+                                                        <span
+                                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-opacity ${
+                                                                canInlineEdit ? 'cursor-pointer hover:opacity-80' : ''
+                                                            }`}
+                                                            style={{
+                                                                background: arch.bg,
+                                                                color: arch.color,
+                                                                border: `1px solid ${arch.border}`,
+                                                            }}
+                                                            title={canInlineEdit ? `${arch.label} (${arch.scopeLabel}) — Click to edit` : `${arch.label} (${arch.scopeLabel})`}
+                                                            onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
+                                                        >
+                                                            <span>{arch.emoji}</span>
+                                                            <span>{arch.label} · {arch.scopeLabel}</span>
+                                                        </span>
+                                                    )
+                                                })()}
+                                            </div>
                                         </td>
 
-                                        {/* Role */}
-                                        <td className="px-6 py-4">
-                                            <RoleBadge role={u.role} />
-                                        </td>
-
-                                        {/* Archetype & Scope */}
-                                        <td className="px-6 py-4">
-                                            {(() => {
-                                                const hasReports = managerIdSet.has(u.id)
-                                                const arch = getArchetypeConfig(u.archetype, u.role, hasReports)
-                                                return (
+                                        {/* Designation & Reports To */}
+                                        <td className="px-4 py-3.5 max-w-[200px]">
+                                            <div className="flex flex-col items-start gap-1 min-w-0">
+                                                {u.designation ? (
                                                     <span
-                                                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-opacity ${
-                                                            canInlineEdit ? 'cursor-pointer hover:opacity-80' : ''
+                                                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold truncate max-w-full ${
+                                                            canInlineEdit ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''
                                                         }`}
                                                         style={{
-                                                            background: arch.bg,
-                                                            color: arch.color,
-                                                            border: `1px solid ${arch.border}`,
+                                                            background: T.primaryFaint || 'rgba(234,88,12,0.07)',
+                                                            color: T.primaryText || T.primary,
+                                                            border: `1px solid ${T.borderSubtle}`,
                                                         }}
-                                                        title={canInlineEdit ? `${arch.label} (${arch.scopeLabel}) — Click to edit` : `${arch.label} (${arch.scopeLabel})`}
+                                                        title={canInlineEdit ? `${u.designation} (Click to edit)` : u.designation}
                                                         onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
                                                     >
-                                                        <span>{arch.emoji}</span>
-                                                        <span>{arch.label} · {arch.scopeLabel}</span>
+                                                        {u.designation}
                                                     </span>
-                                                )
-                                            })()}
-                                        </td>
-
-                                        {/* Designation */}
-                                        <td className="px-6 py-4">
-                                            {u.designation ? (
-                                                <span
-                                                    className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold truncate max-w-[170px] ${
-                                                        canInlineEdit ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''
-                                                    }`}
-                                                    style={{
-                                                        background: T.primaryFaint || 'rgba(234,88,12,0.07)',
-                                                        color: T.primaryText || T.primary,
-                                                        border: `1px solid ${T.borderSubtle}`,
-                                                    }}
-                                                    title={canInlineEdit ? `${u.designation} (Click to edit)` : u.designation}
-                                                    onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
-                                                >
-                                                    {u.designation}
-                                                </span>
-                                            ) : (
-                                                <span
-                                                    className={`text-sm font-medium ${
-                                                        canInlineEdit ? 'cursor-pointer hover:underline text-xs' : ''
-                                                    }`}
-                                                    style={{ color: T.textMuted }}
-                                                    onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
-                                                    title={canInlineEdit ? 'Click to set designation' : undefined}
-                                                >
-                                                    —
-                                                </span>
-                                            )}
-                                        </td>
-
-                                        {/* Reports To (Manager) */}
-                                        <td className="px-6 py-4">
-                                            {u.managerName ? (
-                                                <div
-                                                    className={`flex items-center gap-1.5 min-w-0 ${
-                                                        canInlineEdit ? 'cursor-pointer hover:opacity-80' : ''
-                                                    }`}
-                                                    title={canInlineEdit ? `Reports to ${u.managerName} (Click to edit)` : `Reports to ${u.managerName}`}
-                                                    onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
-                                                >
-                                                    <AppIcon name="account_tree" className="text-[15px] shrink-0"
-                                                        style={{ color: T.primary }} />
+                                                ) : (
                                                     <span
-                                                        className="text-sm font-semibold truncate"
-                                                        style={{ color: T.textPrimary }}
+                                                        className={`text-xs font-medium ${
+                                                            canInlineEdit ? 'cursor-pointer hover:underline' : ''
+                                                        }`}
+                                                        style={{ color: T.textMuted }}
+                                                        onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
+                                                        title={canInlineEdit ? 'Click to set designation' : undefined}
                                                     >
-                                                        {u.managerName}
+                                                        + Set role title
                                                     </span>
-                                                </div>
-                                            ) : (
-                                                <span
-                                                    className={`text-sm font-medium ${
-                                                        canInlineEdit ? 'cursor-pointer hover:underline text-xs' : ''
-                                                    }`}
-                                                    style={{ color: T.textMuted }}
-                                                    onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
-                                                    title={canInlineEdit ? 'Click to assign manager' : 'Root leader (None)'}
-                                                >
-                                                    —
-                                                </span>
-                                            )}
+                                                )}
+
+                                                {u.managerName ? (
+                                                    <div
+                                                        className={`flex items-center gap-1 min-w-0 max-w-full ${
+                                                            canInlineEdit ? 'cursor-pointer hover:opacity-80' : ''
+                                                        }`}
+                                                        title={canInlineEdit ? `Reports to ${u.managerName} (Click to edit)` : `Reports to ${u.managerName}`}
+                                                        onClick={() => canInlineEdit && setEditingHierarchyUser(u)}
+                                                    >
+                                                        <AppIcon name="account_tree" className="text-[13px] shrink-0"
+                                                            style={{ color: T.primary }} />
+                                                        <span className="text-[11px] font-medium truncate" style={{ color: T.textSecondary }}>
+                                                            {u.managerName}
+                                                        </span>
+                                                    </div>
+                                                ) : canInlineEdit ? (
+                                                    <span
+                                                        className="text-[11px] cursor-pointer hover:underline"
+                                                        style={{ color: T.textMuted }}
+                                                        onClick={() => setEditingHierarchyUser(u)}
+                                                    >
+                                                        No manager
+                                                    </span>
+                                                ) : null}
+                                            </div>
                                         </td>
 
                                         {/* Joined */}
-                                        <td className="px-6 py-4 text-sm" style={{ color: T.textMuted }}>
-                                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : 'No value'}
+                                        <td className="px-4 py-3.5 text-xs whitespace-nowrap hidden xl:table-cell" style={{ color: T.textMuted }}>
+                                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}
                                         </td>
 
                                         {/* Actions */}
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2 flex-wrap">
+                                        <td className="px-4 py-3.5">
+                                            <div className="flex items-center justify-end gap-1.5 flex-wrap">
                                                 {/* Profile Link Button */}
                                                 <button
                                                     type="button"

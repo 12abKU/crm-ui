@@ -16,7 +16,7 @@ const ROLE_STYLES = {
 export default function RoleBadge({ role }) {
     const s = ROLE_STYLES[role] || ROLE_STYLES.AGENT
     return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold"
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap"
             style={{ background: s.bg, color: s.color, border: s.border || '1px solid transparent' }}>
             {s.hasCrown && <span>👑</span>}
             <span>{s.label}</span>
