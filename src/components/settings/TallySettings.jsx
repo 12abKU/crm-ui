@@ -928,20 +928,6 @@ export default function TallySettings() {
                         </span>
                     </div>
                 </div>
-
-                <div className="pt-2 border-t" style={{ borderColor: T.borderSubtle }}>
-                    <label className="block text-xs font-bold mb-1" style={{ color: T.textSecondary }}>
-                        Dedicated AWS SQS FIFO Queue URL (Optional Enterprise Tenant Isolation)
-                    </label>
-                    <input
-                        type="text"
-                        placeholder="Leave blank to use default isolated MessageGroupId FIFO queue"
-                        value={config.sqsQueueUrl || ''}
-                        onChange={e => handleInputChange('sqsQueueUrl', e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                    />
-                </div>
             </div>
 
             {/* 4. Per-Company SQS Queue & Failed Jobs Monitor */}
