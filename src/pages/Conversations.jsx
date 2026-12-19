@@ -1,12 +1,13 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import Skeleton from 'react-loading-skeleton'
 import { T } from '../constants/theme'
 import TopBar from '../components/TopBar'
 import ContactRow from '../components/conversations/ContactRow'
-import EmailBubble from '../components/conversations/EmailBubble'
+import EmailThreadCard from '../components/conversations/EmailBubble'
 import WhatsAppBubble from '../components/conversations/WhatsAppBubble'
+import { groupEmailsIntoThreads } from '../components/conversations/conversationUtils'
 import CustomSelect from '../components/ui/CustomSelect'
 import api from '../api'
 import { useDialog } from '../contexts/DialogContext'
@@ -19,8 +20,13 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
     const auth = useSelector(state => state.auth)
     const emailTemplatesUnlocked = auth.role === 'SUPER_ADMIN' || isFeatureEnabled(auth.entitlements, 'emailTemplates')
     const gmailUnlocked = auth.role === 'SUPER_ADMIN' || isFeatureEnabled(auth.entitlements, 'gmail')
+    const cleanReplySubject = (replyTo?.subject || '').trim()
     const [subject, setSubject] = useState(
-        replyTo ? (replyTo.subject?.startsWith('Re:') ? replyTo.subject : `Re: ${replyTo.subject}`) : ''
+        replyTo
+            ? (cleanReplySubject
+                ? (/^re:/i.test(cleanReplySubject) ? cleanReplySubject : `Re: ${cleanReplySubject}`)
+                : 'Re: ')
+            : ''
     )
     const [body, setBody] = useState('')
     const [templates, setTemplates] = useState([])
@@ -110,14 +116,15 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
 
     return (
         <div style={{
-            position: 'absolute', bottom: 0, left: 0, right: 0,
+            position: 'relative',
+            flexShrink: 0,
             background: T.surface,
-            borderTop: `2px solid ${T.primary}30`,
-            boxShadow: '0 -8px 32px rgba(0,0,0,0.12)',
-            zIndex: 20,
+            borderTop: `2px solid ${T.primary}40`,
+            boxShadow: '0 -6px 24px rgba(0,0,0,0.12)',
+            zIndex: 10,
             display: 'flex', flexDirection: 'column',
-            maxHeight: '60%',
-            animation: 'composeSlideUp 0.2s ease',
+            maxHeight: '50%',
+            animation: 'composeSlideUp 0.18s ease',
         }}>
             <style>{`
                 @keyframes composeSlideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -324,6 +331,7 @@ export default function Conversations() {
     const [whatsappError, setWhatsappError] = useState('')
 
     const threadEndRef = useRef(null)
+    const emailThreads = useMemo(() => groupEmailsIntoThreads(emails), [emails])
 
     const [pinnedIds, setPinnedIds] = useState(() => {
         try {
@@ -803,7 +811,7 @@ export default function Conversations() {
                                     {channel === 'email' && emails.length > 0 && (
                                         <span className="text-[11px] font-bold px-3 py-1 rounded-full shrink-0"
                                             style={{ background: T.primaryDim, color: T.primary }}>
-                                            {emails.length} emails
+                                            {emailThreads.length} {emailThreads.length === 1 ? 'thread' : 'threads'} · {emails.length} {emails.length === 1 ? 'email' : 'emails'}
                                         </span>
                                     )}
                                     {channel === 'whatsapp' && whatsappMessages.length > 0 && (
@@ -900,7 +908,7 @@ export default function Conversations() {
 
                             {/* ── Dynamic Channel Contents ── */}
                             {channel === 'email' ? (
-                                <div className="flex-1 overflow-y-auto px-6 py-6">
+                                <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5">
                                     {!statusLoading && (
                                         !gmailStatus?.connected ? (
                                             <div className="mb-4 px-4 py-2.5 rounded-xl flex items-center justify-between gap-3 text-xs"
@@ -948,15 +956,20 @@ export default function Conversations() {
                                         ) : null
                                     )}
                                     {emailsLoading ? (
-                                        [false, true, false, true].map((right, i) => (
-                                            <div key={i} className={`flex gap-2.5 mb-5 ${right ? 'flex-row-reverse' : 'flex-row'}`}>
-                                                <Skeleton circle width={32} height={32} />
-                                                <div className={`flex flex-col gap-1.5 ${right ? 'items-end' : 'items-start'}`}>
-                                                    <Skeleton height={10} width={80} borderRadius={4} />
-                                                    <Skeleton height={80} width={260} borderRadius={12} />
+                                        <div className="max-w-4xl mx-auto space-y-4">
+                                            {[1, 2, 3].map((i) => (
+                                                <div key={i} className="rounded-2xl border p-4 space-y-3" style={{ background: T.surface, borderColor: T.border }}>
+                                                    <Skeleton height={16} width="45%" borderRadius={6} />
+                                                    <div className="flex items-center gap-3">
+                                                        <Skeleton circle width={32} height={32} />
+                                                        <div className="flex-1">
+                                                            <Skeleton height={12} width="30%" borderRadius={4} />
+                                                            <Skeleton height={10} width="70%" borderRadius={4} className="mt-1" />
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        ))
+                                            ))}
+                                        </div>
                                     ) : !selectedContact.email ? (
                                         <div className="flex flex-col items-center py-16 gap-3">
                                             <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
@@ -1008,27 +1021,28 @@ export default function Conversations() {
                                             )}
                                         </div>
                                     ) : (
-                                        <>
+                                        <div className="max-w-4xl mx-auto">
                                             {gmailHasMore && (
                                                 <button
                                                     type="button"
                                                     disabled={emailsLoadingMore}
                                                     onClick={() => fetchEmails(selectedContact, true, gmailNextToken)}
-                                                    className="w-full mb-4 py-2 rounded-xl text-xs font-bold"
+                                                    className="w-full mb-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
                                                     style={{ background: T.surfaceHigh, color: T.textSecondary, border: `1px solid ${T.border}` }}
                                                 >
-                                                    {emailsLoadingMore ? 'Loading…' : 'Load more emails'}
+                                                    {emailsLoadingMore ? 'Loading…' : 'Load earlier emails'}
                                                 </button>
                                             )}
-                                            {emails.map(email => (
-                                                <EmailBubble
-                                                    key={email.id}
-                                                    email={email}
-                                                    onReply={gmailStatus?.connected ? () => setCompose({ replyTo: email }) : null}
+                                            {emailThreads.map((thread, idx) => (
+                                                <EmailThreadCard
+                                                    key={thread.key}
+                                                    thread={thread}
+                                                    isLatestThread={idx === emailThreads.length - 1}
+                                                    onReply={gmailStatus?.connected ? (msg) => setCompose({ replyTo: msg }) : null}
                                                 />
                                             ))}
                                             <div ref={threadEndRef} />
-                                        </>
+                                        </div>
                                     )}
                                 </div>
                             ) : (
@@ -1195,8 +1209,8 @@ export default function Conversations() {
                                 </div>
                             )}
 
-                            {/* Compose panel slides up from bottom (for Gmail) */}
-                            {compose && (
+                            {/* Compose panel docks at bottom inside flex column so email list shifts up cleanly */}
+                            {channel === 'email' && compose && (
                                 <ComposePanel
                                     contact={selectedContact}
                                     replyTo={compose === 'new' ? null : compose.replyTo}
