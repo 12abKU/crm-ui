@@ -7,7 +7,7 @@ import TopBar from '../components/TopBar'
 import ContactRow from '../components/conversations/ContactRow'
 import EmailBubble from '../components/conversations/EmailBubble'
 import WhatsAppBubble from '../components/conversations/WhatsAppBubble'
-import { formatShortEmailDate, getEmailTimestamp, normalizeSubject } from '../components/conversations/conversationUtils'
+import { getEmailTimestamp, normalizeSubject } from '../components/conversations/conversationUtils'
 import CustomSelect from '../components/ui/CustomSelect'
 import api from '../api'
 import { useDialog } from '../contexts/DialogContext'
@@ -1048,16 +1048,13 @@ export default function Conversations() {
                                                                 <span
                                                                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border max-w-[75%]"
                                                                     style={{
-                                                                        background: T.surface,
+                                                                        background: T.surfaceRaised,
                                                                         borderColor: T.border,
-                                                                        color: T.textSecondary,
+                                                                        color: T.textPrimary,
                                                                     }}
                                                                 >
                                                                     <AppIcon name="mail" className="text-[12px] shrink-0" style={{ color: T.primary }} />
                                                                     <span className="truncate">{currSubj}</span>
-                                                                    <span className="text-[10px] font-medium shrink-0" style={{ color: T.textMuted }}>
-                                                                        · {formatShortEmailDate(email.date, email.timestamp)}
-                                                                    </span>
                                                                 </span>
                                                                 <div className="flex-1 h-px" style={{ background: T.borderSubtle }} />
                                                             </div>

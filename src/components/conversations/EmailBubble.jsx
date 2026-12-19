@@ -6,7 +6,6 @@ import {
     decodeHtml,
     formatEmailDate,
     formatFileSize,
-    normalizeSubject,
     parseEmailSender,
     sanitizeEmailHtml,
     splitPlainTextQuote,
@@ -31,18 +30,17 @@ export default function EmailBubble({ email, onReply }) {
         ? { main: '', quoted: '' }
         : splitPlainTextQuote(plainSource)
 
-    const snippetText =
-        stripHtml(email.snippet || '') ||
-        stripHtml(plainMain || htmlParts.mainHtml || rawBody)
+    const mainPlainText = isHtml ? stripHtml(htmlParts.mainHtml) : plainMain
+    const snippetText = stripHtml(email.snippet || '') || mainPlainText
     const preview = snippetText
         ? snippetText.slice(0, 180) + (snippetText.length > 180 ? '...' : '')
-        : '(No text content)'
+        : ''
 
     const attachments = Array.isArray(email.attachments) ? email.attachments : []
-    const displaySubject = normalizeSubject(email.subject) || email.subject?.trim() || ''
+    const isForwarded = /^fwd?:/i.test((email.subject || '').trim())
     const hasExpandableBody = Boolean(
-        (isHtml && (htmlParts.mainHtml || htmlParts.quotedHtml)) ||
-        (!isHtml && (plainMain.length > 180 || plainQuoted || rawBody.trim().length > 0))
+        (isHtml && ((mainPlainText.length > 180) || /<a |<img |<table|<ul|<ol/i.test(htmlParts.mainHtml) || htmlParts.quotedHtml)) ||
+        (!isHtml && (plainMain.length > 180 || plainQuoted))
     )
 
     const handleDownloadAttachment = async (att) => {
@@ -75,7 +73,7 @@ export default function EmailBubble({ email, onReply }) {
     }
 
     return (
-        <div className={`flex gap-2.5 mb-5 ${isReceived ? 'flex-row' : 'flex-row-reverse'}`}>
+        <div className={`flex gap-2.5 mb-4 px-1 ${isReceived ? 'flex-row' : 'flex-row-reverse'}`}>
             <style>{`
                 .gmail-bubble-body a {
                     color: ${T.primary};
@@ -89,7 +87,7 @@ export default function EmailBubble({ email, onReply }) {
                     padding: 5px 10px !important;
                     margin-top: 6px !important;
                     border-radius: 9px !important;
-                    background: ${T.surface} !important;
+                    background: ${T.surfaceRaised} !important;
                     border: 1px solid ${T.border} !important;
                     color: ${T.textPrimary} !important;
                     font-size: 11.5px !important;
@@ -122,180 +120,157 @@ export default function EmailBubble({ email, onReply }) {
             </div>
 
             {/* Bubble Column */}
-            <div className={`flex flex-col max-w-[75%] min-w-0 ${isReceived ? 'items-start' : 'items-end'}`}>
-                {/* Sender & Readable Timestamp */}
+            <div className={`flex flex-col max-w-[72%] min-w-0 ${isReceived ? 'items-start' : 'items-end'}`}>
+                {/* Sender & Time */}
                 <div className="flex items-center gap-2 mb-1 px-1 flex-wrap">
-                    <p className="text-[12px] font-bold" style={{ color: T.textPrimary }}>
+                    <span className="text-[12px] font-bold" style={{ color: T.textPrimary }}>
                         {sender.name}
-                    </p>
-                    <p className="text-[11px]" style={{ color: T.textMuted }}>
+                    </span>
+                    <span className="text-[11px]" style={{ color: T.textMuted }}>
                         {formatEmailDate(email.date, email.timestamp)}
-                    </p>
+                    </span>
+                    {isForwarded && (
+                        <span
+                            className="text-[10px] font-bold px-1.5 py-0.2 rounded"
+                            style={{ background: T.surfaceHigh, color: T.textMuted }}
+                        >
+                            Forwarded
+                        </span>
+                    )}
                 </div>
 
-                {/* Gmail Bubble Card */}
+                {/* Message Bubble */}
                 <div
-                    className="overflow-hidden max-w-full"
+                    className="px-4 py-2.5 max-w-full space-y-2"
                     style={{
-                        background: isReceived ? T.surfaceRaised : T.primaryDim,
+                        background: isReceived ? T.surface : T.primaryDim,
                         border: `1px solid ${isReceived ? T.border : T.primary + '35'}`,
                         borderRadius: isReceived ? '4px 16px 16px 16px' : '16px 4px 16px 16px',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                     }}
                 >
-                    {/* Crisp Subject Header Strip inside Bubble */}
-                    <div
-                        className="px-4 py-2 flex items-center justify-between gap-2"
-                        style={{
-                            borderBottom: `1px solid ${isReceived ? T.borderSubtle : T.primary + '22'}`,
-                            background: isReceived ? T.surface : `${T.primary}12`,
-                        }}
-                    >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                            <AppIcon
-                                name="mail"
-                                className="text-[13px] shrink-0"
-                                style={{ color: isReceived ? T.textMuted : T.primary }}
-                            />
-                            <span
-                                className="text-[11.5px] font-bold truncate"
-                                style={{ color: isReceived ? T.textPrimary : T.primaryText }}
-                            >
-                                {displaySubject || '(No subject)'}
-                            </span>
-                        </div>
-                        {attachments.length > 0 && (
-                            <span
-                                className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0"
-                                style={{ background: T.surfaceHigh, color: T.textSecondary }}
-                            >
-                                <AppIcon name="attach_file" className="text-[11px]" />
-                                {attachments.length}
-                            </span>
-                        )}
-                    </div>
-
-                    {/* Body */}
-                    <div className="px-4 py-3 space-y-2">
-                        {expanded ? (
-                            isHtml && htmlParts.mainHtml ? (
-                                <div className="space-y-2">
-                                    <div
-                                        className="gmail-bubble-body text-[13px] leading-relaxed select-text overflow-x-auto"
-                                        style={{ color: isReceived ? T.textPrimary : T.primaryText, wordBreak: 'break-word' }}
-                                        dangerouslySetInnerHTML={{ __html: htmlParts.mainHtml }}
-                                    />
-                                    {htmlParts.quotedHtml && (
-                                        <div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowQuoted((v) => !v)}
-                                                className="inline-flex items-center px-2 py-0.5 rounded border text-[10.5px] font-bold cursor-pointer"
-                                                style={{ background: T.surface, borderColor: T.border, color: T.textMuted }}
-                                            >
-                                                {showQuoted ? 'Hide quoted' : '•••'}
-                                            </button>
-                                            {showQuoted && (
-                                                <div
-                                                    className="gmail-bubble-body mt-2 pl-2.5 border-l-2 text-xs overflow-x-auto select-text"
-                                                    style={{ borderColor: T.border, color: T.textMuted, wordBreak: 'break-word' }}
-                                                    dangerouslySetInnerHTML={{ __html: htmlParts.quotedHtml }}
-                                                />
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="space-y-2">
-                                    <p
-                                        className="text-[13px] leading-relaxed whitespace-pre-wrap select-text"
-                                        style={{ color: isReceived ? T.textPrimary : T.primaryText, wordBreak: 'break-word' }}
-                                    >
-                                        {plainMain || preview}
-                                    </p>
-                                    {plainQuoted && (
-                                        <div>
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowQuoted((v) => !v)}
-                                                className="inline-flex items-center px-2 py-0.5 rounded border text-[10.5px] font-bold cursor-pointer"
-                                                style={{ background: T.surface, borderColor: T.border, color: T.textMuted }}
-                                            >
-                                                {showQuoted ? 'Hide quoted' : '•••'}
-                                            </button>
-                                            {showQuoted && (
-                                                <div
-                                                    className="mt-2 pl-2.5 border-l-2 text-xs whitespace-pre-wrap select-text"
-                                                    style={{ borderColor: T.border, color: T.textMuted, wordBreak: 'break-word' }}
-                                                >
-                                                    {plainQuoted}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            )
-                        ) : (
-                            <p
-                                className="text-[13px] leading-relaxed"
-                                style={{
-                                    color: isReceived ? T.textPrimary : T.primaryText,
-                                    whiteSpace: 'pre-wrap',
-                                    wordBreak: 'break-word',
-                                }}
-                            >
-                                {preview}
-                            </p>
-                        )}
-
-                        {/* Attached Files */}
-                        {attachments.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 pt-1">
-                                {attachments.map((att) => (
-                                    <button
-                                        key={att.attachmentId}
-                                        type="button"
-                                        onClick={() => handleDownloadAttachment(att)}
-                                        disabled={downloadingId === att.attachmentId}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors disabled:opacity-60"
-                                        style={{
-                                            background: T.surface,
-                                            borderColor: T.border,
-                                            color: T.textPrimary,
-                                        }}
-                                    >
-                                        <AppIcon name="description" className="text-[13px]" style={{ color: T.primary }} />
-                                        <span className="truncate max-w-[180px]">{att.filename || 'Attachment'}</span>
-                                        {att.size > 0 && (
-                                            <span className="text-[10px]" style={{ color: T.textMuted }}>
-                                                ({formatFileSize(att.size)})
-                                            </span>
+                    {expanded ? (
+                        isHtml && htmlParts.mainHtml ? (
+                            <div className="space-y-2">
+                                <div
+                                    className="gmail-bubble-body text-[13px] leading-relaxed select-text overflow-x-auto"
+                                    style={{ color: isReceived ? T.textPrimary : T.primaryText, wordBreak: 'break-word' }}
+                                    dangerouslySetInnerHTML={{ __html: htmlParts.mainHtml }}
+                                />
+                                {htmlParts.quotedHtml && (
+                                    <div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowQuoted((v) => !v)}
+                                            className="inline-flex items-center px-2 py-0.5 rounded border text-[10.5px] font-bold cursor-pointer"
+                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textMuted }}
+                                        >
+                                            {showQuoted ? 'Hide quoted' : '•••'}
+                                        </button>
+                                        {showQuoted && (
+                                            <div
+                                                className="gmail-bubble-body mt-2 pl-2.5 border-l-2 text-xs overflow-x-auto select-text"
+                                                style={{ borderColor: T.border, color: T.textMuted, wordBreak: 'break-word' }}
+                                                dangerouslySetInnerHTML={{ __html: htmlParts.quotedHtml }}
+                                            />
                                         )}
-                                        <AppIcon
-                                            name={downloadingId === att.attachmentId ? 'hourglass_empty' : 'download'}
-                                            className="text-[12px]"
-                                            style={{ color: T.primary }}
-                                        />
-                                    </button>
-                                ))}
+                                    </div>
+                                )}
                             </div>
-                        )}
+                        ) : (
+                            <div className="space-y-2">
+                                <p
+                                    className="text-[13px] leading-relaxed whitespace-pre-wrap select-text"
+                                    style={{ color: isReceived ? T.textPrimary : T.primaryText, wordBreak: 'break-word' }}
+                                >
+                                    {plainMain || preview || '(No text content)'}
+                                </p>
+                                {plainQuoted && (
+                                    <div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowQuoted((v) => !v)}
+                                            className="inline-flex items-center px-2 py-0.5 rounded border text-[10.5px] font-bold cursor-pointer"
+                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textMuted }}
+                                        >
+                                            {showQuoted ? 'Hide quoted' : '•••'}
+                                        </button>
+                                        {showQuoted && (
+                                            <div
+                                                className="mt-2 pl-2.5 border-l-2 text-xs whitespace-pre-wrap select-text"
+                                                style={{ borderColor: T.border, color: T.textMuted, wordBreak: 'break-word' }}
+                                            >
+                                                {plainQuoted}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )
+                    ) : preview ? (
+                        <p
+                            className="text-[13px] leading-relaxed"
+                            style={{
+                                color: isReceived ? T.textPrimary : T.primaryText,
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word',
+                            }}
+                        >
+                            {preview}
+                        </p>
+                    ) : (
+                        <p className="text-xs italic" style={{ color: T.textMuted }}>
+                            (Attachment / no message text)
+                        </p>
+                    )}
 
-                        {/* Expand / Collapse */}
-                        {hasExpandableBody && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (window.getSelection()?.toString().length > 0) return
-                                    setExpanded((v) => !v)
-                                }}
-                                className="flex items-center gap-1 pt-0.5 text-[11px] font-semibold cursor-pointer"
-                                style={{ color: isReceived ? T.textMuted : T.primary }}
-                            >
-                                <AppIcon name={expanded ? 'expand_less' : 'expand_more'} className="text-[14px]" />
-                                <span>{expanded ? 'Show less' : 'Show full email'}</span>
-                            </button>
-                        )}
-                    </div>
+                    {/* Attached Files */}
+                    {attachments.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {attachments.map((att) => (
+                                <button
+                                    key={att.attachmentId}
+                                    type="button"
+                                    onClick={() => handleDownloadAttachment(att)}
+                                    disabled={downloadingId === att.attachmentId}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors disabled:opacity-60"
+                                    style={{
+                                        background: T.surfaceRaised,
+                                        borderColor: T.border,
+                                        color: T.textPrimary,
+                                    }}
+                                >
+                                    <AppIcon name="description" className="text-[13px]" style={{ color: T.primary }} />
+                                    <span className="truncate max-w-[180px]">{att.filename || 'Attachment'}</span>
+                                    {att.size > 0 && (
+                                        <span className="text-[10px]" style={{ color: T.textMuted }}>
+                                            ({formatFileSize(att.size)})
+                                        </span>
+                                    )}
+                                    <AppIcon
+                                        name={downloadingId === att.attachmentId ? 'hourglass_empty' : 'download'}
+                                        className="text-[12px]"
+                                        style={{ color: T.primary }}
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    {hasExpandableBody && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (window.getSelection()?.toString().length > 0) return
+                                setExpanded((v) => !v)
+                            }}
+                            className="flex items-center gap-1 pt-0.5 text-[11px] font-semibold cursor-pointer"
+                            style={{ color: isReceived ? T.textMuted : T.primary }}
+                        >
+                            <AppIcon name={expanded ? 'expand_less' : 'expand_more'} className="text-[14px]" />
+                            <span>{expanded ? 'Show less' : 'Show full email'}</span>
+                        </button>
+                    )}
                 </div>
 
                 {/* Reply button */}
@@ -303,7 +278,7 @@ export default function EmailBubble({ email, onReply }) {
                     <button
                         type="button"
                         onClick={onReply}
-                        className="flex items-center gap-1 mt-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
+                        className="flex items-center gap-1 mt-1 px-2 py-0.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
                         style={{ color: T.textMuted, background: 'transparent' }}
                         onMouseEnter={(e) => {
                             e.currentTarget.style.background = T.primaryDim
