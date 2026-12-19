@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import api from '../../api'
+import { useDialog } from '../../contexts/DialogContext'
 import Skeleton from 'react-loading-skeleton'
 import AppIcon from '../ui/AppIcon'
 
@@ -131,6 +132,7 @@ function EmailBubble({ email }) {
 }
 
 export default function DealPanelConversation({ deal }) {
+    const { confirm } = useDialog()
     const [status, setStatus] = useState(null)
     const [emails, setEmails] = useState([])
     const [loading, setLoading] = useState(true)
@@ -201,8 +203,16 @@ export default function DealPanelConversation({ deal }) {
     }
 
     const disconnect = async () => {
+        const ok = await confirm({
+            title: 'Disconnect Gmail Account',
+            message: `Disconnect ${status?.email || 'your Gmail account'}? You will need to sign in with Google again to send or sync emails from this account.`,
+            confirmText: 'Disconnect',
+            confirmColor: '#DC2626',
+        })
+        if (!ok) return
         await api.delete('/api/gmail/disconnect')
-        setStatus({ connected: false, email: null })
+        const statusRes = await api.get('/api/gmail/status').catch(() => null)
+        setStatus(statusRes?.data ?? { connected: false, email: null })
         fetchEmails()
     }
 
