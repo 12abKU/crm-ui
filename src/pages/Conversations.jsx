@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import Skeleton from 'react-loading-skeleton'
 import { T } from '../constants/theme'
 import TopBar from '../components/TopBar'
@@ -288,11 +289,14 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function Conversations() {
+    const navigate = useNavigate()
     const { entitlements, role } = useSelector(state => state.auth)
+    const isAdminUser = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN' || role === 'SUPER_ADMIN'
     const gmailUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'gmail')
     const whatsappUnlocked = role === 'SUPER_ADMIN' || isFeatureEnabled(entitlements, 'whatsapp')
     const [gmailStatus, setGmailStatus] = useState(null)
-    const [statusLoading, setStatusLoading] = useState(true)
+    const [statusLoading, setStatusLoading] = useState(() => gmailUnlocked)
+    const [whatsappStatus, setWhatsappStatus] = useState(() => ({ loading: whatsappUnlocked, configured: false }))
     const [connecting, setConnecting] = useState(false)
     const [contacts, setContacts] = useState([])
     const [contactsLoading, setContactsLoading] = useState(true)
@@ -351,16 +355,20 @@ export default function Conversations() {
     }, [emails, whatsappMessages, channel])
 
     useEffect(() => {
-        if (!gmailUnlocked) {
-            setGmailStatus({ connected: false })
-            setStatusLoading(false)
-            return
+        let cancelled = false
+        if (gmailUnlocked) {
+            api.get('/api/gmail/status', { suppressErrorToast: true })
+                .then(r => { if (!cancelled) setGmailStatus(r.data) })
+                .catch(() => { if (!cancelled) setGmailStatus({ connected: false }) })
+                .finally(() => { if (!cancelled) setStatusLoading(false) })
         }
-        api.get('/api/gmail/status', { suppressErrorToast: true })
-            .then(r => setGmailStatus(r.data))
-            .catch(() => setGmailStatus({ connected: false }))
-            .finally(() => setStatusLoading(false))
-    }, [gmailUnlocked])
+        if (whatsappUnlocked) {
+            api.get('/api/whatsapp/status', { suppressErrorToast: true })
+                .then(r => { if (!cancelled) setWhatsappStatus({ loading: false, configured: Boolean(r.data?.configured), ...r.data }) })
+                .catch(() => { if (!cancelled) setWhatsappStatus({ loading: false, configured: false }) })
+        }
+        return () => { cancelled = true }
+    }, [gmailUnlocked, whatsappUnlocked])
 
     const [debouncedSearch, setDebouncedSearch] = useState('')
 
@@ -639,30 +647,60 @@ export default function Conversations() {
                         <div className="px-4 py-3 shrink-0"
                             style={{ borderTop: `1px solid ${T.border}` }}>
                             {gmailStatus?.connected ? (
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-2 h-2 rounded-full" style={{ background: T.onlineDot }} />
-                                        <p className="text-[11px] font-semibold truncate max-w-[140px]"
-                                            style={{ color: T.textSecondary }}>
-                                            {gmailStatus.email}
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: T.onlineDot }} />
+                                        <p className="text-[11px] font-semibold truncate"
+                                            style={{ color: T.textSecondary }}
+                                            title={gmailStatus.usingShared ? `Centralized Company Gmail: ${gmailStatus.email}` : gmailStatus.email}>
+                                            {gmailStatus.usingShared ? `Shared: ${gmailStatus.email}` : gmailStatus.email}
                                         </p>
                                     </div>
-                                    <button onClick={disconnect}
-                                        className="text-[11px] font-bold px-2 py-1 rounded-lg transition-all"
-                                        style={{ color: T.error }}
-                                        onMouseEnter={e => e.currentTarget.style.background = T.errorDim}
-                                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                                        Disconnect
-                                    </button>
+                                    {gmailStatus.personalConnected ? (
+                                        <button onClick={disconnect}
+                                            className="text-[11px] font-bold px-2 py-1 rounded-lg transition-all shrink-0"
+                                            style={{ color: T.error }}
+                                            onMouseEnter={e => e.currentTarget.style.background = T.errorDim}
+                                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                                            Disconnect
+                                        </button>
+                                    ) : gmailStatus.canConnectOwn ? (
+                                        <button onClick={connectGmail} disabled={connecting}
+                                            className="text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 hover:underline"
+                                            style={{ color: T.primary }}>
+                                            {connecting ? '...' : 'Use Mine'}
+                                        </button>
+                                    ) : (
+                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style={{ background: T.surfaceHigh, color: T.textMuted }}>
+                                            Shared
+                                        </span>
+                                    )}
                                 </div>
+                            ) : gmailStatus?.oauthConfigured === false ? (
+                                isAdminUser ? (
+                                    <button onClick={() => navigate('/integrations?tab=channels')}
+                                        className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-bold transition-all"
+                                        style={{ background: T.primaryDim, color: T.primary }}>
+                                        <AppIcon name="settings" className="text-[14px]" />
+                                        Configure Gmail Keys
+                                    </button>
+                                ) : (
+                                    <p className="text-[11px] text-center py-1" style={{ color: T.textMuted }}>
+                                        Ask Admin to configure Gmail
+                                    </p>
+                                )
+                            ) : gmailStatus?.canConnectOwn === false ? (
+                                <p className="text-[11px] text-center py-1" style={{ color: T.textMuted }}>
+                                    Ask Admin to connect shared Gmail
+                                </p>
                             ) : (
-                                <button onClick={connectGmail}
+                                <button onClick={connectGmail} disabled={connecting}
                                     className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-bold transition-all"
                                     style={{ background: T.primaryDim, color: T.primary }}
                                     onMouseEnter={e => e.currentTarget.style.background = `${T.primary}25`}
                                     onMouseLeave={e => e.currentTarget.style.background = T.primaryDim}>
                                     <AppIcon name="mail" className="text-[14px]" />
-                                    Connect Gmail
+                                    {connecting ? 'Redirecting...' : 'Connect Gmail'}
                                 </button>
                             )}
                         </div>
@@ -863,18 +901,51 @@ export default function Conversations() {
                             {/* ── Dynamic Channel Contents ── */}
                             {channel === 'email' ? (
                                 <div className="flex-1 overflow-y-auto px-6 py-6">
-                                    {!gmailStatus?.connected && !statusLoading && (
-                                        <div className="mb-4 px-4 py-2.5 rounded-xl flex items-center justify-between gap-3 text-xs"
-                                            style={{ background: T.surfaceRaised, border: `1px solid ${T.borderSubtle}` }}>
-                                            <div className="flex items-center gap-2 min-w-0" style={{ color: T.textMuted }}>
-                                                <AppIcon name="info" className="text-[16px] shrink-0" style={{ color: T.primary }} />
-                                                <span className="truncate">Viewing team email conversation history. Connect your Gmail to compose or reply directly.</span>
+                                    {!statusLoading && (
+                                        !gmailStatus?.connected ? (
+                                            <div className="mb-4 px-4 py-2.5 rounded-xl flex items-center justify-between gap-3 text-xs"
+                                                style={{ background: T.surfaceRaised, border: `1px solid ${T.borderSubtle}` }}>
+                                                <div className="flex items-center gap-2 min-w-0" style={{ color: T.textMuted }}>
+                                                    <AppIcon name="info" className="text-[16px] shrink-0" style={{ color: T.primary }} />
+                                                    <span className="truncate">
+                                                        {gmailStatus?.oauthConfigured === false
+                                                            ? (isAdminUser
+                                                                ? 'Google / Gmail OAuth keys are not configured yet. Add them in Integrations first.'
+                                                                : 'Company email is not configured yet. Ask your Company Admin to add Google OAuth keys in Integrations.')
+                                                            : gmailStatus?.canConnectOwn === false
+                                                                ? 'Centralized company Gmail is not connected yet. Ask your Company Admin to connect it.'
+                                                                : 'Viewing team email conversation history. Connect your Gmail to compose or reply directly.'}
+                                                    </span>
+                                                </div>
+                                                {gmailStatus?.oauthConfigured === false ? (
+                                                    isAdminUser && (
+                                                        <button onClick={() => navigate('/integrations?tab=channels')}
+                                                            className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
+                                                            Configure Keys
+                                                        </button>
+                                                    )
+                                                ) : gmailStatus?.canConnectOwn !== false ? (
+                                                    <button onClick={connectGmail} disabled={connecting}
+                                                        className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
+                                                        {connecting ? 'Redirecting...' : 'Connect Gmail'}
+                                                    </button>
+                                                ) : null}
                                             </div>
-                                            <button onClick={connectGmail} disabled={connecting}
-                                                className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
-                                                {connecting ? 'Redirecting...' : 'Connect Gmail'}
-                                            </button>
-                                        </div>
+                                        ) : gmailStatus?.usingShared ? (
+                                            <div className="mb-4 px-4 py-2 rounded-xl flex items-center justify-between gap-3 text-xs"
+                                                style={{ background: T.surfaceRaised, border: `1px solid ${T.borderSubtle}` }}>
+                                                <div className="flex items-center gap-2 min-w-0" style={{ color: T.textMuted }}>
+                                                    <AppIcon name="mail" className="text-[15px] shrink-0" style={{ color: T.primary }} />
+                                                    <span className="truncate">Sending via centralized company Gmail (<strong>{gmailStatus.email}</strong>).</span>
+                                                </div>
+                                                {gmailStatus.canConnectOwn && (
+                                                    <button onClick={connectGmail} disabled={connecting}
+                                                        className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
+                                                        {connecting ? 'Redirecting...' : 'Connect my own Gmail'}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        ) : null
                                     )}
                                     {emailsLoading ? (
                                         [false, true, false, true].map((right, i) => (
@@ -917,12 +988,22 @@ export default function Conversations() {
                                                 </button>
                                             ) : (
                                                 <button
-                                                    onClick={connectGmail}
-                                                    disabled={connecting}
-                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold mt-2"
+                                                    onClick={() => {
+                                                        if (gmailStatus?.oauthConfigured === false) {
+                                                            if (isAdminUser) navigate('/integrations?tab=channels')
+                                                        } else if (gmailStatus?.canConnectOwn !== false) {
+                                                            connectGmail()
+                                                        }
+                                                    }}
+                                                    disabled={connecting || (gmailStatus?.oauthConfigured === false && !isAdminUser) || (gmailStatus?.oauthConfigured !== false && gmailStatus?.canConnectOwn === false)}
+                                                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold mt-2 disabled:opacity-60"
                                                     style={{ background: T.primaryDim, color: T.primary }}>
-                                                    <AppIcon name="mail" className="text-[14px]" />
-                                                    {connecting ? 'Redirecting...' : 'Connect Gmail to send email'}
+                                                    <AppIcon name={gmailStatus?.oauthConfigured === false ? 'settings' : 'mail'} className="text-[14px]" />
+                                                    {gmailStatus?.oauthConfigured === false
+                                                        ? (isAdminUser ? 'Configure Gmail Keys in Integrations' : 'Ask Admin to Configure Email')
+                                                        : gmailStatus?.canConnectOwn === false
+                                                            ? 'Ask Admin to Connect Company Gmail'
+                                                            : (connecting ? 'Redirecting...' : 'Connect Gmail to send email')}
                                                 </button>
                                             )}
                                         </div>
@@ -954,12 +1035,54 @@ export default function Conversations() {
                                 <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
                                     {/* WhatsApp messages list */}
                                     <div className="flex-1 overflow-y-auto px-6 py-6">
+                                        {!whatsappStatus.loading && !whatsappStatus.configured && (
+                                            <div className="mb-4 px-4 py-2.5 rounded-xl flex items-center justify-between gap-3 text-xs"
+                                                style={{ background: T.surfaceRaised, border: `1px solid ${T.borderSubtle}` }}>
+                                                <div className="flex items-center gap-2 min-w-0" style={{ color: T.textMuted }}>
+                                                    <AppIcon name="info" className="text-[16px] shrink-0" style={{ color: T.primary }} />
+                                                    <span className="truncate">
+                                                        {isAdminUser
+                                                            ? 'WhatsApp Business Cloud API is not configured yet. Add credentials in Integrations so your team can send & receive WhatsApp chats.'
+                                                            : 'WhatsApp is not configured yet. Ask your Company Admin to add WhatsApp Cloud API keys in Integrations.'}
+                                                    </span>
+                                                </div>
+                                                {isAdminUser && (
+                                                    <button onClick={() => navigate('/integrations?tab=channels')}
+                                                        className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
+                                                        Configure WhatsApp
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )}
                                         {whatsappLoading ? (
                                             [1, 2, 3].map((_, i) => (
                                                 <div key={i} className={`flex gap-2.5 mb-4 ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
                                                     <Skeleton height={50} width={200} borderRadius={16} />
                                                 </div>
                                             ))
+                                        ) : !whatsappStatus.loading && !whatsappStatus.configured && whatsappMessages.length === 0 ? (
+                                            <div className="flex flex-col items-center py-16 gap-3">
+                                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                                                    style={{ background: T.primaryDim }}>
+                                                    <AppIcon name="sms" className="filled text-[22px]"
+                                                        style={{ color: T.primary }} />
+                                                </div>
+                                                <p className="text-sm font-bold" style={{ color: T.textPrimary }}>WhatsApp setup required</p>
+                                                <p className="text-[12px] text-center max-w-sm" style={{ color: T.textMuted }}>
+                                                    {isAdminUser
+                                                        ? 'Add your Meta WhatsApp Phone Number ID & Access Token once in Integrations — every team member will automatically be able to chat here.'
+                                                        : 'Your Company Admin needs to configure WhatsApp Business Cloud API in Integrations before you can send WhatsApp messages.'}
+                                                </p>
+                                                {isAdminUser && (
+                                                    <button
+                                                        onClick={() => navigate('/integrations?tab=channels')}
+                                                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold mt-2"
+                                                        style={{ background: T.primaryDim, color: T.primary }}>
+                                                        <AppIcon name="settings" className="text-[14px]" />
+                                                        Configure WhatsApp to send chat
+                                                    </button>
+                                                )}
+                                            </div>
                                         ) : !selectedContact.phone ? (
                                             <div className="flex flex-col items-center py-16 gap-3">
                                                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center"
@@ -1007,7 +1130,7 @@ export default function Conversations() {
                                     </div>
 
                                     {/* WhatsApp messaging inputs */}
-                                    {selectedContact.phone && (
+                                    {selectedContact.phone && whatsappStatus.configured && (
                                         <div style={{
                                             display: 'flex',
                                             flexDirection: 'column',

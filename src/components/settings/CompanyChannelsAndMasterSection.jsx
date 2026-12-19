@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux'
 import { toast } from 'react-hot-toast'
 import { T } from '../../constants/theme'
 import { companyIntegrationsAPI } from '../../api/integrations'
-import { extractApiErrorMessage } from '../../api'
+import api, { extractApiErrorMessage } from '../../api'
 import AppIcon from '../ui/AppIcon'
 
 const CRM_MAP_FIELDS = [
@@ -26,8 +26,11 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
         clientId: integrations?.googleClientId || '',
         clientSecret: '',
         redirectUri: integrations?.googleRedirectUri || `${window.location.origin}/api/gmail/callback`,
+        gmailSharedEnabled: integrations?.gmailSharedEnabled ?? true,
+        gmailAllowMemberConnect: integrations?.gmailAllowMemberConnect ?? true,
     })
     const [savingGoogle, setSavingGoogle] = useState(false)
+    const [connectingGmail, setConnectingGmail] = useState(false)
 
     const [whatsapp, setWhatsapp] = useState({
         phoneNumberId: integrations?.whatsappPhoneNumberId || '',
@@ -81,12 +84,29 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
         try {
             const res = await companyIntegrationsAPI.clearGoogle()
             onUpdated?.(res.data)
-            setGoogle({ clientId: '', clientSecret: '', redirectUri: `${window.location.origin}/api/gmail/callback` })
+            setGoogle({
+                clientId: '',
+                clientSecret: '',
+                redirectUri: `${window.location.origin}/api/gmail/callback`,
+                gmailSharedEnabled: res.data?.gmailSharedEnabled ?? true,
+                gmailAllowMemberConnect: res.data?.gmailAllowMemberConnect ?? true,
+            })
             toast.success('Company Google keys cleared')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to clear Google keys'))
         } finally {
             setSavingGoogle(false)
+        }
+    }
+
+    const connectCentralizedGmail = async () => {
+        setConnectingGmail(true)
+        try {
+            const res = await api.get('/api/gmail/auth-url')
+            if (res.data?.url) window.location.href = res.data.url
+        } catch (err) {
+            toast.error(extractApiErrorMessage(err, 'Save Gmail OAuth keys first'))
+            setConnectingGmail(false)
         }
     }
 
@@ -208,16 +228,68 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
                                         style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                                     />
                                 </div>
+                                <div className="p-3 rounded-xl border space-y-2.5" style={{ background: T.surfaceRaised, borderColor: T.borderSubtle }}>
+                                    <label className="flex items-start justify-between gap-3 cursor-pointer">
+                                        <div>
+                                            <span className="text-xs font-bold block" style={{ color: T.textPrimary }}>
+                                                Centralized Company Gmail Mode
+                                            </span>
+                                            <span className="text-[11px] block mt-0.5" style={{ color: T.textMuted }}>
+                                                All team members can send & view emails using the company&apos;s connected Gmail account.
+                                            </span>
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            disabled={!isCompanyAdmin}
+                                            checked={google.gmailSharedEnabled}
+                                            onChange={(e) => setGoogle((p) => ({ ...p, gmailSharedEnabled: e.target.checked }))}
+                                            className="w-4 h-4 mt-0.5 accent-indigo-600 shrink-0"
+                                        />
+                                    </label>
+                                    <label className="flex items-start justify-between gap-3 pt-2 border-t cursor-pointer" style={{ borderColor: T.borderSubtle }}>
+                                        <div>
+                                            <span className="text-xs font-bold block" style={{ color: T.textPrimary }}>
+                                                Allow Team Members to Connect Their Own Gmail
+                                            </span>
+                                            <span className="text-[11px] block mt-0.5" style={{ color: T.textMuted }}>
+                                                Turn OFF to restrict agents strictly to the centralized company Gmail.
+                                            </span>
+                                        </div>
+                                        <input
+                                            type="checkbox"
+                                            disabled={!isCompanyAdmin}
+                                            checked={google.gmailAllowMemberConnect}
+                                            onChange={(e) => setGoogle((p) => ({ ...p, gmailAllowMemberConnect: e.target.checked }))}
+                                            className="w-4 h-4 mt-0.5 accent-indigo-600 shrink-0"
+                                        />
+                                    </label>
+                                    {integrations?.sharedGmailEmail && (
+                                        <div className="pt-2 border-t text-[11px] flex items-center justify-between gap-2" style={{ borderColor: T.borderSubtle, color: T.textSecondary }}>
+                                            <span>Centralized Gmail: <strong className="text-emerald-500">{integrations.sharedGmailEmail}</strong></span>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
 
                             {isCompanyAdmin && (
-                                <div className="flex items-center justify-end gap-2 pt-1">
+                                <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                                    {integrations?.googleConfigured && (
+                                        <button
+                                            type="button"
+                                            onClick={connectCentralizedGmail}
+                                            disabled={connectingGmail}
+                                            className="px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer"
+                                            style={{ borderColor: T.border, color: T.primaryText, background: T.surfaceRaised }}
+                                        >
+                                            {connectingGmail ? 'Redirecting...' : integrations?.sharedGmailEmail ? 'Reconnect Gmail' : 'Connect Gmail Account'}
+                                        </button>
+                                    )}
                                     {integrations?.googleConfigured && (
                                         <button
                                             type="button"
                                             onClick={clearGoogle}
                                             disabled={savingGoogle}
-                                            className="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer"
+                                            className="px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer"
                                             style={{ borderColor: T.border, color: '#EF4444' }}
                                         >
                                             Clear
