@@ -74,7 +74,6 @@ export default function Sidebar() {
         ? 'Admin'
         : 'Agent'
     const [openTickets, setOpenTickets] = useState(0)
-    const [unreadChatCount, setUnreadChatCount] = useState(0)
     const can = usePermissions(['ACCOUNTS_CREATE'])
 
     // Listen to sidebar toggle events from TopBar
@@ -109,43 +108,6 @@ export default function Sidebar() {
                 .catch(() => {})
         }, 300000)
         return () => clearInterval(interval)
-    }, [isSuperAdmin])
-
-    // Poll chat unread count and listen to chat WebSocket/read receipt events
-    useEffect(() => {
-        if (isSuperAdmin) return
-
-        const loadChatUnread = () => {
-            api.get('/api/chat/messages/unread')
-                .then(r => {
-                    const map = r.data || {}
-                    const total = Object.values(map).reduce((sum, count) => sum + count, 0)
-                    setUnreadChatCount(total)
-                })
-                .catch(() => {})
-        }
-
-        loadChatUnread()
-
-        const handleChatMsg = (e) => {
-            const msg = e.detail
-            if (!msg) return
-            loadChatUnread()
-        }
-
-        const handleUnreadUpdated = (e) => {
-            if (typeof e.detail === 'number') {
-                setUnreadChatCount(e.detail)
-            }
-        }
-
-        window.addEventListener('crm-chat', handleChatMsg)
-        window.addEventListener('crm-chat-unread-updated', handleUnreadUpdated)
-
-        return () => {
-            window.removeEventListener('crm-chat', handleChatMsg)
-            window.removeEventListener('crm-chat-unread-updated', handleUnreadUpdated)
-        }
     }, [isSuperAdmin])
 
     // Shared navigation item renderer for clean consistency (never hides gated features; prompts upgrade on click)
@@ -387,7 +349,7 @@ export default function Sidebar() {
                                 // Badge count bubbling for collapsed state
                                 let groupBadgeCount = 0
                                 if (group.id === 'communication') {
-                                    groupBadgeCount = (overdue > 0 ? overdue : 0) + (unreadChatCount > 0 ? unreadChatCount : 0)
+                                    groupBadgeCount = overdue > 0 ? overdue : 0
                                 }
 
                                 return (
@@ -452,9 +414,6 @@ export default function Sidebar() {
                                                     if (to === '/activities' && overdue > 0) {
                                                         badge = overdue
                                                         badgeColor = 'rose'
-                                                    } else if (to === '/chat' && unreadChatCount > 0) {
-                                                        badge = unreadChatCount
-                                                        badgeColor = 'emerald'
                                                     }
                                                     return renderNavItem(to, icon, label, badge, badgeColor)
                                                 })}

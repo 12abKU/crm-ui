@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { documentAPI } from '../../api/documents';
-import { chatAPI } from '../../api/chat';
 import { T } from '../../constants/theme';
 import { extractApiErrorMessage } from '../../api';
 import { useDialog } from '../../contexts/DialogContext';
 import AppIcon from '../ui/AppIcon'
 
-export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachment = false }) {
+export default function DocumentPreviewModal({ open, onClose, doc }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -28,9 +27,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
       setPreviewMode(null);
 
       try {
-        const response = isChatAttachment
-          ? await chatAPI.downloadAttachment(doc.id)
-          : await documentAPI.download(doc.id);
+        const response = await documentAPI.download(doc.id);
         const fileBlob = response.data;
         const type = doc.fileType?.toLowerCase() || '';
 
@@ -76,9 +73,7 @@ export default function DocumentPreviewModal({ open, onClose, doc, isChatAttachm
 
   const handleDownload = async () => {
     try {
-      const response = isChatAttachment
-        ? await chatAPI.downloadAttachment(doc.id)
-        : await documentAPI.download(doc.id);
+      const response = await documentAPI.download(doc.id);
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = window.document.createElement('a');
       link.href = url;

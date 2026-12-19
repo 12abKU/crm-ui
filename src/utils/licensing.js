@@ -8,7 +8,6 @@ export const ROUTE_FEATURE_MAP = {
   '/calendar': { key: 'calendar', label: 'Calendar & Google Sync' },
   '/calls': { key: 'voiceCalling', label: 'Voice Calling (Twilio)' },
   '/conversations': { key: 'whatsapp', anyOf: ['whatsapp', 'gmail', 'outlook'], label: 'Conversations (WhatsApp / Email)' },
-  '/chat': { key: 'internalChat', label: 'Internal Team Chat' },
   '/org': { key: 'orgHierarchy', label: 'Org Chart & Hierarchy' },
   '/documents': { key: 'documents', label: 'Document Vault' },
   '/de-duplication': { key: 'deduplication', label: 'De-Duplication Engine' },

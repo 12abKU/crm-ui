@@ -37,7 +37,6 @@ const AuditLogPage = lazy(() => import('./pages/AuditLogPage'))
 const DeDuplicationPage = lazy(() => import('./pages/DeDuplicationPage'))
 const DataMigration = lazy(() => import('./pages/DataMigration'))
 const DocumentList = lazy(() => import('./pages/DocumentList'))
-const TeammatesChat = lazy(() => import('./pages/TeammatesChat'))
 const PrivacyCompliance = lazy(() => import('./pages/PrivacyCompliance'))
 const Org = lazy(() => import('./pages/Org'))
 const Forecasting = lazy(() => import('./pages/Forecasting'))
@@ -125,8 +124,6 @@ function DesktopNotificationManager() {
               }
             } else if (notif.type === 'ACTIVITY_REMINDER' && notif.activityId) {
               navigate(`/activities?highlight=${notif.activityId}`)
-            } else if (notif.type === 'CHAT_MESSAGE') {
-              navigate('/chat', { state: { selectColleagueId: notif.contactId } })
             } else if (notif.ticketId) {
               navigate('/support', { state: { openTicketId: notif.ticketId } })
             } else {
@@ -396,7 +393,6 @@ export default function App() {
         <Route path="/export" element={<CrmLayout><DataExportPage /></CrmLayout>} />
         <Route path="/erp" element={<CrmLayout><ErpPage /></CrmLayout>} />
         <Route path="/conversations" element={<CrmLayout><Conversations /></CrmLayout>} />
-        <Route path="/chat" element={<CrmLayout><TeammatesChat /></CrmLayout>} />
         <Route path="/calls" element={<CrmLayout><Calls /></CrmLayout>} />
         <Route path="/team/:id" element={<CrmLayout><AgentProfile /></CrmLayout>} />
         <Route path="/org" element={<CrmLayout><Org /></CrmLayout>} />

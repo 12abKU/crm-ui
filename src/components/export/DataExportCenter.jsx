@@ -28,7 +28,6 @@ const DATASET_ICONS = {
     notes: 'sticky_note_2',
     whatsapp_messages: 'chat',
     email_messages: 'mail',
-    internal_chat: 'forum',
     documents: 'folder_open',
     support_tickets: 'support_agent',
     audit_logs: 'history',

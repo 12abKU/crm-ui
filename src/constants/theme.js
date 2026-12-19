@@ -922,7 +922,6 @@ export const NAV_GROUPS = [
             { to: '/calendar', icon: 'calendar_month', label: 'Calendar' },
             { to: '/calls', icon: 'call', label: 'Calls' },
             { to: '/conversations', icon: 'forum', label: 'Conversations' },
-            { to: '/chat', icon: 'chat', label: 'Internal Chat' },
         ],
     },
     {
@@ -962,7 +961,6 @@ export const NAV_LINKS = [
     { to: '/calendar', icon: 'calendar_month', label: 'Calendar' },
     { to: '/calls', icon: 'call', label: 'Calls' },
     { to: '/conversations', icon: 'forum', label: 'Conversations' },
-    { to: '/chat', icon: 'chat', label: 'Internal Chat' },
     { to: '/org', icon: 'corporate_fare', label: 'Organization' },
     { to: '/documents', icon: 'description', label: 'Documents' },
     { to: '/de-duplication', icon: 'cleaning_services', label: 'De-Duplication' },

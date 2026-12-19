@@ -11,7 +11,6 @@ const NOTIF_STYLES = {
     ACTIVITY_REMINDER: { icon: 'notifications_active', color: '#D97706', label: 'Activity Reminder' },
     MENTION: { icon: 'alternate_email', color: '#9333EA', label: 'Mentioned You' },
     AUTOMATION_RUN: { icon: 'smart_toy', color: '#8B5CF6', label: 'Automation Executed' },
-    CHAT_MESSAGE: { icon: 'chat', color: '#EA580C', label: 'Internal Chat' },
     NEW_LEAD_DEAL: { icon: 'campaign', color: '#10B981', label: 'New Lead' },
     LEAD_INBOUND: { icon: 'person_add', color: '#0EA5E9', label: 'Inbound Lead' },
 }
@@ -54,8 +53,6 @@ export default function WebSocketToast() {
             }
         } else if (notice.type === 'ACTIVITY_REMINDER' && notice.activityId) {
             navigate(`/activities?highlight=${notice.activityId}`)
-        } else if (notice.type === 'CHAT_MESSAGE') {
-            navigate('/chat', { state: { selectColleagueId: notice.contactId } })
         } else if ((notice.type === 'LEAD_INBOUND' || notice.type === 'NEW_LEAD_DEAL') && notice.leadId) {
             navigate(`/leads?leadId=${notice.leadId}`)
         } else if (notice.type === 'NEW_LEAD_DEAL' && notice.dealId) {

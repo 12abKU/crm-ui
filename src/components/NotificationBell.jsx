@@ -25,7 +25,6 @@ const TYPE_META = {
     ACTIVITY_REMINDER: { icon: 'notifications_active', color: '#D97706', label: 'Activity Reminder' },
     MENTION: { icon: 'alternate_email', color: '#6366F1', label: 'Mentioned You' },
     AUTOMATION_RUN: { icon: 'smart_toy', color: '#8B5CF6', label: 'Automation Executed' },
-    CHAT_MESSAGE: { icon: 'chat', color: '#6366F1', label: 'Internal Chat' },
     NEW_LEAD_DEAL: { icon: 'campaign', color: '#10B981', label: 'New Lead' },
     LEAD_INBOUND: { icon: 'person_add', color: '#0EA5E9', label: 'Inbound Lead' },
 }
@@ -106,11 +105,6 @@ export default function NotificationBell({ isSuperAdmin }) {
             } else if (n.leadId) {
                 navigate(`/leads?leadId=${n.leadId}&tab=notes`)
             }
-            return
-        }
-
-        if (n.type === 'CHAT_MESSAGE') {
-            navigate('/chat', { state: { selectColleagueId: n.contactId } })
             return
         }
 
