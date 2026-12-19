@@ -14,6 +14,7 @@ import EntityAuditHistory from '../components/audit/EntityAuditHistory'
 import DocumentList from './DocumentList'
 import CustomFieldsDisplay from '../components/CustomFieldsDisplay'
 import AccountFinancialsTab from '../components/account/AccountFinancialsTab'
+import AccountFormSlide from '../components/account/AccountFormSlide'
 import AppIcon from '../components/ui/AppIcon'
 
 
@@ -28,11 +29,11 @@ const AVATARS = [T.primaryDim, T.secondaryDim, T.tertiaryDim, 'rgba(76,175,125,0
 const AVATAR_COLORS_LIST = [T.primaryText, T.secondaryText, T.tertiaryText, '#4CAF7D']
 
 // ── InfoRow – redesigned ────────────────────────────────────────
-const InfoRow = ({ label, value }) => (
-    <div className="flex flex-col gap-1.5 p-4 rounded-xl transition-colors"
+const InfoRow = ({ label, value, className = '', mono = false }) => (
+    <div className={`flex flex-col gap-1.5 p-4 rounded-xl transition-colors ${className}`}
         style={{ background: T.borderSubtle }}>
         <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: T.textMuted }}>{label}</p>
-        <p className="text-sm font-semibold break-all" style={{ color: value ? T.textPrimary : T.textMuted }}>
+        <p className={`text-sm font-semibold break-words ${mono ? 'font-mono' : ''}`} style={{ color: value ? T.textPrimary : T.textMuted }}>
             {value || 'Not provided'}
         </p>
     </div>
@@ -71,6 +72,7 @@ export default function AccountProfile() {
     const [profile, setProfile] = useState(null)
     const [loading, setLoading] = useState(true)
     const [dealFormOpen, setDealFormOpen] = useState(false)
+    const [editOpen, setEditOpen] = useState(false)
 
     const dispatch = useDispatch()
     const role = useSelector(state => state.auth.role)
@@ -109,6 +111,10 @@ export default function AccountProfile() {
         await api.put(`/api/accounts/${id}`, {
             name: profile.name, website: profile.website, phone: profile.phone,
             industry: profile.industry, employeeRange: profile.employeeRange, tag: profile.tag,
+            gstin: profile.gstin ?? null,
+            stateName: profile.stateName ?? null,
+            stateCode: profile.stateCode ?? null,
+            billingAddress: profile.billingAddress ?? null,
             [field]: value
         })
         setProfile(p => ({ ...p, [field]: value }))
@@ -321,7 +327,21 @@ export default function AccountProfile() {
                     <div className="lg:col-span-2 flex flex-col gap-5">
 
                         {/* Overview */}
-                        <SectionCard title="Overview" icon="info">
+                        <SectionCard
+                            title="Overview"
+                            icon="info"
+                            action={canEditAccount && (
+                                <button
+                                    type="button"
+                                    onClick={() => setEditOpen(true)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                                    style={{ background: T.primaryDim, color: T.primaryText }}
+                                >
+                                    <AppIcon name="edit" className="text-[14px]" />
+                                    Edit
+                                </button>
+                            )}
+                        >
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                 <InfoRow label="Phone" value={profile.phone} />
                                 <InfoRow label="Website" value={profile.website} />
@@ -329,6 +349,20 @@ export default function AccountProfile() {
                                 <InfoRow label="Employees" value={profile.employeeRange} />
                                 <InfoRow label="Tag" value={profile.tag} />
                                 <InfoRow label="Account ID" value={`#${profile.id}`} />
+                                <InfoRow label="GSTIN" value={profile.gstin} mono />
+                                <InfoRow
+                                    label="State (Place of Supply)"
+                                    value={
+                                        profile.stateName
+                                            ? (profile.stateCode ? `${profile.stateName} (${profile.stateCode})` : profile.stateName)
+                                            : (profile.stateCode ? `State Code ${profile.stateCode}` : '')
+                                    }
+                                />
+                                <InfoRow
+                                    label="Billing Address"
+                                    value={profile.billingAddress}
+                                    className="sm:col-span-2 lg:col-span-3"
+                                />
                             </div>
                         </SectionCard>
 
@@ -506,6 +540,18 @@ export default function AccountProfile() {
                 }}
                 prefillAccount={{ id: profile.id, name: profile.name }}
             />
+
+            {canEditAccount && (
+                <AccountFormSlide
+                    open={editOpen}
+                    onClose={() => setEditOpen(false)}
+                    initialData={profile}
+                    onSaved={(saved) => {
+                        setProfile(p => ({ ...p, ...saved }))
+                    }}
+                    onViewDuplicate={(match) => navigate(`/accounts/${match.id}`)}
+                />
+            )}
         </div>
     )
 }

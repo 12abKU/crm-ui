@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { T, TAGS, EMPLOYEE_RANGES, TAG_COLORS, ROW_COLORS } from '../constants/theme'
+import { T, TAGS, TAG_COLORS, ROW_COLORS } from '../constants/theme'
 import TopBar from '../components/TopBar'
-import SlideForm from '../components/SlideForm'
-import InlineEdit from '../components/InlineEdit'
 import Pagination from '../components/Pagination'
-import { Input, Select } from '../components/FormField'
+import AccountFormSlide from '../components/account/AccountFormSlide'
 import PageHeader from '../components/ui/PageHeader'
 import PageHeroBanner from '../components/ui/PageHeroBanner'
 import SearchInput from '../components/ui/SearchInput'
@@ -14,16 +12,14 @@ import VirtualTableBody, { virtualRowHandlers } from '../components/ui/VirtualTa
 import EmptyTableRow from '../components/ui/EmptyTableRow'
 import DeleteIconButton from '../components/ui/DeleteIconButton'
 import EntityAvatar from '../components/ui/EntityAvatar'
-import DuplicateModal from '../components/ui/DuplicateModal'
 import BulkActionBar from '../components/ui/BulkActionBar'
 import SavedViewsBar from '../components/ui/SavedViewsBar'
 import { downloadAuthenticatedCsv } from '../utils/csvExport'
 import usePaginatedSearch from '../hooks/usePaginatedSearch'
 import { usePermissions } from '../hooks/usePermission'
-import api, { extractApiErrorMessage } from '../api'
+import api from '../api'
 import Skeleton from 'react-loading-skeleton'
 import { useDialog } from '../contexts/DialogContext'
-import DynamicFields from '../components/DynamicFields'
 import AppIcon from '../components/ui/AppIcon'
 
 const PAGE_SIZE = 20
@@ -32,35 +28,15 @@ export default function Accounts() {
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const [editingItem, setEditingItem] = useState(null)
-    const [form, setForm] = useState({ name: '', website: '', phone: '', industry: '', employeeRange: '', tag: '', customValues: {} })
-    const [customTag, setCustomTag] = useState(false)
-    const [duplicates, setDuplicates] = useState([])
-    const [checkingDuplicates, setCheckingDuplicates] = useState(false)
-    const [showDuplicateModal, setShowDuplicateModal] = useState(false)
-    const [errors, setErrors] = useState({})
 
     const handleOpenModal = () => {
         setEditingItem(null)
-        setForm({ name: '', website: '', phone: '', industry: '', employeeRange: '', tag: '', customValues: {} })
-        setErrors({})
-        setCustomTag(false)
         setOpen(true)
     }
 
     const handleEdit = (account, e) => {
         e.stopPropagation()
         setEditingItem(account)
-        setForm({
-            name: account.name || '',
-            website: account.website || '',
-            phone: account.phone || '',
-            industry: account.industry || '',
-            employeeRange: account.employeeRange || '',
-            tag: account.tag || '',
-            customValues: account.customValues || {}
-        })
-        setErrors({})
-        setCustomTag(false)
         setOpen(true)
     }
 
@@ -107,70 +83,14 @@ export default function Accounts() {
         updateItemInCache,
     } = usePaginatedSearch({ baseUrl: '/api/accounts', pageSize: PAGE_SIZE, cacheKey: 'accounts' })
 
-    const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
-
-    const submit = async (e) => {
-        e.preventDefault()
-
-        const newErrors = {}
-        if (!form.name) newErrors.name = 'Required'
-        if (!form.website) newErrors.website = 'Required'
-        const phoneDigits = form.phone ? form.phone.replace(/\D/g, '') : ''
-        if (!form.phone) newErrors.phone = 'Required'
-        else if (phoneDigits.length < 10 || phoneDigits.length > 12) newErrors.phone = 'Phone number must be digits only, between 10 and 12 digits'
-        if (!form.industry) newErrors.industry = 'Required'
-        if (!form.employeeRange) newErrors.employeeRange = 'Required'
-        if (!form.tag) newErrors.tag = 'Required'
-        
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors)
-            return
+    const handleAccountSaved = (saved, isEdit) => {
+        if (isEdit) {
+            updateItemInCache(item => item.id === editingItem.id, item => ({ ...item, ...saved }))
+        } else {
+            invalidateCacheForKey()
+            setPage(0); loadPage(0, search)
         }
-
-        setCheckingDuplicates(true)
-        try {
-            const r = await api.post('/api/accounts/duplicates', form, { suppressErrorToast: true })
-            let matches = r.data ?? []
-            if (editingItem) {
-                matches = matches.filter(m => String(m.id) !== String(editingItem.id))
-            }
-            if (matches.length > 0) {
-                setDuplicates(matches)
-                setShowDuplicateModal(true)
-                return
-            }
-        } catch {
-            // let it slide
-        } finally {
-            setCheckingDuplicates(false)
-        }
-        await executeSave()
-    }
-
-    const executeSave = async () => {
-        try {
-            if (editingItem) {
-                await api.put(`/api/accounts/${editingItem.id}`, form)
-                updateItemInCache(item => item.id === editingItem.id, item => ({ ...item, ...form }))
-            } else {
-                await api.post('/api/accounts', form)
-                invalidateCacheForKey()
-                setPage(0); loadPage(0, search)
-            }
-            setOpen(false)
-            setShowDuplicateModal(false)
-            setDuplicates([])
-            setEditingItem(null)
-            setForm({ name: '', website: '', phone: '', industry: '', employeeRange: '', tag: '' })
-            setCustomTag(false)
-            setErrors({})
-        } catch (err) {
-            if (err?.response?.data?.fields) {
-                setErrors(err.response.data.fields)
-            } else {
-                setErrors({ general: extractApiErrorMessage(err) })
-            }
-        }
+        setEditingItem(null)
     }
 
     const remove = async (id, e) => {
@@ -467,70 +387,15 @@ export default function Accounts() {
             </main>
 
             {/* -- Slide Form --------------------------------- */}
-            {can.ACCOUNTS_CREATE && (
-                <SlideForm title={editingItem ? "Edit Account" : "Add Account"} open={open} onClose={() => setOpen(false)} onSubmit={submit}>
-                    {errors.general && (
-                        <div className="mb-4 text-xs font-semibold" style={{ color: T.error }}>{errors.general}</div>
-                    )}
-                    <Input label="Company Name *" value={form.name} onChange={e => set('name', e.target.value)} placeholder="e.g. Tata Motors" required error={errors.name} />
-                    <Input label="Website *" value={form.website} onChange={e => set('website', e.target.value)} placeholder="tatamotors.com" required error={errors.website} />
-                    <Input label="Phone *" value={form.phone} onChange={e => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 12);
-                        set('phone', val);
-                    }} placeholder="999999999999" required error={errors.phone} />
-                    <Input label="Industry *" value={form.industry} onChange={e => set('industry', e.target.value)} placeholder="Technology" required error={errors.industry} />
-                    <Select label="Employee Range *" value={form.employeeRange} onChange={e => set('employeeRange', e.target.value)} required error={errors.employeeRange}>
-                        <option value="">Select range</option>
-                        {EMPLOYEE_RANGES.map(r => <option key={r} value={r}>{r}</option>)}
-                    </Select>
-
-                    {customTag ? (
-                        <div className="flex gap-2 items-end">
-                            <div className="flex-1">
-                                <Input label="Custom Tag *" value={form.tag} onChange={e => set('tag', e.target.value)} placeholder="e.g. Partner" required error={errors.tag} />
-                            </div>
-                            <button type="button" onClick={() => { setCustomTag(false); set('tag', '') }} className="text-xs mb-3 font-semibold underline" style={{ color: T.primary }}>
-                                Choose from list
-                            </button>
-                        </div>
-                    ) : (
-                        <Select label="Tag *" value={form.tag} onChange={e => {
-                            if (e.target.value === '__custom__') {
-                                setCustomTag(true)
-                                set('tag', '')
-                            } else {
-                                set('tag', e.target.value)
-                            }
-                        }} error={errors.tag}>
-                            <option value="">Select tag</option>
-                            {TAGS.map(t => <option key={t} value={t}>{t}</option>)}
-                            <option value="__custom__">+ Add Custom Tag...</option>
-                        </Select>
-                    )}
-
-                    <div className="mt-6">
-                        <DynamicFields 
-                            entityType="ACCOUNT" 
-                            values={form.customValues || {}} 
-                            onChange={(key, val) => set('customValues', { ...(form.customValues || {}), [key]: val })} 
-                        />
-                    </div>
-                </SlideForm>
+            {(can.ACCOUNTS_CREATE || can.ACCOUNTS_EDIT) && (
+                <AccountFormSlide
+                    open={open}
+                    onClose={() => { setOpen(false); setEditingItem(null) }}
+                    initialData={editingItem}
+                    onSaved={handleAccountSaved}
+                    onViewDuplicate={(match) => navigate(`/accounts/${match.id}`)}
+                />
             )}
-            {/* -- Duplicate Modal ----------------------------------- */}
-            <DuplicateModal
-                isOpen={showDuplicateModal}
-                duplicates={duplicates}
-                entityType="account"
-                onCancel={() => setShowDuplicateModal(false)}
-                onSaveAnyway={executeSave}
-                onViewExisting={(match) => {
-                    setShowDuplicateModal(false)
-                    setOpen(false)
-                    setDuplicates([])
-                    navigate(`/accounts/${match.id}`)
-                }}
-            />
         </div>
     )
 }
