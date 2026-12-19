@@ -4,7 +4,7 @@ import Skeleton from 'react-loading-skeleton'
 import AppIcon from '../ui/AppIcon'
 
 export default function DealPanelDeals({ accountDeals, currentDealId, loading }) {
-    const { getStageLabel, getStageStyle } = usePipelineStages()
+    const { getStageLabel, getStageStyle, isWonStage, isLostStage } = usePipelineStages()
     if (loading) return (
         <div className="px-6 py-5 flex flex-col gap-3">
             <div className="flex gap-3 mb-2">
@@ -19,8 +19,8 @@ export default function DealPanelDeals({ accountDeals, currentDealId, loading })
     )
 
     // ── Logic (unchanged) ──────────────────────────────────────
-    const open = accountDeals.filter(d => !['WON', 'LOST'].includes(d.stage))
-    const won = accountDeals.filter(d => d.stage === 'WON')
+    const open = accountDeals.filter(d => !isWonStage(d.stage, d.pipelineId) && !isLostStage(d.stage, d.pipelineId))
+    const won = accountDeals.filter(d => isWonStage(d.stage, d.pipelineId))
     const openTotal = open.reduce((s, d) => s + (d.amount || 0), 0)
     const wonTotal = won.reduce((s, d) => s + (d.amount || 0), 0)
 
@@ -83,7 +83,7 @@ export default function DealPanelDeals({ accountDeals, currentDealId, loading })
                 ) : (
                     <div className="flex flex-col gap-2">
                         {accountDeals.map(d => {
-                            const s = getStageStyle(d.stage)
+                            const s = getStageStyle(d.stage, d.pipelineId)
                             const isCurrent = d.id === currentDealId
                             return (
                                 <div key={d.id}
@@ -110,7 +110,7 @@ export default function DealPanelDeals({ accountDeals, currentDealId, loading })
                                         <div className="flex items-center gap-2 mt-0.5">
                                             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full"
                                                 style={{ background: s.badgeBg, color: s.badgeColor }}>
-                                                {getStageLabel(d.stage)}
+                                                {getStageLabel(d.stage, d.pipelineId)}
                                             </span>
                                             {d.expectedCloseDate && (
                                                 <span className="text-[11px]" style={{ color: T.textMuted }}>

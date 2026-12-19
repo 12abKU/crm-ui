@@ -185,7 +185,7 @@ function CompanyStatusLoader() {
   return null
 }
 
-import { setDealStages, setLeadStages } from './store/pipelineSlice'
+import { setDealPipelines, setLeadPipelines } from './store/pipelineSlice'
 import AppIcon from './components/ui/AppIcon'
 
 function PipelineStagesLoader() {
@@ -196,16 +196,17 @@ function PipelineStagesLoader() {
     const loadPipelines = () => {
       api.get('/api/pipelines?entityType=DEAL')
         .then(r => {
-          if (r.data && r.data.length > 0) {
-            dispatch(setDealStages(r.data[0].stages))
+          if (Array.isArray(r.data) && r.data.length > 0) {
+            const list = r.data.filter(p => p.name !== 'Partnership Pipeline')
+            dispatch(setDealPipelines(list.length > 0 ? list : r.data))
           }
         })
         .catch(() => {})
 
       api.get('/api/pipelines?entityType=LEAD')
         .then(r => {
-          if (r.data && r.data.length > 0) {
-            dispatch(setLeadStages(r.data[0].stages))
+          if (Array.isArray(r.data) && r.data.length > 0) {
+            dispatch(setLeadPipelines(r.data))
           }
         })
         .catch(() => {})

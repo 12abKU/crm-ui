@@ -85,8 +85,8 @@ export default function DealCard({
     const assignedByName = deal.owner?.name ?? 'Admin'
     const creatorUser = deal.createdBy || deal.owner
 
-    const { getStageStyle } = usePipelineStages()
-    const stageStyle = getStageStyle(stage)
+    const { getStageStyle, isWonStage, isLostStage } = usePipelineStages('DEAL', deal?.pipelineId || null)
+    const stageStyle = getStageStyle(stage, deal?.pipelineId)
 
     useEffect(() => {
         if (!highlighted) return
@@ -104,7 +104,8 @@ export default function DealCard({
         ? Math.floor((Date.now() - new Date(deal.stageChangedAt)) / (1000 * 60 * 60 * 24))
         : 0
 
-    const isOverdue = deal.expectedCloseDate && !['WON', 'LOST'].includes(stage)
+    const isClosedStage = isWonStage(stage, deal?.pipelineId) || isLostStage(stage, deal?.pipelineId)
+    const isOverdue = deal.expectedCloseDate && !isClosedStage
         && new Date(deal.expectedCloseDate) < new Date()
 
     return (
@@ -147,7 +148,7 @@ export default function DealCard({
                 <div className="p-3.5 sm:p-4 flex flex-col gap-2.5">
                     {/* Header Row: Stuck/Close Date Pill + Owner Avatar */}
                     <div className="flex items-center justify-between gap-2 min-w-0">
-                        {daysInStage >= 5 && !['WON', 'LOST'].includes(stage) ? (
+                        {daysInStage >= 5 && !isClosedStage ? (
                             <div
                                 className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black tracking-wide shrink-0"
                                 style={{ background: T.warningDim, border: `1px solid ${T.warning}30`, color: T.warning }}

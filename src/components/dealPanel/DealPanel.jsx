@@ -39,12 +39,12 @@ const TABS = [
 ]
 
 export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, initialTab, onDealUpdated }) {
-    const { getStageLabel, getStageStyle } = usePipelineStages()
+    const { getStageLabel, getStageStyle } = usePipelineStages('DEAL', deal?.pipelineId || null)
     const dispatch = useDispatch()
     const [activeTab, setActiveTab] = useState(() => initialTab || new URLSearchParams(window.location.search).get('tab') || 'overview')
     const [profile, setProfile] = useState(null)
     const [loading, setLoading] = useState(true)
-    const s = getStageStyle(deal.stage)
+    const s = getStageStyle(deal.stage, deal?.pipelineId)
 
     const onDealUpdatedRef = useRef(onDealUpdated)
     useEffect(() => {

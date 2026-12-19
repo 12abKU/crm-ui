@@ -11,12 +11,12 @@ import { SUPPORTED_CURRENCIES } from '../../utils/currency'
 
 export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
     const { confirm } = useDialog()
-    const { stages } = usePipelineStages()
     const [form, setForm] = useState({
         title: '',
         amount: '',
         currency: 'INR',
         exchangeRate: '1',
+        pipelineId: '',
         stage: 'NEW',
         expectedCloseDate: '',
         accountId: '',
@@ -25,6 +25,7 @@ export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
         lostReasonNote: '',
         customValues: {}
     })
+    const { pipelines, stages, isLostStage } = usePipelineStages('DEAL', form.pipelineId || deal?.pipelineId || null)
     const [accounts, setAccounts] = useState([])
     const [contacts, setContacts] = useState([])
     const [errors, setErrors] = useState({})
@@ -66,6 +67,7 @@ export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
             amount: deal.amount != null ? String(deal.amount) : '',
             currency: deal.currency || 'INR',
             exchangeRate: deal.exchangeRate != null ? String(deal.exchangeRate) : '1',
+            pipelineId: deal.pipelineId ? String(deal.pipelineId) : (pipelines[0]?.id ? String(pipelines[0].id) : ''),
             stage: deal.stage || (stages.length > 0 ? stages[0].stageKey : 'NEW'),
             expectedCloseDate: deal.expectedCloseDate ? String(deal.expectedCloseDate).split('T')[0] : '',
             accountId: accId,
@@ -88,7 +90,9 @@ export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
         if (!form.amount) newErrors.amount = 'Required'
         if (!form.stage) newErrors.stage = 'Required'
         if (!form.expectedCloseDate) newErrors.expectedCloseDate = 'Required'
-        if (form.stage === 'LOST' && !form.lostReason) newErrors.lostReason = 'Lost reason required'
+        const activePipelineId = form.pipelineId ? Number(form.pipelineId) : (deal.pipelineId ?? null)
+        const isLost = isLostStage(form.stage, activePipelineId)
+        if (isLost && !form.lostReason) newErrors.lostReason = 'Lost reason required'
 
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors)
@@ -109,12 +113,13 @@ export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
                 amount: form.amount ? parseFloat(form.amount) : null,
                 currency: form.currency || 'INR',
                 exchangeRate: form.exchangeRate ? parseFloat(form.exchangeRate) : null,
+                pipelineId: activePipelineId,
                 stage: form.stage,
                 expectedCloseDate: form.expectedCloseDate || null,
                 accountId: form.accountId ? Number(form.accountId) : null,
                 contactId: form.contactId ? Number(form.contactId) : null,
-                lostReason: form.stage === 'LOST' ? form.lostReason : null,
-                lostReasonNote: form.stage === 'LOST' ? form.lostReasonNote : null,
+                lostReason: isLost ? form.lostReason : null,
+                lostReasonNote: isLost ? form.lostReasonNote : null,
                 customValues: form.customValues,
             }
             const res = await api.put(`/api/deals/${deal.id}`, payload)
@@ -154,6 +159,26 @@ export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
             {form.currency && form.currency !== 'INR' && (
                 <Input label="Rate to INR" type="number" step="0.0001" value={form.exchangeRate} onChange={setEvent('exchangeRate')} />
             )}
+            {pipelines.length > 0 && (
+                <Select
+                    label="Pipeline *"
+                    value={form.pipelineId}
+                    onChange={e => {
+                        const nextPid = e.target.value
+                        const targetPipe = pipelines.find(p => String(p.id) === String(nextPid))
+                        const pipeStages = [...(targetPipe?.stages || [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+                        const hasCurrentStage = pipeStages.some(s => s.stageKey === form.stage)
+                        setForm(f => ({
+                            ...f,
+                            pipelineId: nextPid,
+                            stage: hasCurrentStage ? f.stage : (pipeStages[0]?.stageKey || f.stage),
+                        }))
+                    }}
+                    required
+                >
+                    {pipelines.map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
+                </Select>
+            )}
             <Select label="Stage *" value={form.stage} onChange={setEvent('stage')} required error={errors.stage}>
                 {stages.map(s => <option key={s.stageKey} value={s.stageKey}>{s.label}</option>)}
             </Select>
@@ -179,7 +204,7 @@ export default function EditDealSlideForm({ open, onClose, deal, onSuccess }) {
                 error={errors.contactId || errors.contact}
             />
 
-            {form.stage === 'LOST' && (
+            {isLostStage(form.stage, form.pipelineId || deal?.pipelineId) && (
                 <>
                     <Input label="Lost Reason *" value={form.lostReason} onChange={setEvent('lostReason')} required error={errors.lostReason} />
                     <Input label="Lost Reason Note" value={form.lostReasonNote} onChange={setEvent('lostReasonNote')} error={errors.lostReasonNote} />

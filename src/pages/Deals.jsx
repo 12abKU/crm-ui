@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { batchSetDealSyncStatuses, fetchActiveErp } from '../store/dealsSlice'
+import { setDealPipelines } from '../store/pipelineSlice'
 import { LOST_DEAL_REASONS, T } from '../constants/theme'
 import { usePipelineStages } from '../hooks/usePipelineStages'
 import TopBar from '../components/TopBar'
@@ -80,7 +81,7 @@ const STAGE_COLUMN_BORDER = {
 }
 
 export default function Deals() {
-    const { getStageLabel, getStageStyle: getPipelineStageStyle } = usePipelineStages()
+    const { getStageLabel, getStageStyle: getPipelineStageStyle, isLostStage } = usePipelineStages('DEAL', selectedPipelineId || null)
     const navigate = useNavigate()
 
     // ── Pagination and Column Cache State Maps ─────────────────
@@ -155,8 +156,28 @@ export default function Deals() {
     const location = useLocation()
     const highlightId = new URLSearchParams(location.search).get('highlight')
 
-    // Ref for holding abort controllers per stage key to prevent race conditions
+    // Ref for holding abort controllers per stage key & board to prevent race conditions
     const abortControllersRef = useRef({})
+    const boardAbortRef = useRef(null)
+    const prevSearchRef = useRef(search)
+
+    const clearBoardState = useCallback(() => {
+        if (boardAbortRef.current) {
+            boardAbortRef.current.abort()
+            boardAbortRef.current = null
+        }
+        Object.values(abortControllersRef.current).forEach(c => c?.abort())
+        abortControllersRef.current = {}
+        if (listAbortRef.current) {
+            listAbortRef.current.abort()
+            listAbortRef.current = null
+        }
+        setDealsByStage({})
+        setPagesByStage({})
+        setTotalPagesByStage({})
+        setStageTotalsByStage({})
+        setListDeals([])
+    }, [])
 
     // ── Load Stage Deals ───────────────────────────────────────
     const loadStageDeals = async (stageKey, page, isAppend = false, currentSearch = '') => {
@@ -243,6 +264,7 @@ export default function Deals() {
                 let data = Array.isArray(r.data) ? r.data : []
                 data = data.filter(p => p.name !== 'Partnership Pipeline')
                 setPipelines(data)
+                dispatch(setDealPipelines(data))
                 if (data.length > 0) {
                     setSelectedPipelineId(prev => (prev && data.some(p => p.id === prev) ? prev : data[0].id))
                 }
@@ -279,11 +301,16 @@ export default function Deals() {
     const loadAllStages = async (currentSearch = '', page = 0) => {
         if (activeStages.length === 0) return
         const stageKeys = activeStages.map(s => s.stageKey)
+        if (boardAbortRef.current) {
+            boardAbortRef.current.abort()
+        }
+        const boardController = new AbortController()
+        boardAbortRef.current = boardController
         Object.keys(abortControllersRef.current).forEach(key => {
             abortControllersRef.current[key]?.abort()
         })
-        setLoadingByStage(prev => {
-            const next = { ...prev }
+        setLoadingByStage(() => {
+            const next = {}
             stageKeys.forEach(k => { next[k] = true })
             return next
         })
@@ -295,7 +322,8 @@ export default function Deals() {
             if (currentSearch.trim()) params.set('search', currentSearch.trim())
             appendFilterParams(params)
 
-            const res = await api.get(`/api/deals/board?${params}`)
+            const res = await api.get(`/api/deals/board?${params}`, { signal: boardController.signal })
+            if (boardAbortRef.current !== boardController) return
             const stagesData = res.data?.stages ?? {}
             const nextDeals = {}
             const nextPages = {}
@@ -327,14 +355,16 @@ export default function Deals() {
             setTotalPagesByStage(nextTotalPages)
             setStageTotalsByStage(nextTotals)
         } catch (err) {
-            if (err.name === 'CanceledError' || err.message === 'canceled') return
+            if (err.name === 'CanceledError' || err.message === 'canceled' || boardController.signal.aborted) return
             stageKeys.forEach(stageKey => loadStageDeals(stageKey, page, false, currentSearch))
         } finally {
-            setLoadingByStage(prev => {
-                const next = { ...prev }
-                stageKeys.forEach(k => { next[k] = false })
-                return next
-            })
+            if (boardAbortRef.current === boardController) {
+                setLoadingByStage(prev => {
+                    const next = { ...prev }
+                    stageKeys.forEach(k => { next[k] = false })
+                    return next
+                })
+            }
         }
     }
 
@@ -380,15 +410,23 @@ export default function Deals() {
         }
     }, [listSize, selectedPipelineId, filters, search, sortOption, appendFilterParams, userId, dispatch])
 
+    // Immediately clear stale cards/totals when switching pipelines so old deals never flash under new columns
+    useEffect(() => {
+        clearBoardState()
+    }, [selectedPipelineId, clearBoardState])
+
     // Trigger loading of stage columns & list view on filter/search/pipeline/view change
     useEffect(() => {
         if (activeStages.length === 0) return
+        const searchChanged = prevSearchRef.current !== search
+        prevSearchRef.current = search
+        const delay = searchChanged ? 300 : 0
         const timer = setTimeout(() => {
             loadAllStages(search, 0)
             if (viewMode === 'list') {
                 loadListDeals(0, false)
             }
-        }, 300)
+        }, delay)
         return () => clearTimeout(timer)
     }, [selectedPipelineId, search, activeStages.length, filters, sortOption, viewMode, listSize])
 
@@ -536,7 +574,9 @@ export default function Deals() {
         if (!form.stage) newErrors.stage = 'Required'
         if (!form.expectedCloseDate) newErrors.expectedCloseDate = 'Required'
         
-        if (form.stage === 'LOST' && !form.lostReason) {
+        const formPipelineId = form.pipelineId || selectedPipelineId
+        const isLostCreate = isLostStage(form.stage, formPipelineId)
+        if (isLostCreate && !form.lostReason) {
             newErrors.lostReason = 'Required'
         }
 
@@ -555,9 +595,9 @@ export default function Deals() {
                 expectedCloseDate: form.expectedCloseDate || null,
                 accountId: form.accountId || null,
                 contactId: form.contactId || null,
-                pipelineId: form.pipelineId || selectedPipelineId,
-                lostReason: form.stage === 'LOST' ? form.lostReason : null,
-                lostReasonNote: form.stage === 'LOST' ? form.lostReasonNote || null : null,
+                pipelineId: formPipelineId,
+                lostReason: isLostCreate ? form.lostReason : null,
+                lostReasonNote: isLostCreate ? form.lostReasonNote || null : null,
                 customValues: form.customValues || {},
             })
             setOpen(false)
@@ -701,7 +741,7 @@ export default function Deals() {
 
         setDraggingId(null); setOverStage(null); dragDeal.current = null
 
-        if (stage?.toUpperCase() === 'LOST' && !deal.lostReason) {
+        if (isLostStage(stage, selectedPipelineId) && !deal.lostReason) {
             setLostMove({ deal, stage })
             return
         }
@@ -1076,7 +1116,7 @@ export default function Deals() {
                                     <EmptyTableRow colSpan={7} message="No deals match the current filters." />
                                 ) : (
                                     listDeals.map(deal => {
-                                        const st = getStageStyle(deal.stage)
+                                        const st = getStageStyle(deal.stage, deal.pipelineId)
                                         return (
                                             <tr
                                                 key={deal.id}
@@ -1087,7 +1127,7 @@ export default function Deals() {
                                                 <td className="py-3 px-4 text-sm font-bold" style={{ color: T.textPrimary }}>{deal.title}</td>
                                                 <td className="py-3 px-4">
                                                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style={{ background: st.badgeBg, color: st.badgeColor }}>
-                                                        {getStageLabel(deal.stage)}
+                                                        {getStageLabel(deal.stage, deal.pipelineId)}
                                                     </span>
                                                 </td>
                                                 <td className="py-3 px-4 text-xs font-extrabold" style={{ color: T.primary }}>
@@ -1382,7 +1422,7 @@ export default function Deals() {
                     ))}
                 </Select>
 
-                {form.stage === 'LOST' && (
+                {isLostStage(form.stage, form.pipelineId || selectedPipelineId) && (
                     <>
                         <Select label="Lost Reason *" value={form.lostReason} onChange={setEvent('lostReason')} required error={errors.lostReason}>
                             {LOST_DEAL_REASONS.map(reason => <option key={reason} value={reason}>{reason}</option>)}
@@ -1430,7 +1470,11 @@ export default function Deals() {
                     initialTab={new URLSearchParams(location.search).get('tab')}
                     onDealUpdated={(updated) => {
                         if (updated) {
-                            updateDealInStage(updated.id, updated)
+                            if (selectedPipelineId && updated.pipelineId && String(updated.pipelineId) !== String(selectedPipelineId)) {
+                                loadAllStages(search, 0)
+                            } else {
+                                updateDealInStage(updated.id, updated)
+                            }
                             if (selectedDeal && selectedDeal.id === updated.id) {
                                 setSelectedDeal(prev => ({ ...prev, ...updated }))
                             }
@@ -1489,7 +1533,7 @@ export default function Deals() {
                     onClose={() => setEditModalDeal(null)}
                     onSuccess={(updated) => {
                         profileCache.delete(`${getCachePrefix()}:${updated.id}`)
-                        loadStageDeals(updated.stage || 'NEW', 0, false, search)
+                        loadAllStages(search, 0)
                         if (selectedDeal && selectedDeal.id === updated.id) {
                             setSelectedDeal(updated)
                         }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { T } from '../../constants/theme'
 import api, { extractApiErrorMessage } from '../../api'
 import { useDispatch } from 'react-redux'
-import { setDealStages, setLeadStages } from '../../store/pipelineSlice'
+import { setDealPipelines, setLeadPipelines } from '../../store/pipelineSlice'
 import { useDialog } from '../../contexts/DialogContext'
 import AppIcon from '../ui/AppIcon'
 
@@ -57,9 +57,8 @@ export default function PipelineSettings() {
 
     const syncReduxForType = (type, list) => {
         if (!Array.isArray(list) || list.length === 0) return
-        const firstStages = [...(list[0].stages || [])].sort((a, b) => a.displayOrder - b.displayOrder)
-        if (type === 'DEAL') dispatch(setDealStages(firstStages))
-        else dispatch(setLeadStages(firstStages))
+        if (type === 'DEAL') dispatch(setDealPipelines(list))
+        else dispatch(setLeadPipelines(list))
         window.dispatchEvent(new Event('crm-pipelines-updated'))
     }
 
@@ -591,7 +590,7 @@ export default function PipelineSettings() {
                                             />
                                         </div>
 
-                                        <div className="col-span-4">
+                                        <div className="col-span-4 flex flex-col gap-1">
                                             <input
                                                 type="text"
                                                 required
@@ -600,6 +599,17 @@ export default function PipelineSettings() {
                                                 className="crm-input w-full text-xs font-bold"
                                                 placeholder="Stage Label"
                                             />
+                                            {activeTab === 'DEAL' && (
+                                                Number(stage.probability) >= 100 || stage.stageKey === 'WON' || stage.stageKey === 'CLOSED_WON' ? (
+                                                    <span className="text-[9.5px] font-extrabold text-emerald-500 uppercase tracking-wider">
+                                                        Won Stage · Triggers ERP / Tally Sync
+                                                    </span>
+                                                ) : (Number(stage.probability) === 0 || stage.stageKey === 'LOST' || stage.stageKey === 'CLOSED_LOST') ? (
+                                                    <span className="text-[9.5px] font-extrabold text-red-400 uppercase tracking-wider">
+                                                        Lost Stage
+                                                    </span>
+                                                ) : null
+                                            )}
                                         </div>
 
                                         <div className="col-span-2">

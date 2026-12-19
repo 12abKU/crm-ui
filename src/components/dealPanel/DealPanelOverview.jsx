@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { T } from '../../constants/theme'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
@@ -24,10 +24,14 @@ const InfoCard = ({ label, children }) => (
 )
 
 export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEdit, leadInfo, onOpenQuoteTab, onDealUpdated }) {
-    const { stages, getStageLabel, getStageStyle } = usePipelineStages()
+    const { stages, getStageLabel, getStageStyle, isLostStage } = usePipelineStages('DEAL', deal?.pipelineId || null)
     const activeErp = useSelector(state => state.deals?.activeErp || 'NONE')
     const effectiveErp = (deal.activeErp || deal.erpProvider || (activeErp !== 'NONE' ? activeErp : (deal.busySyncStatus && deal.busySyncStatus !== 'NONE' ? 'BUSY_ERP' : (deal.tallySyncStatus && deal.tallySyncStatus !== 'NONE' ? 'TALLY_PRIME' : 'NONE')))).toUpperCase()
     const [stage, setStage] = useState(deal.stage)
+
+    useEffect(() => {
+        setStage(deal.stage)
+    }, [deal?.id, deal?.stage])
     const [lostDetails, setLostDetails] = useState({
         lostReason: deal.lostReason,
         lostReasonNote: deal.lostReasonNote,
@@ -56,6 +60,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
             const r = await api.put(`/api/deals/${deal.id}`, {
                 title: deal.title,
                 amount: deal.amount,
+                pipelineId: deal.pipelineId ?? null,
                 stage: newStage,
                 expectedCloseDate: deal.expectedCloseDate,
                 accountId: deal.account?.id || null,
@@ -70,6 +75,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                 lostAt: r.data.lostAt,
             })
             setPendingLostStage(null)
+            onDealUpdated?.(r.data)
         } catch (err) {
             setStageError(extractApiErrorMessage(err))
         } finally {
@@ -78,7 +84,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
     }
 
     const handleStageChange = async (newStage) => {
-        if (newStage === 'LOST' && !lostDetails.lostReason) {
+        if (isLostStage(newStage, deal?.pipelineId) && !lostDetails.lostReason) {
             setPendingLostStage(newStage)
             return
         }
@@ -89,7 +95,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
         ? `${deal.contact.firstName} ${deal.contact.lastName}`
         : 'No value'
 
-    const currentStyle = getStageStyle(stage)
+    const currentStyle = getStageStyle(stage, deal?.pipelineId)
 
     return (
         <div className="px-6 py-5 flex flex-col gap-5">
@@ -111,7 +117,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                         <p className="text-[10px] font-black uppercase tracking-widest"
                             style={{ color: currentStyle.accent }}>Current Stage</p>
                         <p className="text-base font-black mt-0.5" style={{ color: currentStyle.badgeColor }}>
-                            {getStageLabel(stage)}
+                            {getStageLabel(stage, deal?.pipelineId)}
                         </p>
                     </div>
                 </div>
@@ -183,7 +189,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
                     </p>
                     <div className="flex flex-wrap gap-2">
                         {stages.map(s => {
-                            const ss = getStageStyle(s.stageKey)
+                            const ss = getStageStyle(s.stageKey, deal?.pipelineId)
                             const isActive = stage === s.stageKey
                             return (
                                 <button key={s.stageKey} disabled={saving}
@@ -208,7 +214,7 @@ export default function DealPanelOverview({ deal, isAgent, isAssignedToMe, canEd
             )}
 
             {/* ── Created by (unchanged logic) ─────────── */}
-            {stage === 'LOST' && lostDetails.lostReason && (
+            {isLostStage(stage, deal?.pipelineId) && lostDetails.lostReason && (
                 <div className="p-4 rounded-xl flex flex-col gap-2"
                     style={{ background: T.errorDim, border: `1px solid ${T.error}30` }}>
                     <div className="flex items-center gap-2">

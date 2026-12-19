@@ -51,7 +51,7 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     })
 
     const dispatch = useDispatch()
-    const { getStageLabel } = usePipelineStages()
+    const { getStageLabel, isWonStage } = usePipelineStages('DEAL', deal?.pipelineId || null)
     const role = useSelector(state => state.auth?.role)
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
@@ -120,13 +120,8 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
         || (Array.isArray(deal?.lineItems) && deal.lineItems.length > 0)
         || (Array.isArray(deal?.items) && deal.items.length > 0)
 
-    const isDealWon = (stage) => {
-        if (!stage) return false
-        const s = String(stage).trim().toUpperCase().replace(/[\s_-]+/g, '')
-        return s === 'WON' || s === 'CLOSEDWON'
-    }
-    const dealWon = isDealWon(deal.stage)
-    const stageDisplay = getStageLabel(deal.stage) || deal.stage || 'Open'
+    const dealWon = isWonStage(deal.stage, deal?.pipelineId)
+    const stageDisplay = getStageLabel(deal.stage, deal?.pipelineId) || deal.stage || 'Open'
 
     const liveSyncStatus = reduxSync?.tallySyncStatus || deal.tallySyncStatus
     const liveSO = reduxSync?.tallySalesOrderNo ?? deal.tallySalesOrderNo
