@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
 import { T } from '../../constants/theme'
 import { companyIntegrationsAPI } from '../../api/integrations'
@@ -21,6 +22,17 @@ const CRM_MAP_FIELDS = [
 export default function CompanyChannelsAndMasterSection({ integrations, onUpdated, mode = 'all', inboundWebhookUrl }) {
     const role = useSelector((s) => s.auth?.role)
     const isCompanyAdmin = role === 'COMPANY_SUPER_ADMIN' || role === 'ADMIN'
+
+    const [searchParams] = useSearchParams()
+    const targetSection = searchParams.get('section')
+
+    useEffect(() => {
+        if (!targetSection) return
+        const el = document.getElementById(`channel-${targetSection}`)
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+    }, [targetSection])
 
     const [google, setGoogle] = useState({
         clientId: integrations?.googleClientId || '',
@@ -170,7 +182,15 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
                 <>
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                         {/* Google / Gmail */}
-                        <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
+                        <div
+                            id="channel-gmail"
+                            className="rounded-2xl border p-5 space-y-4 transition-all"
+                            style={{
+                                background: T.surface,
+                                borderColor: targetSection === 'gmail' ? T.primary : T.border,
+                                boxShadow: targetSection === 'gmail' ? `0 0 0 1px ${T.primary}` : undefined,
+                            }}
+                        >
                             <div className="flex items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
                                 <div>
                                     <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>
@@ -308,7 +328,15 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
                         </div>
 
                         {/* WhatsApp Business Cloud API */}
-                        <div className="rounded-2xl border p-5 space-y-4" style={{ background: T.surface, borderColor: T.border }}>
+                        <div
+                            id="channel-whatsapp"
+                            className="rounded-2xl border p-5 space-y-4 transition-all"
+                            style={{
+                                background: T.surface,
+                                borderColor: targetSection === 'whatsapp' ? T.primary : T.border,
+                                boxShadow: targetSection === 'whatsapp' ? `0 0 0 1px ${T.primary}` : undefined,
+                            }}
+                        >
                             <div className="flex items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: T.borderSubtle }}>
                                 <div>
                                     <h3 className="text-sm font-black" style={{ color: T.textPrimary }}>

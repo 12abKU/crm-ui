@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
     IconPlug,
     IconCopy,
@@ -82,7 +83,9 @@ const INTEGRATION_TABS = [
 ]
 
 export default function CompanyIntegrationsSettings() {
-    const [activeTab, setActiveTab] = useState('sources')
+    const [searchParams, setSearchParams] = useSearchParams()
+    const tabParam = searchParams.get('tab')
+    const activeTab = INTEGRATION_TABS.some((tab) => tab.id === tabParam) ? tabParam : 'sources'
     const [loading, setLoading] = useState(true)
     const [integrations, setIntegrations] = useState({
         webhookApiKey: '',
@@ -342,7 +345,7 @@ export default function CompanyIntegrationsSettings() {
                             <button
                                 key={tab.id}
                                 type="button"
-                                onClick={() => setActiveTab(tab.id)}
+                                onClick={() => setSearchParams({ tab: tab.id }, { replace: true })}
                                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0"
                                 style={{
                                     background: active ? T.primary : 'transparent',

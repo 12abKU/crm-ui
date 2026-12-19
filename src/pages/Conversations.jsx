@@ -678,7 +678,7 @@ export default function Conversations() {
                                 </div>
                             ) : gmailStatus?.oauthConfigured === false ? (
                                 isAdminUser ? (
-                                    <button onClick={() => navigate('/integrations?tab=channels')}
+                                    <button onClick={() => navigate('/integrations?tab=channels&section=gmail')}
                                         className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-[12px] font-bold transition-all"
                                         style={{ background: T.primaryDim, color: T.primary }}>
                                         <AppIcon name="settings" className="text-[14px]" />
@@ -919,7 +919,7 @@ export default function Conversations() {
                                                 </div>
                                                 {gmailStatus?.oauthConfigured === false ? (
                                                     isAdminUser && (
-                                                        <button onClick={() => navigate('/integrations?tab=channels')}
+                                                        <button onClick={() => navigate('/integrations?tab=channels&section=gmail')}
                                                             className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
                                                             Configure Keys
                                                         </button>
@@ -990,7 +990,7 @@ export default function Conversations() {
                                                 <button
                                                     onClick={() => {
                                                         if (gmailStatus?.oauthConfigured === false) {
-                                                            if (isAdminUser) navigate('/integrations?tab=channels')
+                                                            if (isAdminUser) navigate('/integrations?tab=channels&section=gmail')
                                                         } else if (gmailStatus?.canConnectOwn !== false) {
                                                             connectGmail()
                                                         }
@@ -1047,7 +1047,7 @@ export default function Conversations() {
                                                     </span>
                                                 </div>
                                                 {isAdminUser && (
-                                                    <button onClick={() => navigate('/integrations?tab=channels')}
+                                                    <button onClick={() => navigate('/integrations?tab=channels&section=whatsapp')}
                                                         className="font-bold shrink-0 hover:underline" style={{ color: T.primary }}>
                                                         Configure WhatsApp
                                                     </button>
@@ -1075,7 +1075,7 @@ export default function Conversations() {
                                                 </p>
                                                 {isAdminUser && (
                                                     <button
-                                                        onClick={() => navigate('/integrations?tab=channels')}
+                                                        onClick={() => navigate('/integrations?tab=channels&section=whatsapp')}
                                                         className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-bold mt-2"
                                                         style={{ background: T.primaryDim, color: T.primary }}>
                                                         <AppIcon name="settings" className="text-[14px]" />
