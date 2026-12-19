@@ -3,6 +3,7 @@ import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
 import { T } from '../../constants/theme'
 import AppIcon from '../ui/AppIcon'
+import SearchableSelect from '../SearchableSelect'
 
 /**
  * Displays ERP ledger existence status for a CRM Account and lets users create
@@ -137,7 +138,12 @@ export default function ErpAccountLedgerBanner({
                     phone: form.phone,
                 })
                 setSuccessMsg(`Linked "${form.ledgerName}" to BUSY ERP.`)
-            } else if (mode === 'LINK' && form.selectedExisting) {
+            } else if (mode === 'LINK') {
+                if (!form.selectedExisting) {
+                    setErrorMsg(`Please select an existing ledger from ${erpName} first.`)
+                    setSubmitting(false)
+                    return
+                }
                 await tallyAPI.linkAccountLedger(accountId, { ledgerName: form.selectedExisting })
                 setSuccessMsg(`Linked account to existing Tally ledger "${form.selectedExisting}".`)
             } else {
@@ -281,19 +287,18 @@ export default function ErpAccountLedgerBanner({
                                 <label className="block text-[10px] font-black uppercase tracking-wider mb-1" style={{ color: T.textMuted }}>
                                     Select Existing Tally Sundry Debtor Ledger *
                                 </label>
-                                <select
+                                <SearchableSelect
                                     value={form.selectedExisting}
-                                    onChange={e => setForm(f => ({ ...f, selectedExisting: e.target.value }))}
-                                    required
-                                    className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
-                                    style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}>
-                                    <option value="">-- Choose ledger from {erpName} --</option>
-                                    {availableLedgers.map(name => (
-                                        <option key={name} value={name}>{name}</option>
-                                    ))}
-                                </select>
+                                    onChange={val => setForm(f => ({ ...f, selectedExisting: val }))}
+                                    options={availableLedgers.map(name => ({ id: name, label: name }))}
+                                    placeholder={`-- Choose ledger from ${erpName} --`}
+                                    searchPlaceholder={`Search ${availableLedgers.length} Tally ledgers...`}
+                                    maxItems={100}
+                                    fullWidth
+                                    compact
+                                />
                             </div>
-                            <button type="submit" disabled={submitting}
+                            <button type="submit" disabled={submitting || !form.selectedExisting}
                                 className="px-4 py-2 rounded-xl text-xs font-extrabold text-white cursor-pointer disabled:opacity-50"
                                 style={{ background: T.primary }}>
                                 {submitting ? 'Linking...' : 'Link Existing Ledger'}
