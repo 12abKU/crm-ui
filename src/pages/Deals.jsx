@@ -81,8 +81,10 @@ const STAGE_COLUMN_BORDER = {
 }
 
 export default function Deals() {
-    const { getStageLabel, getStageStyle: getPipelineStageStyle, isLostStage } = usePipelineStages('DEAL', selectedPipelineId || null)
     const navigate = useNavigate()
+    const [pipelines, setPipelines] = useState([])
+    const [selectedPipelineId, setSelectedPipelineId] = useState(null)
+    const { getStageLabel, getStageStyle: getPipelineStageStyle, isLostStage } = usePipelineStages('DEAL', selectedPipelineId || null)
 
     // ── Pagination and Column Cache State Maps ─────────────────
     const [dealsByStage, setDealsByStage] = useState({})
@@ -108,8 +110,6 @@ export default function Deals() {
     const highlightRef = useRef(null)
 
     // Pipeline & Filters states
-    const [pipelines, setPipelines] = useState([])
-    const [selectedPipelineId, setSelectedPipelineId] = useState(null)
     const [viewMode, setViewMode] = useState('kanban') // 'kanban' | 'list'
     const [showFilters, setShowFilters] = useState(false)
     const [filters, setFilters] = useState(EMPTY_FILTERS)
