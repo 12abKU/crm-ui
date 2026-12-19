@@ -296,6 +296,7 @@ function ComposePanel({ contact, replyTo, onSent, onClose }) {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function Conversations() {
+    const { confirm } = useDialog()
     const navigate = useNavigate()
     const { entitlements, role } = useSelector(state => state.auth)
     const isAdminUser = role === 'ADMIN' || role === 'COMPANY_SUPER_ADMIN' || role === 'SUPER_ADMIN'
@@ -521,8 +522,20 @@ export default function Conversations() {
     }
 
     const disconnect = async () => {
+        const ok = await confirm({
+            title: 'Disconnect Gmail Account',
+            message: `Disconnect ${gmailStatus?.email || 'your Gmail account'}? You will need to sign in with Google again to send or sync emails from this account.`,
+            confirmText: 'Disconnect',
+            confirmColor: '#DC2626',
+        })
+        if (!ok) return
         await api.delete('/api/gmail/disconnect')
-        setGmailStatus({ connected: false })
+        const statusRes = await api.get('/api/gmail/status').catch(() => null)
+        setGmailStatus(statusRes?.data ?? {
+            connected: false,
+            oauthConfigured: gmailStatus?.oauthConfigured,
+            canConnectOwn: gmailStatus?.canConnectOwn,
+        })
         if (selectedContact) fetchEmails(selectedContact)
     }
 
