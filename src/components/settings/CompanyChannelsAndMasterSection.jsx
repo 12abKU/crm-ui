@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'react-hot-toast'
+import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { T } from '../../constants/theme'
 import { companyIntegrationsAPI } from '../../api/integrations'
 import api, { extractApiErrorMessage } from '../../api'
@@ -43,6 +44,7 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
     })
     const [savingGoogle, setSavingGoogle] = useState(false)
     const [connectingGmail, setConnectingGmail] = useState(false)
+    const [showGoogleSecret, setShowGoogleSecret] = useState(false)
 
     const [whatsapp, setWhatsapp] = useState({
         phoneNumberId: integrations?.whatsappPhoneNumberId || '',
@@ -51,6 +53,8 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
         verifyToken: integrations?.whatsappVerifyToken || '',
     })
     const [savingWhatsapp, setSavingWhatsapp] = useState(false)
+    const [showWhatsappSecret, setShowWhatsappSecret] = useState(false)
+    const [revealingChannel, setRevealingChannel] = useState(null)
 
     const [notify, setNotify] = useState({
         emailEnabled: Boolean(integrations?.leadNotifyEmailEnabled),
@@ -77,12 +81,49 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
         }
     }
 
+    const toggleSecretVisibility = async (channel) => {
+        const isGoogle = channel === 'google'
+        const isShown = isGoogle ? showGoogleSecret : showWhatsappSecret
+        const setShown = isGoogle ? setShowGoogleSecret : setShowWhatsappSecret
+        const currentValue = isGoogle ? google.clientSecret : whatsapp.accessToken
+        const isConfigured = isGoogle ? integrations?.googleConfigured : integrations?.whatsappConfigured
+
+        if (isShown) {
+            setShown(false)
+            return
+        }
+        if (currentValue) {
+            setShown(true)
+            return
+        }
+        if (!isConfigured || !isCompanyAdmin) {
+            setShown(true)
+            return
+        }
+        setRevealingChannel(channel)
+        try {
+            const res = await companyIntegrationsAPI.revealSecret(channel)
+            const secret = res.data?.secret || ''
+            if (isGoogle) {
+                setGoogle((p) => ({ ...p, clientSecret: secret }))
+            } else {
+                setWhatsapp((p) => ({ ...p, accessToken: secret }))
+            }
+            setShown(true)
+        } catch (err) {
+            toast.error(extractApiErrorMessage(err, 'Failed to reveal saved secret'))
+        } finally {
+            setRevealingChannel(null)
+        }
+    }
+
     const saveGoogle = async () => {
         setSavingGoogle(true)
         try {
             const res = await companyIntegrationsAPI.updateGoogle(google)
             onUpdated?.(res.data)
             setGoogle((p) => ({ ...p, clientSecret: '' }))
+            setShowGoogleSecret(false)
             toast.success('Company Gmail / Google OAuth keys saved')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to save Google keys'))
@@ -103,6 +144,7 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
                 gmailSharedEnabled: res.data?.gmailSharedEnabled ?? true,
                 gmailAllowMemberConnect: res.data?.gmailAllowMemberConnect ?? true,
             })
+            setShowGoogleSecret(false)
             toast.success('Company Google keys cleared')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to clear Google keys'))
@@ -128,6 +170,7 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
             const res = await companyIntegrationsAPI.updateWhatsapp(whatsapp)
             onUpdated?.(res.data)
             setWhatsapp((p) => ({ ...p, accessToken: '' }))
+            setShowWhatsappSecret(false)
             toast.success('Company WhatsApp Cloud API keys saved')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to save WhatsApp keys'))
@@ -142,6 +185,7 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
             const res = await companyIntegrationsAPI.clearWhatsapp()
             onUpdated?.(res.data)
             setWhatsapp({ phoneNumberId: '', businessAccountId: '', accessToken: '', verifyToken: '' })
+            setShowWhatsappSecret(false)
             toast.success('Company WhatsApp keys cleared')
         } catch (err) {
             toast.error(extractApiErrorMessage(err, 'Failed to clear WhatsApp keys'))
@@ -225,16 +269,37 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Client Secret</label>
-                                    <input
-                                        type="password"
-                                        disabled={!isCompanyAdmin}
-                                        value={google.clientSecret}
-                                        onChange={(e) => setGoogle((p) => ({ ...p, clientSecret: e.target.value }))}
-                                        placeholder={integrations?.googleConfigured ? '•••••••• (leave blank to keep existing)' : 'Google Client Secret'}
-                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                    />
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>Client Secret</label>
+                                        {integrations?.googleConfigured && (
+                                            <span className="text-[10px] font-semibold" style={{ color: '#10B981' }}>
+                                                Saved on server (encrypted)
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="relative">
+                                        <input
+                                            type={showGoogleSecret ? 'text' : 'password'}
+                                            disabled={!isCompanyAdmin}
+                                            value={google.clientSecret}
+                                            onChange={(e) => setGoogle((p) => ({ ...p, clientSecret: e.target.value }))}
+                                            placeholder={integrations?.googleConfigured ? 'Saved — click eye to reveal or type new secret' : 'Google Client Secret'}
+                                            className="w-full px-3 py-2 pr-10 rounded-xl border text-xs font-mono outline-none"
+                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                        />
+                                        {isCompanyAdmin && (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSecretVisibility('google')}
+                                                disabled={revealingChannel === 'google'}
+                                                title={showGoogleSecret ? 'Hide Client Secret' : 'Show Client Secret'}
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg cursor-pointer opacity-75 hover:opacity-100 disabled:opacity-40"
+                                                style={{ color: T.textSecondary }}
+                                            >
+                                                {showGoogleSecret ? <IconEyeOff size={15} /> : <IconEye size={15} />}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                                 <div>
                                     <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>OAuth Redirect URI</label>
@@ -383,16 +448,37 @@ export default function CompanyChannelsAndMasterSection({ integrations, onUpdate
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>System User Access Token</label>
-                                    <input
-                                        type="password"
-                                        disabled={!isCompanyAdmin}
-                                        value={whatsapp.accessToken}
-                                        onChange={(e) => setWhatsapp((p) => ({ ...p, accessToken: e.target.value }))}
-                                        placeholder={integrations?.whatsappConfigured ? '•••••••• (keep existing)' : 'System User Access Token'}
-                                        className="w-full px-3 py-2 rounded-xl border text-xs font-mono outline-none"
-                                        style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
-                                    />
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                        <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: T.textMuted }}>System User Access Token</label>
+                                        {integrations?.whatsappConfigured && (
+                                            <span className="text-[10px] font-semibold" style={{ color: '#10B981' }}>
+                                                Saved on server (encrypted)
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="relative">
+                                        <input
+                                            type={showWhatsappSecret ? 'text' : 'password'}
+                                            disabled={!isCompanyAdmin}
+                                            value={whatsapp.accessToken}
+                                            onChange={(e) => setWhatsapp((p) => ({ ...p, accessToken: e.target.value }))}
+                                            placeholder={integrations?.whatsappConfigured ? 'Saved — click eye to reveal or type new token' : 'System User Access Token'}
+                                            className="w-full px-3 py-2 pr-10 rounded-xl border text-xs font-mono outline-none"
+                                            style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
+                                        />
+                                        {isCompanyAdmin && (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleSecretVisibility('whatsapp')}
+                                                disabled={revealingChannel === 'whatsapp'}
+                                                title={showWhatsappSecret ? 'Hide Access Token' : 'Show Access Token'}
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg cursor-pointer opacity-75 hover:opacity-100 disabled:opacity-40"
+                                                style={{ color: T.textSecondary }}
+                                            >
+                                                {showWhatsappSecret ? <IconEyeOff size={15} /> : <IconEye size={15} />}
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className="text-[11px] font-bold uppercase tracking-wider block mb-1" style={{ color: T.textMuted }}>Webhook Verify Token</label>

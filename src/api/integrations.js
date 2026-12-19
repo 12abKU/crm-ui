@@ -23,6 +23,7 @@ export const companyIntegrationsAPI = {
     clearGoogle: () => api.delete('/api/company/integrations/google'),
     updateWhatsapp: (data) => api.put('/api/company/integrations/whatsapp', data),
     clearWhatsapp: () => api.delete('/api/company/integrations/whatsapp'),
+    revealSecret: (channel) => api.get(`/api/company/integrations/secrets/${channel}`),
     updateLeadNotifications: (data) => api.put('/api/company/integrations/lead-notifications', data),
     updateLeadMapper: (mapping) => api.put('/api/company/integrations/lead-mapper', mapping),
     getQueueStatus: () => api.get('/api/company/integrations/queue-status'),
