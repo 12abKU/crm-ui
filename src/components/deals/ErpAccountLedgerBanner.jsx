@@ -329,7 +329,7 @@ export default function ErpAccountLedgerBanner({
                                         type="text"
                                         value={form.gstin}
                                         onChange={e => setForm(f => ({ ...f, gstin: e.target.value.toUpperCase() }))}
-                                        placeholder="27AABCM1234F1Z5"
+                                        placeholder="Enter 15-digit GSTIN"
                                         maxLength={15}
                                         className="w-full px-3 py-2 rounded-xl border text-xs uppercase outline-none"
                                         style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
@@ -343,7 +343,7 @@ export default function ErpAccountLedgerBanner({
                                         type="text"
                                         value={form.stateName}
                                         onChange={e => setForm(f => ({ ...f, stateName: e.target.value }))}
-                                        placeholder="Maharashtra"
+                                        placeholder="Enter state name"
                                         className="w-full px-3 py-2 rounded-xl border text-xs outline-none"
                                         style={{ background: T.surfaceRaised, borderColor: T.border, color: T.textPrimary }}
                                     />

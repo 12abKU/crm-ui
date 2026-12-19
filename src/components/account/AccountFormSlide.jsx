@@ -224,7 +224,7 @@ function AccountFormSlideInner({ open, onClose, initialData, onSaved, onViewDupl
                         label="GSTIN (Optional)"
                         value={form.gstin}
                         onChange={e => handleGstinChange(e.target.value)}
-                        placeholder="e.g. 23AABCV3901P1Z3"
+                        placeholder="Enter 15-digit GSTIN"
                         maxLength={15}
                         error={errors.gstin}
                     />
