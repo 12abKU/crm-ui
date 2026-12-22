@@ -211,7 +211,7 @@ export default function PlatformBridgeFleetPanel({ onSummaryChange }) {
                                 Cross-Tenant Bridge Registry
                             </h3>
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: T.primaryDim, color: T.primary }}>
-                                Latest v{summary.latestAgentVersion || '2.1.0-java'}
+                                Latest v{summary.latestAgentVersion || '2.1.1-java'}
                             </span>
                         </div>
                         <p className="text-xs mt-1" style={{ color: T.textMuted }}>
