@@ -27,6 +27,7 @@ function formatHeartbeat(ts) {
  */
 export default function ErpBridgeTelemetryBar({ provider = 'TALLY_PRIME', config, onCommandSent }) {
     const [busyCmd, setBusyCmd] = useState(null)
+    const [showLogs, setShowLogs] = useState(false)
     if (!config) return null
 
     const isBusy = provider === 'BUSY_ERP'
@@ -42,6 +43,7 @@ export default function ErpBridgeTelemetryBar({ provider = 'TALLY_PRIME', config
         try {
             await apiClient.sendBridgeCommand(cmd)
             toast.success(`${label} command queued for desktop bridge`)
+            if (cmd === 'FETCH_LOGS') setShowLogs(true)
             if (onCommandSent) onCommandSent(cmd)
         } catch (err) {
             toast.error(err?.userMessage || err?.response?.data?.message || `Failed to queue ${label}`)
@@ -161,6 +163,27 @@ export default function ErpBridgeTelemetryBar({ provider = 'TALLY_PRIME', config
 
                     <button
                         type="button"
+                        onClick={() => sendCommand('FETCH_LOGS', 'Fetch Bridge Logs')}
+                        disabled={Boolean(busyCmd)}
+                        className="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50 transition"
+                        style={{ background: T.surface, borderColor: T.border, color: T.textPrimary }}
+                    >
+                        <AppIcon name="description" className="text-[13px]" />
+                        Fetch Logs
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setShowLogs(v => !v)}
+                        className="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                        style={{ background: T.surface, borderColor: T.border, color: T.textSecondary }}
+                    >
+                        <AppIcon name={showLogs ? 'expand_less' : 'expand_more'} className="text-[13px]" />
+                        {showLogs ? 'Hide Logs' : 'View Logs'}
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={() => sendCommand('SELF_UPDATE', 'OTA Self-Update')}
                         disabled={Boolean(busyCmd)}
                         className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50 transition"
@@ -175,6 +198,26 @@ export default function ErpBridgeTelemetryBar({ provider = 'TALLY_PRIME', config
                     </button>
                 </div>
             </div>
+
+            {showLogs && (
+                <div className="mt-1 rounded-xl border overflow-hidden" style={{ borderColor: T.border, background: '#0b1220' }}>
+                    <div className="px-3 py-1.5 flex items-center justify-between border-b text-[10px] font-bold uppercase tracking-wider" style={{ borderColor: 'rgba(148,163,184,0.2)', color: '#94a3b8' }}>
+                        <span>Desktop bridge.log tail {config.lastLogUpdatedAt ? `(Updated ${formatHeartbeat(config.lastLogUpdatedAt)})` : ''}</span>
+                        {onCommandSent && (
+                            <button
+                                type="button"
+                                onClick={() => onCommandSent('REFRESH')}
+                                className="text-[10px] font-bold text-sky-400 hover:underline cursor-pointer"
+                            >
+                                Refresh View
+                            </button>
+                        )}
+                    </div>
+                    <pre className="p-3 text-[11px] leading-relaxed font-mono overflow-x-auto max-h-56 whitespace-pre-wrap break-words" style={{ color: '#e2e8f0' }}>
+                        {config.lastLogTail || 'No desktop log uploaded yet. Click "Fetch Logs" (bridge uploads its latest bridge.log automatically on errors or when requested).'}
+                    </pre>
+                </div>
+            )}
         </div>
     )
 }

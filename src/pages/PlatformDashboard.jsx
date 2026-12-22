@@ -9,6 +9,7 @@ import CompanyDetail from '../components/platform/CompanyDetail'
 import CompaniesTable from '../components/platform/CompaniesTable'
 import ExpiringTrialsBanner from '../components/platform/ExpiringTrialsBanner'
 import PlatformPlanCatalogPanel from '../components/platform/PlatformPlanCatalogPanel'
+import PlatformBridgeFleetPanel from '../components/platform/PlatformBridgeFleetPanel'
 import { AddCompanyModal } from '../components/platform/CompanyModals'
 import AppIcon from '../components/ui/AppIcon'
 
@@ -492,6 +493,8 @@ export default function PlatformDashboard() {
                 )}
 
                 <PlatformPlanCatalogPanel />
+
+                <PlatformBridgeFleetPanel />
 
                 <ExpiringTrialsBanner trials={expiringTrials} onManage={loadCompanyDetail} />
 
