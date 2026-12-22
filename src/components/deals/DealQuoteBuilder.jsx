@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
+import manufacturingAPI from '../../api/manufacturing'
 import { fetchTallyConnectionStatus, fetchBusyConnectionStatus } from '../../store/dealsSlice'
 import {
     checkGodownAvailability,
@@ -92,6 +93,8 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const pdfUnlocked = isFeatureUnlockedStrict(entitlements, 'pdfReports', role)
+    const reorderUnlocked = isFeatureUnlockedStrict(entitlements, 'manufacturingReorder', role)
+    const [atpMap, setAtpMap] = useState({})
     const companyId = useSelector(state => state.auth?.companyId || localStorage.getItem('companyId') || '')
     const tallyConnection = useSelector(state => state.deals?.tallyConnection || {})
     const busyConnection = useSelector(state => state.deals?.busyConnection || {})
@@ -499,6 +502,36 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
     // Calculations & aggregation (line-by-line GST prevents mixed-rate drift)
     const buyerGstin = deal?.account?.gstin || ''
     const buyerStateCode = deal?.account?.stateCode || ''
+    const atpSignature = lineItems.map(i => `${i.itemName || ''}:${i.quantity || 0}`).join('|')
+
+    useEffect(() => {
+        if (!reorderUnlocked || !atpSignature) return
+        const itemsPayload = lineItems
+            .filter(i => i.itemName && i.itemName.trim())
+            .map(i => ({ itemName: i.itemName.trim(), quantity: Number(i.quantity) || 1 }))
+        if (itemsPayload.length === 0) return
+        let cancelled = false
+        const timer = setTimeout(() => {
+            manufacturingAPI.checkAtp(deal?.account?.id, itemsPayload)
+                .then(res => {
+                    if (cancelled) return
+                    const map = {}
+                    for (const c of (res?.checks || [])) {
+                        if (c?.itemName) map[c.itemName.trim().toLowerCase()] = c
+                    }
+                    setAtpMap(map)
+                })
+                .catch(() => {})
+        }, 300)
+        return () => {
+            cancelled = true
+            clearTimeout(timer)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [reorderUnlocked, deal?.account?.id, atpSignature])
+
+    const activeAtpMap = reorderUnlocked && atpSignature ? atpMap : {}
+
     const computedRows = lineItems.map(item => {
         const { gross, discount, taxable } = computeLineItemAmounts(
             Number(item.quantity) || 0,
@@ -524,6 +557,7 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
             discount,
             taxable,
             availability,
+            atpInfo: activeAtpMap[(item.itemName || '').trim().toLowerCase()] || null,
         }
     })
 
@@ -1145,6 +1179,45 @@ export default function DealQuoteBuilder({ deal, onQuoteSaved, onDealUpdated, ca
                                                                     Cached Shortfall: {row.availability.shortfall}{unitSuffix} (Cached: {row.availability.availableStock})
                                                                 </span>
                                                             )
+                                                        )}
+                                                    </div>
+                                                )}
+                                                {row.atpInfo && row.atpInfo.atpWarning !== 'UNTRACKED' && (
+                                                    <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                                                        <span
+                                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border"
+                                                            style={{
+                                                                background: row.atpInfo.atpWarning === 'SHORTFALL'
+                                                                    ? 'rgba(239,68,68,0.1)'
+                                                                    : (row.atpInfo.atpWarning === 'BELOW_ROL_AFTER_ORDER' ? 'rgba(245,158,11,0.1)' : 'rgba(16,185,129,0.08)'),
+                                                                borderColor: row.atpInfo.atpWarning === 'SHORTFALL'
+                                                                    ? 'rgba(239,68,68,0.35)'
+                                                                    : (row.atpInfo.atpWarning === 'BELOW_ROL_AFTER_ORDER' ? 'rgba(245,158,11,0.35)' : 'rgba(16,185,129,0.28)'),
+                                                                color: row.atpInfo.atpWarning === 'SHORTFALL'
+                                                                    ? '#ef4444'
+                                                                    : (row.atpInfo.atpWarning === 'BELOW_ROL_AFTER_ORDER' ? '#d97706' : '#059669'),
+                                                            }}
+                                                            title={`ERP On-Hand ${row.atpInfo.onHandQty} minus CRM Committed ${row.atpInfo.committedQty}`}
+                                                        >
+                                                            ATP: {row.atpInfo.availableToPromise}
+                                                            {Number(row.atpInfo.committedQty || 0) > 0 ? ` (${row.atpInfo.committedQty} reserved)` : ''}
+                                                            {row.atpInfo.leadTimeDays ? ` • Lead ${row.atpInfo.leadTimeDays}d` : ''}
+                                                        </span>
+                                                        {row.atpInfo.blanketContract && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={!canEdit}
+                                                                onClick={() => handleUpdateItem(row.id, 'rate', row.atpInfo.blanketContract.unitRate)}
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer disabled:cursor-default"
+                                                                style={{
+                                                                    background: T.primaryDim,
+                                                                    borderColor: T.primary + '50',
+                                                                    color: T.primary,
+                                                                }}
+                                                                title="Click to apply locked Blanket Contract unit rate"
+                                                            >
+                                                                Contract ₹{row.atpInfo.blanketContract.unitRate} ({row.atpInfo.blanketContract.remainingQty} left)
+                                                            </button>
                                                         )}
                                                     </div>
                                                 )}

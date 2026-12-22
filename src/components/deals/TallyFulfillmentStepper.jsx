@@ -11,6 +11,7 @@ import { usePipelineStages } from '../../hooks/usePipelineStages'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
 import ErpAccountLedgerBanner from './ErpAccountLedgerBanner'
+import PdiQcBanner from './PdiQcBanner'
 
 /**
  * TallyFulfillmentStepper
@@ -56,6 +57,9 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const pdfUnlocked = isFeatureUnlockedStrict(entitlements, 'pdfReports', role)
+    const samplingUnlocked = isFeatureUnlockedStrict(entitlements, 'manufacturingSampling', role)
+    const pdiStatus = String(deal?.pdiQcStatus || 'NOT_REQUIRED').toUpperCase()
+    const pdiBlocked = pdiStatus === 'PENDING' || pdiStatus === 'FAILED'
     const [docModal, setDocModal] = useState({ isOpen: false, docType: 'SALES_ORDER', initialTab: 'preview' })
     const [complianceModal, setComplianceModal] = useState({
         isOpen: false,
@@ -311,6 +315,10 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
             setActionError('Tally is not configured for your company. Please enter your Tally details in Settings first.')
             return
         }
+        if (pdiBlocked) {
+            setActionError(`Pre-Dispatch QC Gate is ${pdiStatus}. Approve PDI QC in Samples & QC tab before creating Delivery Challan.`)
+            return
+        }
         if (isConnected && (!deal?.account?.id || !ledgerReady)) {
             setActionError('No Tally ledger found for this Account. Create or link the party ledger above before creating a Delivery Challan.')
             return
@@ -357,6 +365,10 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
     const handleInvoice = () => {
         if (!isConfigured) {
             setActionError('Tally is not configured for your company. Please enter your Tally details in Settings first.')
+            return
+        }
+        if (pdiBlocked) {
+            setActionError(`Pre-Dispatch QC Gate is ${pdiStatus}. Approve PDI QC before generating Sales Tax Invoice.`)
             return
         }
         if (isConnected && (!deal?.account?.id || !ledgerReady)) {
@@ -760,6 +772,8 @@ export default function TallyFulfillmentStepper({ deal, onStatusUpdated, onOpenQ
                     onLedgerStatusChange={(data) => setLedgerReady(Boolean(data?.ledgerExists))}
                 />
             )}
+
+            <PdiQcBanner deal={deal} samplingUnlocked={samplingUnlocked} onQcUpdated={onStatusUpdated} />
 
             {/* Stage-by-Stage Manual Actions Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t" style={{ borderColor: T.borderSubtle }}>

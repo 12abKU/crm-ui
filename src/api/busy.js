@@ -48,6 +48,7 @@ export const busyAPI = {
 
     // ── Desktop Bridge Binary Download ─────────────────────────────────
     downloadBridge: () => api.get('/api/busy/download-bridge', { responseType: 'blob' }),
+    sendBridgeCommand: (command) => api.post('/api/busy/config/command', { command }),
 
     // ── Line Items and Quote Endpoints (Multi-ERP Shared) ──────────────
     getDealLineItems: (dealId) => api.get(`/api/deals/${dealId}/items`),
@@ -90,5 +91,6 @@ export const getDealLineItems = busyAPI.getDealLineItems
 export const setDealLineItems = busyAPI.setDealLineItems
 export const getDealQuoteSummary = busyAPI.getDealQuoteSummary
 export const calculateQuote = busyAPI.calculateQuote
+export const sendBridgeCommand = busyAPI.sendBridgeCommand
 
 export default busyAPI

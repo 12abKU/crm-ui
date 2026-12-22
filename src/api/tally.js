@@ -30,6 +30,8 @@ export const tallyAPI = {
     cancelQueueJob: (id, reason) => api.post(`/api/tally/queue/${id}/cancel`, { reason }),
     retryAllFailedJobs: () => api.post('/api/tally/queue/retry-all-failed'),
     updateItemDiscountPolicy: (itemId, data) => api.put(`/api/tally/inventory/${itemId}/discount-policy`, data),
+    sendBridgeCommand: (command) => api.post('/api/tally/config/command', { command }),
+    downloadBridge: () => api.get('/api/tally/download-bridge', { responseType: 'blob' }),
 }
 
 export const getConfig = tallyAPI.getConfig
@@ -56,5 +58,7 @@ export const getCompanyQueue = tallyAPI.getCompanyQueue
 export const cancelQueueJob = tallyAPI.cancelQueueJob
 export const retryAllFailedJobs = tallyAPI.retryAllFailedJobs
 export const updateItemDiscountPolicy = tallyAPI.updateItemDiscountPolicy
+export const sendBridgeCommand = tallyAPI.sendBridgeCommand
+export const downloadBridge = tallyAPI.downloadBridge
 
 export default tallyAPI

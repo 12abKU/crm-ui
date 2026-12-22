@@ -23,11 +23,13 @@ import tallyAPI from '../../api/tally'
 import busyAPI from '../../api/busy'
 import { isFeatureEnabled, isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
+import SampleTrackerSection from '../manufacturing/SampleTrackerSection'
 
 // ── Tab config ──────────────────────────────────────────────────
 const TABS = [
     { id: 'overview',      icon: 'dashboard',     label: 'Overview' },
     { id: 'quote',         icon: 'receipt_long',  label: 'Quote & Line Items' },
+    { id: 'samples',       icon: 'science',       label: 'Samples & QC', featureKey: 'manufacturingSampling', featureLabel: 'Multi-Sampling & QC Gate' },
     { id: 'account',       icon: 'business',       label: 'Account Details' },
     { id: 'conversation',  icon: 'forum',          label: 'Conversations', featureKey: 'gmail', featureLabel: 'Gmail Integration' },
     { id: 'activities',    icon: 'event_note',     label: 'Activities' },
@@ -231,6 +233,15 @@ export default function DealPanel({ deal, onClose, onDelete, onEdit, canEdit, in
                     onQuoteSaved={() => {
                         loadProfile(deal.id, true)
                     }}
+                    onDealUpdated={() => loadProfile(deal.id, true)}
+                />
+            )
+            case 'samples': return (
+                <SampleTrackerSection
+                    dealId={activeDeal?.id}
+                    accountId={activeDeal?.account?.id}
+                    deal={activeDeal}
+                    itemSuggestion={activeDeal?.title || ''}
                     onDealUpdated={() => loadProfile(deal.id, true)}
                 />
             )

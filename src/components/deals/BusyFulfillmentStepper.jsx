@@ -10,6 +10,7 @@ import DealDocumentPreviewModal from './DealDocumentPreviewModal'
 import { usePipelineStages } from '../../hooks/usePipelineStages'
 import { isFeatureUnlockedStrict, resolveFeatureMeta, triggerUpgradePrompt } from '../../utils/licensing'
 import AppIcon from '../ui/AppIcon'
+import PdiQcBanner from './PdiQcBanner'
 
 /**
  * BusyFulfillmentStepper
@@ -41,6 +42,9 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
     const entitlements = useSelector(state => state.auth?.entitlements)
     const erpUnlocked = isFeatureUnlockedStrict(entitlements, 'erpSync', role)
     const pdfUnlocked = isFeatureUnlockedStrict(entitlements, 'pdfReports', role)
+    const samplingUnlocked = isFeatureUnlockedStrict(entitlements, 'manufacturingSampling', role)
+    const pdiStatus = String(deal?.pdiQcStatus || 'NOT_REQUIRED').toUpperCase()
+    const pdiBlocked = pdiStatus === 'PENDING' || pdiStatus === 'FAILED'
     const [docModal, setDocModal] = useState({ isOpen: false, docType: 'SALES_ORDER', initialTab: 'preview' })
 
     const openStepDoc = (docType, initialTab = 'preview') => {
@@ -261,6 +265,10 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
             setActionError('BUSY is not configured for your company. Please enter your BUSY details in Settings first.')
             return
         }
+        if (pdiBlocked) {
+            setActionError(`Pre-Dispatch QC Gate is ${pdiStatus}. Approve PDI QC in Samples & QC tab before dispatching.`)
+            return
+        }
         if (!dealWon) {
             setConfirmModal({
                 isOpen: true,
@@ -303,6 +311,10 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
     const handleInvoice = () => {
         if (!isConfigured) {
             setActionError('BUSY is not configured for your company. Please enter your BUSY details in Settings first.')
+            return
+        }
+        if (pdiBlocked) {
+            setActionError(`Pre-Dispatch QC Gate is ${pdiStatus}. Approve PDI QC before generating Sales Tax Invoice.`)
             return
         }
         if (!dealWon) {
@@ -571,6 +583,8 @@ export default function BusyFulfillmentStepper({ deal, onStatusUpdated, onOpenQu
                     <span>{actionSuccess}</span>
                 </div>
             )}
+
+            <PdiQcBanner deal={deal} samplingUnlocked={samplingUnlocked} onQcUpdated={onStatusUpdated} />
 
             {/* Stage-by-Stage Manual Actions Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t" style={{ borderColor: T.borderSubtle }}>

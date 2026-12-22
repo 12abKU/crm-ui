@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import busyAPI from '../../api/busy'
+import ErpBridgeTelemetryBar from './ErpBridgeTelemetryBar'
 import { validateBusyConfig } from '../../utils/busyGstUtils'
 import { T } from '../../constants/theme'
 import { useDialog } from '../../contexts/DialogContext'
@@ -555,6 +556,11 @@ export default function BusySettings() {
                         <p className="text-[11px] pt-2 border-t leading-relaxed" style={{ borderColor: T.borderSubtle, color: T.textMuted }}>
                             <strong style={{ color: T.textPrimary }}>Windows Setup:</strong> Before extracting, right-click <code className="font-mono">BusyBridge.zip</code> → <strong>Properties</strong> → tick <strong>Unblock</strong> → <strong>OK</strong>. Then extract the folder and open <code className="font-mono">Launch-BUSY-Bridge.bat</code> (Java included, no Admin needed).
                         </p>
+                        <ErpBridgeTelemetryBar
+                            provider="BUSY_ERP"
+                            config={config}
+                            onCommandSent={(cmd) => setConfig(prev => ({ ...prev, pendingCommand: cmd }))}
+                        />
                     </div>
                 )}
             </div>

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchBusyConnectionStatus, setBusyConnection } from '../../store/dealsSlice'
 import { T } from '../../constants/theme'
@@ -56,10 +56,10 @@ export default function BusyConnectionBadge({ className = '' }) {
 
         window.addEventListener('crm-busy-status', handleLiveUpdate)
 
-        // Periodic background heartbeat check
+        // Periodic background heartbeat check (30s)
         const intervalId = setInterval(() => {
             dispatch(fetchBusyConnectionStatus(false))
-        }, 3000)
+        }, 30000)
 
         return () => {
             window.removeEventListener('crm-busy-status', handleLiveUpdate)

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchTallyConnectionStatus, setTallyConnection } from '../../store/dealsSlice'
 import { T } from '../../constants/theme'
@@ -56,10 +56,10 @@ export default function TallyConnectionBadge({ className = '' }) {
 
         window.addEventListener('crm-tally-status', handleLiveUpdate)
 
-        // Periodic background heartbeat check
+        // Periodic background heartbeat check (30s)
         const intervalId = setInterval(() => {
             dispatch(fetchTallyConnectionStatus(false))
-        }, 3000)
+        }, 30000)
 
         return () => {
             window.removeEventListener('crm-tally-status', handleLiveUpdate)

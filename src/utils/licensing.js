@@ -15,6 +15,7 @@ export const ROUTE_FEATURE_MAP = {
   '/export': { key: 'pdfReports', label: 'Full Data Export & Reports' },
   '/integrations': { key: 'webhooks', label: 'Webhooks & Integrations' },
   '/erp': { key: 'erpSync', label: 'Accounting & ERP Bridge' },
+  '/manufacturing': { key: 'manufacturingReorder', label: 'Manufacturing Reorder & QC' },
   '/audit-log': { key: 'auditLogs', label: 'Audit Log Trail' },
   '/privacy': { key: 'privacyCompliance', label: 'DPDP Privacy & Compliance' },
 }

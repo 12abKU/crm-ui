@@ -8,6 +8,7 @@ import usePermission from '../hooks/usePermission'
 import EntityAuditHistory from '../components/audit/EntityAuditHistory'
 import EditLeadSlideForm from '../components/leadPanel/EditLeadSlideForm'
 import PrivacyTab from '../components/privacy/PrivacyTab'
+import SampleTrackerSection from '../components/manufacturing/SampleTrackerSection'
 import AppIcon from '../components/ui/AppIcon'
 
 const HERO_ACCENTS = T.heroAccents
@@ -351,6 +352,14 @@ export default function LeadProfile() {
                             </div>
                         </SectionCard>
                         
+                        <SectionCard title="Samples & Prototypes" icon="science">
+                            <SampleTrackerSection
+                                leadId={Number(id)}
+                                accountId={profile.accountId}
+                                itemSuggestion={profile.indiamartProduct || profile.sulekhaRequirement || profile.title || ''}
+                            />
+                        </SectionCard>
+
                         <SectionCard title="Privacy & Consent" icon="privacy_tip">
                             <PrivacyTab principalType="LEAD" principalId={Number(id)} />
                         </SectionCard>
