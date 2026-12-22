@@ -307,6 +307,7 @@ export default function Sidebar() {
                                 Platform Administration
                             </div>
                             {renderNavItem('/platform', 'domain', 'Companies', 0, 'rose', true)}
+                            {renderNavItem('/platform/bridges', 'hub', 'ERP Bridges')}
                             {renderNavItem('/platform/profile', 'manage_accounts', 'My Profile')}
                             {renderNavItem('/platform/tickets', 'support_agent', 'Support Tickets', openTickets, 'rose')}
                         </>

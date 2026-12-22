@@ -9,7 +9,7 @@ import CompanyDetail from '../components/platform/CompanyDetail'
 import CompaniesTable from '../components/platform/CompaniesTable'
 import ExpiringTrialsBanner from '../components/platform/ExpiringTrialsBanner'
 import PlatformPlanCatalogPanel from '../components/platform/PlatformPlanCatalogPanel'
-import PlatformBridgeFleetPanel from '../components/platform/PlatformBridgeFleetPanel'
+import platformBridgesAPI from '../api/platformBridges'
 import { AddCompanyModal } from '../components/platform/CompanyModals'
 import AppIcon from '../components/ui/AppIcon'
 
@@ -50,6 +50,7 @@ export default function PlatformDashboard() {
 
     const [stats, setStats] = useState(null)
     const [billingOverview, setBillingOverview] = useState(null)
+    const [bridgeSummary, setBridgeSummary] = useState(null)
     const [companies, setCompanies] = useState([])
     const [expiringTrials, setExpiringTrials] = useState([])
     const [loading, setLoading] = useState(true)
@@ -86,14 +87,16 @@ export default function PlatformDashboard() {
     const loadData = async () => {
         setLoading(true)
         try {
-            const [statsRes, companiesRes, expiringRes, billingRes] = await Promise.all([
+            const [statsRes, companiesRes, expiringRes, billingRes, bridgeSumRes] = await Promise.all([
                 api.get('/api/platform/stats'),
                 api.get('/api/platform/companies?page=0&size=100'),
                 api.get('/api/platform/companies/expiring-trials?days=7'),
                 api.get('/api/platform/billing/overview').catch(() => ({ data: null })),
+                platformBridgesAPI.getSummary().catch(() => null),
             ])
             setStats(statsRes.data)
             setBillingOverview(billingRes.data)
+            setBridgeSummary(bridgeSumRes?.summary || null)
             setCompanies(companiesRes.data.content ?? [])
             setExpiringTrials(expiringRes.data ?? [])
         } finally { setLoading(false) }
@@ -494,7 +497,52 @@ export default function PlatformDashboard() {
 
                 <PlatformPlanCatalogPanel />
 
-                <PlatformBridgeFleetPanel />
+                <div
+                    className="mb-6 rounded-2xl border overflow-hidden"
+                    style={{ background: T.surface, borderColor: T.border }}
+                >
+                    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-sm font-black uppercase tracking-wider m-0" style={{ color: T.textPrimary }}>
+                                    ERP Desktop Bridge Fleet &amp; Remote Logs
+                                </h3>
+                                {bridgeSummary && (
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: T.primaryDim, color: T.primary }}>
+                                            {bridgeSummary.totalBridges ?? 0} Bridges
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: 'rgba(16,185,129,0.12)', color: '#10B981' }}>
+                                            {bridgeSummary.onlineCount ?? 0} Online
+                                        </span>
+                                        {(bridgeSummary.errorCount || 0) > 0 && (
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: T.errorDim, color: T.error }}>
+                                                {bridgeSummary.errorCount} Errors
+                                            </span>
+                                        )}
+                                        {(bridgeSummary.outdatedCount || 0) > 0 && (
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: 'rgba(245,158,11,0.14)', color: '#D97706' }}>
+                                                {bridgeSummary.outdatedCount} Outdated
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                            <p className="text-xs mt-1 mb-0" style={{ color: T.textMuted }}>
+                                Dedicated fleet page with server-side search &amp; pagination: inspect live bridge.log tails, retry failed voucher jobs &amp; push OTA updates.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => navigate('/platform/bridges')}
+                            className="px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 flex items-center gap-1.5"
+                            style={{ background: T.primary, color: '#FFFFFF' }}
+                        >
+                            <AppIcon name="hub" className="text-[15px]" />
+                            Open Bridge Fleet &amp; Logs
+                        </button>
+                    </div>
+                </div>
 
                 <ExpiringTrialsBanner trials={expiringTrials} onManage={loadCompanyDetail} />
 

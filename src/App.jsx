@@ -32,6 +32,7 @@ const ActivityProfile = lazy(() => import('./pages/ActivityProfile'))
 const AgentProfile = lazy(() => import('./pages/AgentProfile'))
 const PlatformProfile = lazy(() => import('./pages/PlatformProfile'))
 const PlatformTickets = lazy(() => import('./pages/PlatformTickets'))
+const PlatformBridgesPage = lazy(() => import('./pages/PlatformBridgesPage'))
 const Support = lazy(() => import('./pages/Support'))
 const AuditLogPage = lazy(() => import('./pages/AuditLogPage'))
 const DeDuplicationPage = lazy(() => import('./pages/DeDuplicationPage'))
@@ -376,6 +377,7 @@ export default function App() {
         <Route path="/platform" element={<PlatformLayout><PlatformDashboard /></PlatformLayout>} />
         <Route path="/platform/profile" element={<PlatformLayout><PlatformProfile /></PlatformLayout>} />
         <Route path="/platform/tickets" element={<PlatformLayout><PlatformTickets /></PlatformLayout>} />
+        <Route path="/platform/bridges" element={<PlatformLayout><PlatformBridgesPage /></PlatformLayout>} />
 
         <Route path="/" element={<CrmLayout><Dashboard /></CrmLayout>} />
         <Route path="/accounts" element={<CrmLayout><Accounts /></CrmLayout>} />
