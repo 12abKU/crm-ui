@@ -483,11 +483,15 @@ export default function Deals() {
             api.get(`/api/deals/${dealIdParam}/profile`)
                 .then(r => {
                     if (r.data?.deal) {
-                        setSelectedDeal({
+                        const loaded = {
                             ...r.data.deal,
                             _assignedToMe: (r.data.deal.assignees ?? []).some(u => String(u.id) === String(userId)),
                             _isOwner: String(r.data.deal.owner?.id) === String(userId)
-                        })
+                        }
+                        if (loaded.pipelineId) {
+                            setSelectedPipelineId(prev => (String(prev) === String(loaded.pipelineId) ? prev : loaded.pipelineId))
+                        }
+                        setSelectedDeal(loaded)
                     }
                 })
                 .catch(() => {

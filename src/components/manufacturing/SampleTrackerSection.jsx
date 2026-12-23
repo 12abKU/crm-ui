@@ -291,8 +291,12 @@ export default function SampleTrackerSection({
             })
             toast.success(`Bulk Production Deal created (#${res?.dealId}) with PDI QC Gate enabled`)
             setConvertSample(null)
-            loadSamples()
             if (onDealUpdated) onDealUpdated()
+            if (!dealId && res?.dealId) {
+                navigate(`/deals?dealId=${res.dealId}&tab=quote`)
+                return
+            }
+            loadSamples()
         } catch (err) {
             toast.error(err?.userMessage || 'Failed to convert sample to bulk deal')
         } finally {

@@ -170,7 +170,7 @@ export default function ManufacturingPage() {
                 historyId: row.latestHistoryId,
             })
             toast.success(`Repeat Quote Deal created: ${res?.title || '#' + res?.dealId}`)
-            navigate('/deals')
+            navigate(res?.dealId ? `/deals?dealId=${res.dealId}&tab=quote` : '/deals')
         } catch (err) {
             toast.error(err?.userMessage || 'Failed to create repeat deal')
         } finally {
@@ -221,6 +221,10 @@ export default function ManufacturingPage() {
             )
             setReleaseTarget(null)
             setReleaseQty('')
+            if (res?.dealId) {
+                navigate(`/deals?dealId=${res.dealId}&tab=quote`)
+                return
+            }
             loadOverview()
         } catch (err) {
             toast.error(err?.userMessage || 'Failed to release blanket call-off order')
